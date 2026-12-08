@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Dream Frame · Shooter and editor mockups</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+.y-role{font-size:11px;font-weight:500;padding:4px 9px;border-radius:999px;background:var(--surface);border:.5px solid var(--border);color:var(--t2)}
+.y-hero{background:var(--ink);color:#fff;border-radius:22px;padding:16px}
+.y-hero .k{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.y-pl{font-size:11px;font-weight:500;padding:5px 10px;border-radius:999px;background:rgba(127,127,127,.3);display:inline-flex;gap:6px;align-items:center}
+.y-pl b{width:6px;height:6px;border-radius:3px;background:#fff}
+.y-hero .n{font-size:24px;font-weight:500;letter-spacing:-.7px;line-height:28px}
+.y-hero .s{font-size:13.5px;opacity:.6;margin-top:2px}
+.y-hero .ft{display:flex;align-items:center;justify-content:space-between;margin-top:16px}
+.y-hb{height:36px;padding:0 14px;border-radius:18px;background:#fff;color:var(--ink);font-size:12.5px;font-weight:500;display:flex;align-items:center}
+.y-hb.o{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3)}
+.y-tr{height:4px;border-radius:2px;background:rgba(255,255,255,.2);margin-top:14px;overflow:hidden}.y-tr i{display:block;height:4px;background:#fff}
+.y-lbl{font-size:11px;letter-spacing:.6px;color:var(--t2);margin:16px 0 8px 4px;display:flex;justify-content:space-between}.y-lbl em{font-style:normal;letter-spacing:0;color:var(--t3)}
+.y-box{background:var(--surface);border-radius:20px;padding:2px 14px}
+.y-r{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:.5px solid var(--border)}.y-r:last-child{border-bottom:0}
+.y-r .b{flex:1;min-width:0}.y-r .nm{font-size:14px;font-weight:500}
+.y-dt{width:40px;text-align:center}.y-dt .a{font-size:17px;font-weight:500;line-height:19px}.y-dt .z{font-size:10px;color:var(--t3);font-weight:500}
+.y-r.away{opacity:.55}
+.y-flag{font-size:12px;color:var(--alert)}
+.y-btn{height:34px;padding:0 13px;border-radius:999px;font-size:12.5px;font-weight:500;display:flex;align-items:center;background:var(--ink);color:#fff;flex:none}
+.y-btn.l{background:var(--raised);color:var(--text);border:.5px solid var(--border)}
+.y-ic{width:34px;height:34px;border-radius:17px;background:var(--raised);display:flex;align-items:center;justify-content:center;flex:none}
+.y-ic svg{width:15px;height:15px;stroke:var(--text);fill:none;stroke-width:1.6}
+.y-ic.r{background:var(--alert)}.y-ic.r svg{stroke:#fff}
+.y-mini{height:3px;border-radius:2px;background:var(--track);margin-top:7px;overflow:hidden}.y-mini i{display:block;height:3px;background:var(--ink)}
+.y-tabs{position:absolute;bottom:26px;left:0;right:0;display:flex;justify-content:center}
+/* job */
+.y-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.y-steps{display:flex;gap:4px;margin-top:12px}.y-steps i{flex:1;height:3px;border-radius:2px;background:var(--track)}.y-steps i.on{background:var(--ink)}
+.y-slab{display:flex;justify-content:space-between;font-size:10.5px;color:var(--t3);margin-top:5px}.y-slab b{font-weight:500;color:var(--text)}
+.y-cb{width:22px;height:22px;border-radius:11px;border:1.5px solid var(--t3);display:flex;align-items:center;justify-content:center;flex:none}
+.y-cb.on{background:var(--ink);border-color:var(--ink)}.y-cb svg{width:11px;height:11px;stroke:#fff;stroke-width:2.6;fill:none}
+.y-cb.half{border-color:var(--ink);background:conic-gradient(var(--ink) 0 62%,transparent 62%)}
+.y-note{background:var(--surface);border-radius:16px;padding:12px 14px;font-size:13.5px;line-height:1.45}
+.y-note .w{font-size:11.5px;color:var(--t3);margin-top:6px}
+.y-dock{position:absolute;left:0;right:0;bottom:0;padding:14px 20px 30px;background:linear-gradient(transparent,var(--bg) 30%);display:flex;gap:8px}
+.y-bb{flex:1;height:50px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500}
+.y-bb.k{background:var(--ink);color:#fff}.y-bb.l{background:var(--surface);border:.5px solid var(--border)}
+.y-bb svg{width:16px;height:16px;fill:none;stroke-width:1.7}.y-bb.k svg{stroke:#fff}.y-bb.l svg{stroke:var(--text)}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+<symbol id="cam" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="filter" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+</defs></svg>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="stack" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="drive" viewBox="0 0 24 24"><path d="M22 12H2M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/><path d="M6 16h.01M10 16h.01"/></symbol>
+<symbol id="alert" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="10"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+</defs></svg>
+
+<!-- ===== A · SHOOTER ===== -->
+<div class="col"><h1>A · Shooter · Home</h1><p class="note">Kiran sees only the shoots they're on. The same black card, but it opens the call sheet; no money, no bookings list, no + button.</p>
+<div class="phone"><div class="status"><span>7:15</span><span style="letter-spacing:2px">▪▪▪ ▬</span></div>
+ <div class="hdr"><div class="t"><div class="cap">Tuesday, 8 December</div><div class="lt">Hi, Kiran</div></div><div class="ib"><svg><use href="#bell"/></svg></div></div>
+ <div class="y-hero"><div class="k"><span class="y-pl"><b></b>Shooting now</span><span style="font-size:12px;opacity:.6">6:00 – 11:00 PM</span></div>
+  <div class="n">Riya &amp; Arjun</div><div class="s">Sangeet · Leela Palace · candids &amp; guests</div>
+  <div class="y-tr"><i style="width:42%"></i></div>
+  <div class="ft"><span style="font-size:12px;opacity:.6">Shot list 5 of 12</span><div style="display:flex;gap:6px"><span class="y-hb o">Shot list</span><span class="y-hb">Call sheet</span></div></div></div>
+ <div class="y-lbl">TO DO</div>
+ <div class="y-box">
+  <div class="y-r"><div class="y-ic r"><svg><use href="#alert"/></svg></div><div class="b"><div class="nm">Back up the Haldi cards</div><div class="y-flag">Not ticked · don't format yet</div></div><span class="y-btn">Done</span></div>
+ </div>
+ <div class="y-lbl">YOUR SHOOTS <em>this week</em></div>
+ <div class="y-box">
+  <div class="y-r"><div class="y-dt"><div class="a">8</div><div class="z">TUE</div></div><div class="b"><div class="nm">Riya &amp; Arjun · Haldi</div><div class="sub">Shot · 4 cards</div></div><svg style="width:16px;height:16px;stroke:var(--t3);fill:none;stroke-width:2"><use href="#check"/></svg></div>
+  <div class="y-r away"><div class="y-dt"><div class="a">10</div><div class="z">THU</div></div><div class="b"><div class="nm">Away · 2 days</div><div class="sub">Family function</div></div></div>
+  <div class="y-r"><div class="y-dt"><div class="a">12</div><div class="z">SAT</div></div><div class="b"><div class="nm">Riya &amp; Arjun · Wedding</div><div class="sub">Crew call 3:00 PM · Leela Palace</div></div><div class="av"><i class="a1">A</i><i class="a2">K</i><i class="a3">V</i></div></div>
+ </div>
+ <div class="y-lbl">THIS MONTH</div>
+ <div class="y-box"><div class="y-r"><div class="b"><div class="nm">6 shoots · 2 to go</div><div class="sub">Shot lists 96% complete</div></div></div></div>
+ <div class="y-tabs"><div class="pill"><div class="tab on"><svg><use href="#home"/></svg></div><div class="tab"><svg><use href="#cal"/></svg></div><div class="tab"><svg><use href="#user"/></svg></div></div></div>
+</div></div>
+
+<!-- ===== B · EDITOR ===== -->
+<div class="col"><h1>B · Editor · Home</h1><p class="note">Meera's home is the editing queue: what's due first, her jobs, and shot work nobody has picked up yet. Shoot details stay out of the way.</p>
+<div class="phone"><div class="status"><span>7:15</span><span style="letter-spacing:2px">▪▪▪ ▬</span></div>
+ <div class="hdr"><div class="t"><div class="cap">Tuesday, 8 December</div><div class="lt">Hi, Meera</div></div><div class="ib"><svg><use href="#bell"/></svg></div></div>
+ <div class="y-hero"><div class="k"><span class="y-pl">Due today</span><span style="font-size:12px;opacity:.6">In review</span></div>
+  <div class="n">Northwind Labs</div><div class="s">Event highlights · Annual gala</div>
+  <div class="ft"><span style="font-size:12px;opacity:.6">Waiting on Asha's approval</span><span class="y-hb">Open</span></div></div>
+ <div class="y-lbl">YOUR JOBS <em>2</em></div>
+ <div class="y-box">
+  <div class="y-r"><div class="y-ic"><svg><use href="#stack"/></svg></div><div class="b"><div class="nm">Meera &amp; Rohan · Album</div><div class="sub">312 of 500 · due Thu</div><div class="y-mini"><i style="width:62%"></i></div></div></div>
+  <div class="y-r"><div class="y-ic"><svg><use href="#stack"/></svg></div><div class="b"><div class="nm">Northwind · Highlights</div><div class="sub">In review · due today</div><div class="y-mini"><i style="width:90%"></i></div></div></div>
+ </div>
+ <div class="y-lbl">READY FOR EDITING <em>shot, no editor</em></div>
+ <div class="y-box">
+  <div class="y-r"><div class="b"><div class="nm">Riya &amp; Arjun · Haldi</div><div class="sub">Shot today · 4 cards · backup pending</div></div><span class="y-btn l">Take it</span></div>
+ </div>
+ <div class="y-lbl">DELIVERED <em>this week</em></div>
+ <div class="y-box">
+  <div class="y-r"><div class="b"><div class="nm" style="color:var(--t2)">Zoya &amp; Kabir · Gallery</div><div class="sub">Yesterday</div></div><svg style="width:16px;height:16px;stroke:var(--t3);fill:none;stroke-width:2"><use href="#check"/></svg></div>
+ </div>
+ <div class="y-tabs"><div class="pill"><div class="tab on"><svg><use href="#home"/></svg></div><div class="tab"><svg><use href="#stack"/></svg></div><div class="tab"><svg><use href="#user"/></svg></div></div></div>
+</div></div>
+
+<!-- ===== C · EDITOR JOB ===== -->
+<div class="col"><h1>C · Editor · Job</h1><p class="note">One deliverable, step by step. Where the files are, what the client asked for, and one button to send it for review. Still no price or payments.</p>
+<div class="phone"><div class="status"><span>7:15</span><span style="letter-spacing:2px">▪▪▪ ▬</span></div>
+ <div class="y-top"><div class="ib"><svg><use href="#back"/></svg></div><span class="y-role">Due Thu, 10 Dec</span></div>
+ <div class="lt">Meera &amp; Rohan</div><div class="sub" style="margin-top:2px">Album · 500 photos · Wedding, Coorg</div>
+ <div class="y-steps"><i class="on"></i><i class="on"></i><i></i><i></i></div><div class="y-slab"><span>Shot</span><b>Editing</b><span>Review</span><span>Delivered</span></div>
+ <div class="y-lbl">STEPS</div>
+ <div class="y-box">
+  <div class="y-r"><div class="y-cb on"><svg><use href="#check"/></svg></div><div class="b"><div class="nm">Cull</div><div class="sub">2,140 → 500 picked</div></div></div>
+  <div class="y-r"><div class="y-cb half"></div><div class="b"><div class="nm">Colour &amp; retouch</div><div class="sub">312 of 500</div></div><span class="y-btn l">Update</span></div>
+  <div class="y-r"><div class="y-cb"></div><div class="b"><div class="nm">Album layout</div><div class="sub">40 spreads</div></div></div>
+ </div>
+ <div class="y-lbl">FILES</div>
+ <div class="y-box">
+  <div class="y-r"><div class="y-ic"><svg><use href="#drive"/></svg></div><div class="b"><div class="nm">Raw files</div><div class="sub">Studio drive B · /2026/Meera-Rohan</div></div></div>
+  <div class="y-r"><div class="y-ic"><svg><use href="#link"/></svg></div><div class="b"><div class="nm">Client gallery</div><div class="sub" style="color:var(--t3)">Add a link when it's ready</div></div></div>
+ </div>
+ <div class="y-lbl">FROM ASHA</div>
+ <div class="y-note">Bride wants warm tones, nothing black and white. Keep the mehendi close-ups in, she loved them.<div class="w">2 Dec</div></div>
+ <div class="y-dock"><div class="y-bb k"><svg><use href="#send"/></svg>Send for review</div></div>
+</div></div>
+</body></html>
