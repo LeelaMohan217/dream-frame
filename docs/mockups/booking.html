@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Dream Frame · Booking detail mockups</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.hero .k{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.badge{font-size:11px;font-weight:500;padding:4px 9px;border-radius:999px;background:var(--ink);color:#fff}
+.badge.o{background:var(--surface);color:var(--text);border:.5px solid var(--border)}
+.name{font-size:28px;font-weight:500;letter-spacing:-.9px;line-height:32px}
+.acts{display:flex;gap:8px;margin:16px 0 18px}
+.act{flex:1;height:58px;border-radius:16px;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11.5px;font-weight:500}
+.act svg{width:17px;height:17px;stroke:var(--text);fill:none;stroke-width:1.6}
+.seg.full{display:flex;margin-bottom:16px}.seg.full span{flex:1;text-align:center}
+.lbl{font-size:11px;letter-spacing:.6px;color:var(--t2);margin:18px 0 8px 4px}
+.box{background:var(--surface);border-radius:20px;padding:4px 14px}
+.fn{display:flex;gap:12px;padding:12px 0;border-bottom:.5px solid var(--border)}
+.fn:last-child{border-bottom:0}
+.date{width:40px;text-align:center}.date .dd{font-size:20px;font-weight:500;letter-spacing:-.6px;line-height:22px}.date .mm{font-size:10.5px;color:var(--t3);font-weight:500}
+.fn .b{flex:1;display:flex;flex-direction:column;gap:4px}
+.fn.done{opacity:.5}
+.chev{width:14px;height:14px;stroke:var(--t3);fill:none;stroke-width:1.8;align-self:center}
+.dl{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:.5px solid var(--border)}.dl:last-child{border-bottom:0}
+.ic{width:34px;height:34px;border-radius:17px;background:var(--raised);display:flex;align-items:center;justify-content:center}
+.ic svg{width:15px;height:15px;stroke:var(--text);fill:none;stroke-width:1.6}
+.st{font-size:11.5px;font-weight:500;color:var(--t2)}
+.note{background:var(--surface);border-radius:16px;padding:12px 14px;font-size:13.5px;line-height:1.45}
+/* shots */
+.fchips{display:flex;gap:6px;margin-bottom:14px}
+.fc{font-size:12.5px;font-weight:500;padding:8px 13px;border-radius:999px;background:var(--surface);border:.5px solid var(--border)}
+.fc.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.prog{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.track{flex:1;height:4px;border-radius:2px;background:var(--track);overflow:hidden}.track i{display:block;height:4px;background:var(--ink)}
+.chk{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:.5px solid var(--border);font-size:14px}
+.chk:last-child{border-bottom:0}
+.cb{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--t3);display:flex;align-items:center;justify-content:center}
+.cb.on{background:var(--ink);border-color:var(--ink)}.cb svg{width:12px;height:12px;stroke:#fff;stroke-width:2.4;fill:none}
+.chk.on span{color:var(--t3);text-decoration:line-through}
+.who{margin-left:auto;font-size:11px;color:var(--t3)}
+.addrow{display:flex;align-items:center;gap:10px;padding:12px 0;color:var(--t3);font-size:14px}
+/* money */
+.big{font-size:30px;font-weight:500;letter-spacing:-1px}
+.mrow{display:flex;justify-content:space-between;font-size:12.5px;color:var(--t2);margin-top:10px}
+.ms{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:.5px solid var(--border)}.ms:last-child{border-bottom:0}
+.ms .amt{margin-left:auto;text-align:right}.ms .amt b{font-size:14px;font-weight:500;display:block}
+.tick{width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--t3)}
+.tick.on{background:var(--ink);border-color:var(--ink)}.tick svg{width:11px;height:11px;stroke:#fff;stroke-width:2.6;fill:none}
+.tick.due{border-color:var(--alert)}
+.btnrow{display:flex;gap:8px;margin-top:14px}
+.btn{flex:1;height:46px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13.5px;font-weight:500}
+.btn.k{background:var(--ink);color:#fff}.btn.l{background:var(--surface);border:.5px solid var(--border)}
+.btn svg{width:15px;height:15px;fill:none;stroke-width:1.7}.btn.k svg{stroke:#fff}.btn.l svg{stroke:var(--text)}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+<symbol id="cam" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="filter" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+</defs></svg>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></symbol>
+<symbol id="nav" viewBox="0 0 24 24"><path d="m3 11 19-9-9 19-2-8z"/></symbol>
+<symbol id="pen" viewBox="0 0 24 24"><path d="M12 20h9M16.4 3.6a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol>
+<symbol id="film" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5"/></symbol>
+<symbol id="rupee" viewBox="0 0 24 24"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a5 5 0 0 0 0-10"/></symbol>
+</defs></svg>
+
+<!-- ===== A · OVERVIEW ===== -->
+<div class="col"><h1>A · Overview</h1><p class="note">The whole job on one screen: every function with its crew, what you owe the client, and the notes that matter on the day. Tap a function for its call sheet.</p>
+<div class="phone"><div class="status"><span>7:15</span><span style="letter-spacing:2px">▪▪▪ ▬</span></div>
+ <div class="top"><div class="ib"><svg><use href="#back"/></svg></div><div class="ib"><svg><use href="#more"/></svg></div></div>
+ <div class="hero"><div class="k"><span class="badge">Booked</span><span class="badge o">Wedding</span></div>
+  <div class="name">Riya &amp; Arjun</div><div class="sub" style="margin-top:2px">3 functions · 8 – 12 Dec · Bengaluru</div></div>
+ <div class="acts">
+  <div class="act"><svg><use href="#phone"/></svg>Call</div><div class="act"><svg><use href="#chat"/></svg>WhatsApp</div>
+  <div class="act"><svg><use href="#nav"/></svg>Directions</div><div class="act"><svg><use href="#pen"/></svg>Edit</div></div>
+ <div class="seg full"><span class="on">Overview</span><span>Shot list</span><span>Payments</span></div>
+
+ <div class="lbl">FUNCTIONS</div>
+ <div class="box">
+  <div class="fn done"><div class="date"><div class="dd">8</div><div class="mm">TUE</div></div><div class="b"><div class="ttl">Haldi <span>· Shot</span></div><div class="sub">9:00 AM – 12:00 PM · Prestige Villa</div><div class="av"><i class="a1">A</i><i class="a2">K</i></div></div><svg class="chev"><use href="#right"/></svg></div>
+  <div class="fn"><div class="date"><div class="dd">8</div><div class="mm">TUE</div></div><div class="b"><div class="meta"><div class="ttl">Sangeet</div><span class="live"><b></b>Now</span></div><div class="sub">6:00 – 11:00 PM · Leela Palace</div><div class="av"><i class="a1">A</i><i class="a2">K</i><i class="a3">V</i></div></div><svg class="chev"><use href="#right"/></svg></div>
+  <div class="fn"><div class="date"><div class="dd">12</div><div class="mm">SAT</div></div><div class="b"><div class="ttl">Wedding</div><div class="sub">4:00 – 11:30 PM · Leela Palace</div><div class="av"><i class="a1">A</i><i class="a2">K</i><i class="a3">V</i></div></div><svg class="chev"><use href="#right"/></svg></div>
+ </div>
+
+ <div class="lbl">DELIVERABLES</div>
+ <div class="box">
+  <div class="dl"><div class="ic"><svg><use href="#img"/></svg></div><div style="flex:1"><div class="ttl" style="font-size:14px">Edited photos</div><div class="sub">500 photos · due 11 Jan</div></div><span class="st">Not started</span></div>
+  <div class="dl"><div class="ic"><svg><use href="#film"/></svg></div><div style="flex:1"><div class="ttl" style="font-size:14px">Highlight film</div><div class="sub">4 min · due 25 Jan</div></div><span class="st">Not started</span></div>
+ </div>
+ <div class="fade"></div>
+</div></div>
+
+<!-- ===== B · SHOT LIST ===== -->
+<div class="col"><h1>B · Shot list</h1><p class="note">One list per function. The crew ticks shots off on the day; each tick shows who did it. The owner adds and reorders.</p>
+<div class="phone"><div class="status"><span>7:15</span><span style="letter-spacing:2px">▪▪▪ ▬</span></div>
+ <div class="top"><div class="ib"><svg><use href="#back"/></svg></div><div class="ib"><svg><use href="#more"/></svg></div></div>
+ <div class="hero"><div class="name" style="font-size:22px;line-height:26px">Riya &amp; Arjun</div><div class="sub">Wedding · Bengaluru</div></div>
+ <div class="seg full" style="margin-top:16px"><span>Overview</span><span class="on">Shot list</span><span>Payments</span></div>
+ <div class="fchips"><span class="fc">Haldi 16/16</span><span class="fc on">Sangeet 5/12</span><span class="fc">Wedding 0/24</span></div>
+ <div class="prog"><div class="track"><i style="width:42%"></i></div><span class="cap">5 of 12</span></div>
+ <div class="box">
+  <div class="chk on"><div class="cb on"><svg><use href="#check"/></svg></div><span>Couple entry</span><em class="who">Kiran · 6:20</em></div>
+  <div class="chk on"><div class="cb on"><svg><use href="#check"/></svg></div><span>Family performances</span><em class="who">Vikram · 6:55</em></div>
+  <div class="chk on"><div class="cb on"><svg><use href="#check"/></svg></div><span>Stage décor wide</span><em class="who">Asha · 6:05</em></div>
+  <div class="chk on"><div class="cb on"><svg><use href="#check"/></svg></div><span>Ring ceremony close-ups</span><em class="who">Asha · 7:02</em></div>
+  <div class="chk on"><div class="cb on"><svg><use href="#check"/></svg></div><span>Parents' dance</span><em class="who">Kiran · 7:10</em></div>
+  <div class="chk"><div class="cb"></div><span>Couple dance</span></div>
+  <div class="chk"><div class="cb"></div><span>Grandparents with couple</span></div>
+  <div class="chk"><div class="cb"></div><span>Friends group photo</span></div>
+  <div class="chk"><div class="cb"></div><span>Cake cutting</span></div>
+  <div class="addrow"><svg style="width:16px;height:16px;stroke:var(--t3);fill:none;stroke-width:1.8"><use href="#plus"/></svg>Add a shot</div>
+ </div>
+ <div class="fade"></div>
+</div></div>
+
+<!-- ===== C · PAYMENTS ===== -->
+<div class="col"><h1>C · Payments (owner only)</h1><p class="note">Package price split into milestones. A due milestone has a WhatsApp reminder ready; recording a payment ticks it off.</p>
+<div class="phone"><div class="status"><span>7:15</span><span style="letter-spacing:2px">▪▪▪ ▬</span></div>
+ <div class="top"><div class="ib"><svg><use href="#back"/></svg></div><div class="ib"><svg><use href="#more"/></svg></div></div>
+ <div class="hero"><div class="name" style="font-size:22px;line-height:26px">Riya &amp; Arjun</div><div class="sub">Wedding · Bengaluru</div></div>
+ <div class="seg full" style="margin-top:16px"><span>Overview</span><span>Shot list</span><span class="on">Payments</span></div>
+ <div class="box" style="padding:16px">
+  <div class="cap">Received</div><div class="big">₹1,50,000 <span style="font-size:15px;color:var(--t3);letter-spacing:0">of ₹4,50,000</span></div>
+  <div class="track" style="margin-top:12px"><i style="width:33%"></i></div>
+  <div class="mrow"><span>33% paid</span><span>₹3,00,000 pending</span></div>
+ </div>
+ <div class="lbl">MILESTONES</div>
+ <div class="box">
+  <div class="ms"><div class="tick on"><svg><use href="#check"/></svg></div><div><div class="ttl" style="font-size:14px">Advance</div><div class="sub">Paid 2 Oct · UPI</div></div><div class="amt"><b>₹1,50,000</b></div></div>
+  <div class="ms"><div class="tick due"></div><div><div class="ttl" style="font-size:14px">On the wedding day</div><div class="sub" style="color:var(--alert)">Due Sat, 12 Dec</div></div><div class="amt"><b>₹2,00,000</b></div></div>
+  <div class="ms"><div class="tick"></div><div><div class="ttl" style="font-size:14px">On delivery</div><div class="sub">With the album</div></div><div class="amt"><b>₹1,00,000</b></div></div>
+ </div>
+ <div class="btnrow"><div class="btn l"><svg><use href="#chat"/></svg>Send reminder</div><div class="btn k"><svg><use href="#plus"/></svg>Record payment</div></div>
+ <div class="lbl">EXTRAS</div>
+ <div class="box"><div class="ms"><div class="ic"><svg><use href="#book"/></svg></div><div><div class="ttl" style="font-size:14px">Extra album copy</div><div class="sub">Added 20 Nov</div></div><div class="amt"><b>₹12,000</b></div></div></div>
+ <div class="fade"></div>
+</div></div>
+</body></html>
