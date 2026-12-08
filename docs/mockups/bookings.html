@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Dream Frame · Bookings list mockups</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+.search{display:flex;align-items:center;gap:8px;height:44px;border-radius:999px;background:var(--surface);border:.5px solid var(--border);padding:0 16px;font-size:14px;color:var(--t3);margin-bottom:12px}
+.search svg{width:16px;height:16px;stroke:var(--t3);fill:none;stroke-width:1.6}
+.pills{display:flex;gap:6px;margin-bottom:6px;white-space:nowrap;overflow:hidden}
+.p{font-size:12.5px;font-weight:500;padding:8px 12px;border-radius:999px;background:var(--surface);border:.5px solid var(--border);display:flex;gap:5px}
+.p em{font-style:normal;color:var(--t3)}.p.on{background:var(--ink);color:#fff;border-color:var(--ink)}.p.on em{color:rgba(255,255,255,.55)}
+.lbl{font-size:11px;letter-spacing:.6px;color:var(--t2);margin:16px 0 8px 4px;display:flex;justify-content:space-between}
+.lbl em{font-style:normal;letter-spacing:0}
+.bk{background:var(--surface);border-radius:18px;padding:12px;display:flex;gap:12px;margin-bottom:8px;align-items:center}
+.db{width:46px;height:50px;border-radius:12px;background:var(--raised);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.db .n{font-size:18px;font-weight:500;letter-spacing:-.5px;line-height:20px}.db .m{font-size:10px;color:var(--t3);font-weight:500}
+.db.k{background:var(--ink);color:#fff}.db.k .m{color:rgba(255,255,255,.6)}
+.bk .b{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.bk .r{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.amt{font-size:13px;font-weight:500}.amt span{color:var(--t3);font-weight:400}
+.mini{width:56px;height:3px;border-radius:2px;background:var(--track);overflow:hidden}.mini i{display:block;height:3px;background:var(--ink)}
+.flag{font-size:11.5px;color:var(--alert);display:flex;align-items:center;gap:5px}.flag b{width:5px;height:5px;border-radius:3px;background:var(--alert)}
+.st{font-size:11px;font-weight:500;padding:3px 8px;border-radius:999px;border:.5px solid var(--border);background:var(--raised);color:var(--t2)}
+.st.inq{border-style:dashed}
+.bk.inq .db{background:transparent;border:1px dashed var(--t3)}
+.bk.fade2{opacity:.55}
+/* pipeline */
+.steps{display:flex;gap:4px;margin-top:6px}.steps i{flex:1;height:3px;border-radius:2px;background:var(--track)}.steps i.on{background:var(--ink)}
+.ed{background:var(--surface);border-radius:18px;padding:14px;margin-bottom:8px}
+.ed .t{display:flex;justify-content:space-between;align-items:flex-start}
+.ed .foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.slab{display:flex;justify-content:space-between;font-size:10.5px;color:var(--t3);margin-top:5px}
+.slab b{font-weight:500;color:var(--text)}
+.btn{height:34px;padding:0 14px;border-radius:999px;font-size:12.5px;font-weight:500;display:flex;align-items:center;background:var(--ink);color:#fff}
+.btn.l{background:var(--raised);color:var(--text);border:.5px solid var(--border)}
+/* form */
+.top{display:flex;align-items:center;gap:8px;margin-bottom:16px}.top .t{flex:1;text-align:center;font-size:15px;font-weight:500}
+.x{font-size:14px;color:var(--t2);width:60px}.sv{font-size:14px;font-weight:500;width:60px;text-align:right}
+.fld{background:var(--surface);border-radius:18px;padding:2px 14px;margin-bottom:10px}
+.fr{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:.5px solid var(--border);font-size:14px}.fr:last-child{border-bottom:0}
+.fr .k{color:var(--t2)}.fr .v{font-weight:500}.fr .ph{color:var(--t3)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0}
+.seg2{display:flex;background:var(--sunken);border-radius:999px;padding:3px;margin-bottom:14px}
+.seg2 span{flex:1;text-align:center;font-size:13px;font-weight:500;padding:8px;border-radius:999px;color:var(--t2)}.seg2 span.on{background:var(--raised);color:var(--text)}
+.fn{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:.5px solid var(--border)}
+.fn .dd{font-size:12px;font-weight:500;width:50px;color:var(--t2)}
+.add{display:flex;align-items:center;gap:8px;padding:12px 0;color:var(--t2);font-size:14px}
+.add svg{width:15px;height:15px;stroke:var(--t2);fill:none;stroke-width:1.8}
+.clash{font-size:11.5px;color:var(--alert)}
+.hint{font-size:12px;color:var(--t3);margin:0 4px 10px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+<symbol id="cam" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="filter" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+</defs></svg>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="sort" viewBox="0 0 24 24"><path d="m3 16 4 4 4-4M7 20V4M21 8l-4-4-4 4M17 4v16"/></symbol>
+</defs></svg>
+
+<!-- ===== A ===== -->
+<div class="col"><h1>A · All bookings</h1><p class="note">Grouped by what happens next, not by date alone. Problems show as a red line on the row. Amounts are visible to the owner only.</p>
+<div class="phone"><div class="status"><span>7:15</span><span style="letter-spacing:2px">▪▪▪ ▬</span></div>
+ <div class="hdr"><div class="t"><div class="cap">8 bookings · 4 active</div><div class="lt">Bookings</div></div><div class="ib"><svg><use href="#sort"/></svg></div></div>
+ <div class="search"><svg><use href="#search"/></svg>Client, venue or date</div>
+ <div class="pills"><span class="p on">All <em>8</em></span><span class="p">Inquiries <em>1</em></span><span class="p">Booked <em>3</em></span><span class="p">Editing <em>2</em></span><span class="p">Delivered <em>2</em></span></div>
+
+ <div class="lbl">COMING UP</div>
+ <div class="bk"><div class="db k"><div class="n">8</div><div class="m">DEC</div></div><div class="b"><div class="ttl">Riya &amp; Arjun</div><div class="sub">Wedding · 3 functions</div></div><div class="r"><div class="amt">₹1.5L <span>/ 4.5L</span></div><div class="mini"><i style="width:33%"></i></div></div></div>
+ <div class="bk"><div class="db"><div class="n">11</div><div class="m">FRI</div></div><div class="b"><div class="ttl">Priya Menon</div><div class="sub">Maternity · Cubbon Park</div></div><div class="r"><div class="amt">₹10K <span>/ 35K</span></div><div class="mini"><i style="width:29%"></i></div></div></div>
+ <div class="bk"><div class="db"><div class="n">13</div><div class="m">SUN</div></div><div class="b"><div class="ttl">Kapoor family</div><div class="flag"><b></b>No crew assigned</div></div><div class="r"><div class="amt">₹40K <span>/ 1.2L</span></div><div class="mini"><i style="width:33%"></i></div></div></div>
+ <div class="bk inq"><div class="db"><div class="n">27</div><div class="m">DEC</div></div><div class="b"><div class="ttl">Aarav turns 1</div><div class="sub">Birthday · venue TBD</div></div><div class="r"><span class="st inq">Inquiry</span><div class="amt"><span>₹25K quoted</span></div></div></div>
+
+ <div class="lbl">IN EDITING</div>
+ <div class="bk"><div class="db"><div class="n">10</div><div class="m">DUE</div></div><div class="b"><div class="ttl">Meera &amp; Rohan</div><div class="sub">Album · 500 photos · Meera</div></div><div class="r"><div class="amt">₹2.4L <span>/ 3.2L</span></div><div class="mini"><i style="width:75%"></i></div></div></div>
+ <div class="bk"><div class="db"><div class="n">8</div><div class="m">DUE</div></div><div class="b"><div class="ttl">Northwind Labs</div><div class="flag"><b></b>₹75K overdue 5 days</div></div><div class="r"><div class="amt">₹75K <span>/ 1.5L</span></div><div class="mini"><i style="width:50%"></i></div></div></div>
+ <div class="tabs"><div class="pill"><div class="tab"><svg><use href="#home"/></svg></div><div class="tab"><svg><use href="#cal"/></svg></div><div class="tab on"><svg><use href="#cam"/></svg></div><div class="tab"><svg><use href="#users"/></svg></div></div><div class="fab"><svg><use href="#plus"/></svg></div></div>
+</div></div>
+
+<!-- ===== B ===== -->
+<div class="col"><h1>B · Editing filter</h1><p class="note">Each job shows where it is: shot, editing, review, delivered. Editors land here and see this without the amounts.</p>
+<div class="phone"><div class="status"><span>7:15</span><span style="letter-spacing:2px">▪▪▪ ▬</span></div>
+ <div class="hdr"><div class="t"><div class="cap">8 bookings · 4 active</div><div class="lt">Bookings</div></div><div class="ib"><svg><use href="#sort"/></svg></div></div>
+ <div class="search"><svg><use href="#search"/></svg>Client, venue or date</div>
+ <div class="pills"><span class="p">All <em>8</em></span><span class="p">Inquiries <em>1</em></span><span class="p">Booked <em>3</em></span><span class="p on">Editing <em>2</em></span><span class="p">Delivered <em>2</em></span></div>
+ <div class="lbl">DUE FIRST</div>
+ <div class="ed"><div class="t"><div><div class="ttl">Northwind Labs</div><div class="sub">Event highlights · Annual gala</div></div><span class="flag"><b></b>Due today</span></div>
+  <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><div class="slab"><span>Shot</span><span>Editing</span><b>Review</b><span>Delivered</span></div>
+  <div class="foot"><div style="display:flex;align-items:center;gap:8px"><div class="av"><i class="a3">V</i><i class="a2">M</i></div><span class="sub">Meera editing</span></div><span class="btn">Mark delivered</span></div></div>
+ <div class="ed"><div class="t"><div><div class="ttl">Meera &amp; Rohan</div><div class="sub">Album · 500 photos · Wedding</div></div><span class="sub">Due Thu</span></div>
+  <div class="steps"><i class="on"></i><i class="on"></i><i></i><i></i></div><div class="slab"><span>Shot</span><b>Editing</b><span>Review</span><span>Delivered</span></div>
+  <div class="foot"><div style="display:flex;align-items:center;gap:8px"><div class="av"><i class="a2">M</i></div><span class="sub">312 of 500 done</span></div><span class="btn l">Send for review</span></div></div>
+ <div class="lbl">WAITING TO START <em>after shoot</em></div>
+ <div class="ed"><div class="t"><div><div class="ttl">Riya &amp; Arjun · Haldi</div><div class="sub">Shot today · 4 cards · backed up</div></div><span class="sub">No editor</span></div>
+  <div class="steps"><i class="on"></i><i></i><i></i><i></i></div><div class="slab"><b>Shot</b><span>Editing</span><span>Review</span><span>Delivered</span></div>
+  <div class="foot"><span class="sub">Gallery due 11 Jan</span><span class="btn l">Assign editor</span></div></div>
+ <div class="tabs"><div class="pill"><div class="tab"><svg><use href="#home"/></svg></div><div class="tab"><svg><use href="#cal"/></svg></div><div class="tab on"><svg><use href="#cam"/></svg></div><div class="tab"><svg><use href="#users"/></svg></div></div><div class="fab"><svg><use href="#plus"/></svg></div></div>
+</div></div>
+
+<!-- ===== C ===== -->
+<div class="col"><h1>C · New booking (+)</h1><p class="note">Starts as an inquiry: a name, a phone and a date are enough. Clashes with other shoots show while you type. Confirm when the advance comes in.</p>
+<div class="phone"><div class="status"><span>7:15</span><span style="letter-spacing:2px">▪▪▪ ▬</span></div>
+ <div class="top"><span class="x">Cancel</span><div class="t">New booking</div><span class="sv">Save</span></div>
+ <div class="seg2"><span class="on">Inquiry</span><span>Booked</span></div>
+ <div class="fld"><div class="fr"><span class="k">Client</span><span class="v">Ananya &amp; Dev</span></div><div class="fr"><span class="k">Phone</span><span class="v">+91 98450 12345</span></div><div class="fr"><span class="k">City</span><span class="ph">Bengaluru</span></div></div>
+ <div class="fld"><div class="chips"><span class="p on">Wedding</span><span class="p">Pre-wedding</span><span class="p">Maternity</span><span class="p">Birthday</span><span class="p">Corporate</span><span class="p">Other</span></div></div>
+ <div class="lbl" style="margin-top:6px">FUNCTIONS</div>
+ <div class="fld">
+  <div class="fn"><span class="dd">12 Feb</span><div style="flex:1"><div class="ttl" style="font-size:14px">Mehendi</div><div class="sub">Afternoon · venue TBD</div></div></div>
+  <div class="fn"><span class="dd">14 Feb</span><div style="flex:1"><div class="ttl" style="font-size:14px">Wedding</div><div class="clash">Clashes with Iyer wedding · Kiran free</div></div></div>
+  <div class="add"><svg><use href="#plus"/></svg>Add a function</div>
+ </div>
+ <div class="fld"><div class="fr"><span class="k">Quote</span><span class="v">₹3,80,000</span></div><div class="fr"><span class="k">Notes</span><span class="ph">Found us on Instagram</span></div></div>
+ <div class="hint">Price, milestones and crew can wait until it's booked.</div>
+</div></div>
+</body></html>
