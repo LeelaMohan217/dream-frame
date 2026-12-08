@@ -11,6 +11,7 @@ import { useTheme } from '@/hooks/use-theme';
  */
 export function NextShootCard({
   when,
+  live,
   title,
   fn,
   timeLabel,
@@ -18,6 +19,8 @@ export function NextShootCard({
   crew,
 }: {
   when: string;
+  /** In progress: the badge gets a dot. */
+  live?: boolean;
   title: string;
   fn: string;
   timeLabel: string;
@@ -29,7 +32,7 @@ export function NextShootCard({
     <View style={[styles.card, { backgroundColor: theme.ink }]}>
       <View style={styles.top}>
         <View style={[styles.live, { backgroundColor: 'rgba(127,127,127,0.22)' }]}>
-          <View style={[styles.liveDot, { backgroundColor: theme.onInk }]} />
+          {live ? <View style={[styles.liveDot, { backgroundColor: theme.onInk }]} /> : null}
           <Text variant="micro" style={{ color: theme.onInk }}>
             {when}
           </Text>

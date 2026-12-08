@@ -46,3 +46,34 @@ export function partOfDay(d = new Date()): string {
   const h = d.getHours();
   return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
 }
+
+/**
+ * The badge on the Next shoot card.
+ *   Shooting now · In 45m · In 2h 15m · Tomorrow · Fri · in 3 days · 24 Dec · in 16 days
+ * `now` is minutes since midnight, passed in so this stays testable.
+ */
+export function shootCountdown(
+  date: string,
+  start: string,
+  end: string,
+  today: string,
+  nowMinutes: number
+): { label: string; live: boolean } {
+  const mins = (hhmm: string) => {
+    const [h, m] = hhmm.split(':').map(Number);
+    return h * 60 + m;
+  };
+  if (date === today) {
+    if (mins(start) <= nowMinutes && nowMinutes < mins(end)) return { label: 'Shooting now', live: true };
+    const left = mins(start) - nowMinutes;
+    const h = Math.floor(left / 60);
+    return { label: h ? `In ${h}h ${left % 60}m` : `In ${left}m`, live: false };
+  }
+  const days = daysBetween(today, date);
+  if (days === 1) return { label: 'Tomorrow', live: false };
+  const day =
+    days < 7
+      ? parse(date).toLocaleDateString('en-IN', { weekday: 'short' })
+      : parse(date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  return { label: `${day} · in ${days} days`, live: false };
+}

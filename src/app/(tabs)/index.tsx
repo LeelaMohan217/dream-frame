@@ -1,88 +1,51 @@
 import { Bell, CalendarDays, Clock4, IndianRupee, MessageCircle, Package, Search, SlidersHorizontal, UserRoundX } from 'lucide-react-native';
-import { useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AttentionRow } from '@/components/home/attention-row';
 import { BookingCard } from '@/components/home/booking-card';
-import { MonthOverview } from '@/components/home/month-overview';
 import { NextShootCard } from '@/components/home/next-shoot-card';
-import { SummaryChips } from '@/components/home/summary-chips';
-import { WeekStrip } from '@/components/home/week-strip';
+import { NoShootCard } from '@/components/home/no-shoot-card';
 import { ScheduleCard } from '@/components/home/schedule-card';
 import { IconButton, SectionHeader, Surface } from '@/components/ui/primitives';
 import { Text } from '@/components/ui/text';
 import { Font, Radius, Space, Type } from '@/constants/theme';
 import { bookings, memberName, today } from '@/data/sample';
 import { useTheme } from '@/hooks/use-theme';
-import { daysBetween, inr, longDate, monthName, relativeDay, time } from '@/lib/format';
+import { daysBetween, inr, longDate, relativeDay, shootCountdown, time } from '@/lib/format';
 
 export default function HomeScreen() {
   const theme = useTheme();
-  // Design review only: ?v=1|2|3 switches the block under the search bar.
-  const { v } = useLocalSearchParams<{ v?: string }>();
 
-  // Today's shoots, in order, across every booking's functions.
-  const todays = bookings
-    .flatMap((b) => b.functions.map((f) => ({ booking: b, fn: f })))
-    .filter(({ fn }) => fn.date === today)
-    .sort((a, b) => a.fn.start.localeCompare(b.fn.start));
+  const now = new Date();
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const nowHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+  // Every booked shoot, one per function: a three-day wedding is three shoots.
+  const shoots = bookings
+    .filter((b) => b.status === 'booked')
+    .flatMap((b) => b.functions.map((fn) => ({ booking: b, fn })))
+    .sort((x, y) => (x.fn.date + x.fn.start).localeCompare(y.fn.date + y.fn.start));
+  const isOver = (f: { date: string; end: string }) => f.date < today || (f.date === today && f.end <= nowHHMM);
+
+  // The card at the top: the shoot in progress, else the next one, however
+  // far away. Nothing ahead at all shows the empty card instead.
+  const next = shoots.find(({ fn }) => !isOver(fn));
+  const countdown = next ? shootCountdown(next.fn.date, next.fn.start, next.fn.end, today, nowMinutes) : null;
+
+  // The rest of today, minus the one already on the card.
+  const restOfToday = shoots.filter(({ fn }) => fn.date === today && fn !== next?.fn);
 
   const upcoming = bookings
     .filter((b) => b.status === 'booked' || b.status === 'inquiry')
     .sort((a, b) => a.functions[0].date.localeCompare(b.functions[0].date));
-
-  const now = new Date();
-  const nowHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-  // The month at a glance. Shoots are counted per function: a three-day
-  // wedding is three shoots on the calendar.
-  const month = today.slice(0, 7);
-  const allFns = bookings.filter((b) => b.status !== 'cancelled' && b.status !== 'inquiry').flatMap((b) => b.functions);
-  const isOver = (f: { date: string; end: string }) => f.date < today || (f.date === today && f.end <= nowHHMM);
-  const thisMonth = allFns.filter((f) => f.date.startsWith(month));
-  const shootsAhead = thisMonth.filter((f) => !isOver(f)).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
-  const shotThisMonth = thisMonth.filter(isOver).length;
-  const inEditing = bookings.filter((b) => b.status === 'shot' || b.status === 'editing');
-  const dueThisWeek = inEditing.filter((b) => b.deliveryDue && daysBetween(today, b.deliveryDue) < 7).length;
-  const deliveredThisMonth = bookings.filter((b) => b.deliveredOn?.startsWith(month));
-
-  // Next shoot (or the one in progress), across every booking.
-  const nextFn = bookings
-    .filter((b) => b.status === 'booked')
-    .flatMap((b) => b.functions.map((f) => ({ b, f })))
-    .filter(({ f }) => !isOver(f))
-    .sort((x, y) => (x.f.date + x.f.start).localeCompare(y.f.date + y.f.start))[0];
-  const nextWhen = (() => {
-    if (!nextFn) return '';
-    const { f } = nextFn;
-    if (f.date === today && f.start <= nowHHMM) return 'Shooting now';
-    if (f.date === today) {
-      const [h, m] = f.start.split(':').map(Number);
-      const mins = h * 60 + m - (now.getHours() * 60 + now.getMinutes());
-      return `In ${Math.floor(mins / 60) ? `${Math.floor(mins / 60)}h ` : ''}${mins % 60}m`;
-    }
-    return relativeDay(f.date, today);
-  })();
-
-  // This week, Monday to Sunday.
-  const shootsByDay: Record<string, number> = {};
-  for (const f of allFns) shootsByDay[f.date] = (shootsByDay[f.date] ?? 0) + 1;
-  const t = new Date(`${today}T00:00:00`);
-  const mon = new Date(t);
-  mon.setDate(t.getDate() - ((t.getDay() + 6) % 7));
-  const sun = new Date(mon);
-  sun.setDate(mon.getDate() + 6);
-  const isoD = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const weekShoots = allFns.filter((f) => f.date >= isoD(mon) && f.date <= isoD(sun)).length;
 
   const overduePayment = bookings.find((b) => b.paymentDue && b.paymentDue < today && b.paidPaise < b.pricePaise);
   const nextDelivery = bookings
     .filter((b) => b.deliveryDue && b.status === 'editing')
     .sort((a, b) => a.deliveryDue!.localeCompare(b.deliveryDue!))[0];
   const inquiries = bookings.filter((b) => b.status === 'inquiry');
-  const unstaffed = bookings.flatMap((b) => b.functions.map((f) => ({ b, f }))).find(({ f }) => f.crew.length === 0 && f.date >= today);
-
+  const unstaffed = shoots.find(({ fn }) => fn.crew.length === 0 && !isOver(fn));
 
   return (
     <SafeAreaView edges={['top']} style={[styles.safe, { backgroundColor: theme.background }]}>
@@ -110,68 +73,43 @@ export default function HomeScreen() {
           <SlidersHorizontal size={16} strokeWidth={1.6} color={theme.textSecondary} />
         </View>
 
-        {v === '1' && nextFn ? (
+        {next && countdown ? (
           <NextShootCard
-            when={nextWhen}
-            title={nextFn.b.client}
-            fn={nextFn.f.name}
-            venue={nextFn.f.venue}
-            timeLabel={`${time(nextFn.f.start)} – ${time(nextFn.f.end)}`}
-            crew={nextFn.f.crew.map(memberName)}
-          />
-        ) : v === '2' ? (
-          <WeekStrip
-            today={today}
-            selected={today}
-            shootsByDay={shootsByDay}
-            summary={`${weekShoots} shoots this week`}
-          />
-        ) : v === '3' ? (
-          <SummaryChips
-            chips={[
-              { value: weekShoots, label: 'shoots this week', dark: true },
-              { value: inEditing.length, label: 'to deliver' },
-              { value: inquiries.length, label: inquiries.length === 1 ? 'inquiry' : 'inquiries' },
-              { value: deliveredThisMonth.length, label: 'delivered' },
-            ]}
+            when={countdown.label}
+            live={countdown.live}
+            title={next.booking.client}
+            fn={next.fn.name}
+            venue={next.fn.venue}
+            timeLabel={`${time(next.fn.start)} – ${time(next.fn.end)}`}
+            crew={next.fn.crew.map(memberName)}
           />
         ) : (
-          <MonthOverview
-            month={monthName(today)}
-            stats={[
-              { value: shootsAhead.length, label: 'Upcoming', hint: shootsAhead[0] ? `Next ${relativeDay(shootsAhead[0].date, today).toLowerCase()}` : 'None left' },
-              { value: inEditing.length, label: 'In editing', hint: `${dueThisWeek} due this week` },
-              { value: deliveredThisMonth.length, label: 'Delivered', hint: `${shotThisMonth} shoots done` },
-            ]}
-          />
+          <NoShootCard inquiries={inquiries.length} />
         )}
 
-        {/* Today */}
-        <SectionHeader title="Today" action="See all" />
-        <View style={{ gap: Space.sm }}>
-          {todays.length ? (
-            todays.map(({ booking, fn }) => {
-              const done = fn.end <= nowHHMM;
-              const live = !done && fn.start <= nowHHMM;
-              return (
-                <ScheduleCard
-                  key={fn.id}
-                  title={booking.client}
-                  subtitle={fn.name}
-                  state={done ? 'Done' : live ? 'Shooting now' : 'Upcoming'}
-                  venue={fn.venue}
-                  crew={fn.crew.map(memberName)}
-                  timeLabel={`${time(fn.start)} – ${time(fn.end)}`}
-                  done={done}
-                />
-              );
-            })
-          ) : (
-            <Surface>
-              <Text tone="textSecondary">No shoots today.</Text>
-            </Surface>
-          )}
-        </View>
+        {/* The rest of today. Hidden on a day with nothing else on it. */}
+        {restOfToday.length ? (
+          <>
+            <SectionHeader title={next?.fn.date === today ? 'Also today' : 'Earlier today'} />
+            <View style={{ gap: Space.sm }}>
+              {restOfToday.map(({ booking, fn }) => {
+                const done = isOver(fn);
+                return (
+                  <ScheduleCard
+                    key={fn.id}
+                    title={booking.client}
+                    subtitle={fn.name}
+                    state={done ? 'Done' : 'Upcoming'}
+                    venue={fn.venue}
+                    crew={fn.crew.map(memberName)}
+                    timeLabel={`${time(fn.start)} – ${time(fn.end)}`}
+                    done={done}
+                  />
+                );
+              })}
+            </View>
+          </>
+        ) : null}
 
         {/* Upcoming bookings */}
         <SectionHeader title="Upcoming" action="See all" />
@@ -209,9 +147,9 @@ export default function HomeScreen() {
           {unstaffed ? (
             <AttentionRow
               icon={UserRoundX}
-              title={`${unstaffed.b.client} ${unstaffed.f.name.toLowerCase()}`}
+              title={`${unstaffed.booking.client} ${unstaffed.fn.name.toLowerCase()}`}
               detail="No crew assigned"
-              meta={relativeDay(unstaffed.f.date, today)}
+              meta={relativeDay(unstaffed.fn.date, today)}
             />
           ) : null}
           <AttentionRow
