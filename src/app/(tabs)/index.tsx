@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AttentionRow } from '@/components/home/attention-row';
 import { BookingCard } from '@/components/home/booking-card';
-import { EarningsCard } from '@/components/home/earnings-card';
+import { MonthOverview } from '@/components/home/month-overview';
 import { ScheduleCard } from '@/components/home/schedule-card';
 import { IconButton, SectionHeader, Surface } from '@/components/ui/primitives';
 import { Text } from '@/components/ui/text';
@@ -26,9 +26,20 @@ export default function HomeScreen() {
     .filter((b) => b.status === 'booked' || b.status === 'inquiry')
     .sort((a, b) => a.functions[0].date.localeCompare(b.functions[0].date));
 
-  const booked = bookings.filter((b) => b.status !== 'inquiry' && b.status !== 'cancelled');
-  const bookedPaise = booked.reduce((s, b) => s + b.pricePaise, 0);
-  const collectedPaise = booked.reduce((s, b) => s + b.paidPaise, 0);
+  const now = new Date();
+  const nowHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+  // The month at a glance. Shoots are counted per function: a three-day
+  // wedding is three shoots on the calendar.
+  const month = today.slice(0, 7);
+  const allFns = bookings.filter((b) => b.status !== 'cancelled' && b.status !== 'inquiry').flatMap((b) => b.functions);
+  const isOver = (f: { date: string; end: string }) => f.date < today || (f.date === today && f.end <= nowHHMM);
+  const thisMonth = allFns.filter((f) => f.date.startsWith(month));
+  const shootsAhead = thisMonth.filter((f) => !isOver(f)).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  const shotThisMonth = thisMonth.filter(isOver).length;
+  const inEditing = bookings.filter((b) => b.status === 'shot' || b.status === 'editing');
+  const dueThisWeek = inEditing.filter((b) => b.deliveryDue && daysBetween(today, b.deliveryDue) < 7).length;
+  const deliveredThisMonth = bookings.filter((b) => b.deliveredOn?.startsWith(month));
 
   const overduePayment = bookings.find((b) => b.paymentDue && b.paymentDue < today && b.paidPaise < b.pricePaise);
   const nextDelivery = bookings
@@ -37,8 +48,6 @@ export default function HomeScreen() {
   const inquiries = bookings.filter((b) => b.status === 'inquiry');
   const unstaffed = bookings.flatMap((b) => b.functions.map((f) => ({ b, f }))).find(({ f }) => f.crew.length === 0 && f.date >= today);
 
-  const now = new Date();
-  const nowHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
   return (
     <SafeAreaView edges={['top']} style={[styles.safe, { backgroundColor: theme.background }]}>
@@ -66,10 +75,13 @@ export default function HomeScreen() {
           <SlidersHorizontal size={16} strokeWidth={1.6} color={theme.textSecondary} />
         </View>
 
-        <EarningsCard
+        <MonthOverview
           month={monthName(today)}
-          collectedPaise={collectedPaise}
-          bookedPaise={bookedPaise}
+          stats={[
+            { value: shootsAhead.length, label: 'Upcoming', hint: shootsAhead[0] ? `Next ${relativeDay(shootsAhead[0].date, today).toLowerCase()}` : 'None left' },
+            { value: inEditing.length, label: 'In editing', hint: `${dueThisWeek} due this week` },
+            { value: deliveredThisMonth.length, label: 'Delivered', hint: `${shotThisMonth} shoots done` },
+          ]}
         />
 
         {/* Today */}

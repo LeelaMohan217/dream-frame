@@ -31,6 +31,7 @@ export type Booking = {
   paymentDue?: string; // next milestone date
   deliveryDue?: string;
   deliverable?: string; // what is being delivered next
+  deliveredOn?: string;
 };
 
 const iso = (offset: number) => {
@@ -121,5 +122,26 @@ export const bookings: Booking[] = [
     paidPaise: 0,
     functions: [{ id: 'a1', name: 'Party', date: iso(19), start: '17:00', end: '20:00', venue: 'TBD', crew: [] }],
   },
+  {
+    id: 'sharma',
+    client: 'Sharma family',
+    type: 'Family',
+    city: 'Bengaluru',
+    status: 'delivered',
+    pricePaise: 30_000_00,
+    paidPaise: 30_000_00,
+    deliveredOn: iso(-2),
+    functions: [{ id: 's1', name: 'Portraits', date: iso(-12), start: '08:00', end: '10:00', venue: 'Lalbagh', crew: ['vik'] }],
+  },
+  {
+    id: 'zoya',
+    client: 'Zoya & Kabir',
+    type: 'Pre-wedding',
+    city: 'Udaipur',
+    status: 'delivered',
+    pricePaise: 90_000_00,
+    paidPaise: 90_000_00,
+    deliveredOn: iso(-1),
+    functions: [{ id: 'z1', name: 'Pre-wedding', date: iso(-20), start: '06:00', end: '11:00', venue: 'City Palace', crew: ['asha', 'kiran'] }],
+  },
 ];
-
