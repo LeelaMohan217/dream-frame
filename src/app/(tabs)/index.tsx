@@ -1,10 +1,14 @@
 import { Bell, CalendarDays, Clock4, IndianRupee, MessageCircle, Package, Search, SlidersHorizontal, UserRoundX } from 'lucide-react-native';
+import { useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AttentionRow } from '@/components/home/attention-row';
 import { BookingCard } from '@/components/home/booking-card';
 import { MonthOverview } from '@/components/home/month-overview';
+import { NextShootCard } from '@/components/home/next-shoot-card';
+import { SummaryChips } from '@/components/home/summary-chips';
+import { WeekStrip } from '@/components/home/week-strip';
 import { ScheduleCard } from '@/components/home/schedule-card';
 import { IconButton, SectionHeader, Surface } from '@/components/ui/primitives';
 import { Text } from '@/components/ui/text';
@@ -15,6 +19,8 @@ import { daysBetween, inr, longDate, monthName, relativeDay, time } from '@/lib/
 
 export default function HomeScreen() {
   const theme = useTheme();
+  // Design review only: ?v=1|2|3 switches the block under the search bar.
+  const { v } = useLocalSearchParams<{ v?: string }>();
 
   // Today's shoots, in order, across every booking's functions.
   const todays = bookings
@@ -40,6 +46,35 @@ export default function HomeScreen() {
   const inEditing = bookings.filter((b) => b.status === 'shot' || b.status === 'editing');
   const dueThisWeek = inEditing.filter((b) => b.deliveryDue && daysBetween(today, b.deliveryDue) < 7).length;
   const deliveredThisMonth = bookings.filter((b) => b.deliveredOn?.startsWith(month));
+
+  // Next shoot (or the one in progress), across every booking.
+  const nextFn = bookings
+    .filter((b) => b.status === 'booked')
+    .flatMap((b) => b.functions.map((f) => ({ b, f })))
+    .filter(({ f }) => !isOver(f))
+    .sort((x, y) => (x.f.date + x.f.start).localeCompare(y.f.date + y.f.start))[0];
+  const nextWhen = (() => {
+    if (!nextFn) return '';
+    const { f } = nextFn;
+    if (f.date === today && f.start <= nowHHMM) return 'Shooting now';
+    if (f.date === today) {
+      const [h, m] = f.start.split(':').map(Number);
+      const mins = h * 60 + m - (now.getHours() * 60 + now.getMinutes());
+      return `In ${Math.floor(mins / 60) ? `${Math.floor(mins / 60)}h ` : ''}${mins % 60}m`;
+    }
+    return relativeDay(f.date, today);
+  })();
+
+  // This week, Monday to Sunday.
+  const shootsByDay: Record<string, number> = {};
+  for (const f of allFns) shootsByDay[f.date] = (shootsByDay[f.date] ?? 0) + 1;
+  const t = new Date(`${today}T00:00:00`);
+  const mon = new Date(t);
+  mon.setDate(t.getDate() - ((t.getDay() + 6) % 7));
+  const sun = new Date(mon);
+  sun.setDate(mon.getDate() + 6);
+  const isoD = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const weekShoots = allFns.filter((f) => f.date >= isoD(mon) && f.date <= isoD(sun)).length;
 
   const overduePayment = bookings.find((b) => b.paymentDue && b.paymentDue < today && b.paidPaise < b.pricePaise);
   const nextDelivery = bookings
@@ -75,14 +110,41 @@ export default function HomeScreen() {
           <SlidersHorizontal size={16} strokeWidth={1.6} color={theme.textSecondary} />
         </View>
 
-        <MonthOverview
-          month={monthName(today)}
-          stats={[
-            { value: shootsAhead.length, label: 'Upcoming', hint: shootsAhead[0] ? `Next ${relativeDay(shootsAhead[0].date, today).toLowerCase()}` : 'None left' },
-            { value: inEditing.length, label: 'In editing', hint: `${dueThisWeek} due this week` },
-            { value: deliveredThisMonth.length, label: 'Delivered', hint: `${shotThisMonth} shoots done` },
-          ]}
-        />
+        {v === '1' && nextFn ? (
+          <NextShootCard
+            when={nextWhen}
+            title={nextFn.b.client}
+            fn={nextFn.f.name}
+            venue={nextFn.f.venue}
+            timeLabel={`${time(nextFn.f.start)} – ${time(nextFn.f.end)}`}
+            crew={nextFn.f.crew.map(memberName)}
+          />
+        ) : v === '2' ? (
+          <WeekStrip
+            today={today}
+            selected={today}
+            shootsByDay={shootsByDay}
+            summary={`${weekShoots} shoots this week`}
+          />
+        ) : v === '3' ? (
+          <SummaryChips
+            chips={[
+              { value: weekShoots, label: 'shoots this week', dark: true },
+              { value: inEditing.length, label: 'to deliver' },
+              { value: inquiries.length, label: inquiries.length === 1 ? 'inquiry' : 'inquiries' },
+              { value: deliveredThisMonth.length, label: 'delivered' },
+            ]}
+          />
+        ) : (
+          <MonthOverview
+            month={monthName(today)}
+            stats={[
+              { value: shootsAhead.length, label: 'Upcoming', hint: shootsAhead[0] ? `Next ${relativeDay(shootsAhead[0].date, today).toLowerCase()}` : 'None left' },
+              { value: inEditing.length, label: 'In editing', hint: `${dueThisWeek} due this week` },
+              { value: deliveredThisMonth.length, label: 'Delivered', hint: `${shotThisMonth} shoots done` },
+            ]}
+          />
+        )}
 
         {/* Today */}
         <SectionHeader title="Today" action="See all" />
