@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Dream Frame · Profile and settings mockups</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+.z-top{display:flex;align-items:center;gap:8px;margin-bottom:14px}.z-top .t{flex:1;text-align:center;font-size:15px;font-weight:500}
+.z-me{display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:22px;padding:14px}
+.z-av{width:54px;height:54px;border-radius:27px;color:#fff;font-size:20px;font-weight:500;display:flex;align-items:center;justify-content:center;flex:none}
+.z-me .nm{font-size:18px;font-weight:500;letter-spacing:-.4px}
+.z-ed{font-size:12.5px;font-weight:500;padding:7px 12px;border-radius:999px;background:var(--raised);border:.5px solid var(--border)}
+.z-lbl{font-size:11px;letter-spacing:.6px;color:var(--t2);margin:16px 0 8px 4px;display:flex;justify-content:space-between}.z-lbl em{font-style:normal;letter-spacing:0;color:var(--t3)}
+.z-box{background:var(--surface);border-radius:20px;padding:2px 14px}
+.z-r{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:.5px solid var(--border);font-size:14px}.z-r:last-child{border-bottom:0}
+.z-r .b{flex:1;min-width:0}.z-r .v{color:var(--t2);font-size:13px}
+.z-ic{width:30px;height:30px;border-radius:9px;background:var(--raised);border:.5px solid var(--border);display:flex;align-items:center;justify-content:center;flex:none}
+.z-ic svg{width:14px;height:14px;stroke:var(--text);fill:none;stroke-width:1.7}
+.z-ch{width:14px;height:14px;stroke:var(--t3);fill:none;stroke-width:1.8;flex:none}
+.z-tg{width:42px;height:26px;border-radius:13px;background:var(--ink);position:relative;flex:none}.z-tg:after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:10px;background:#fff}
+.z-tg.off{background:var(--track)}.z-tg.off:after{right:auto;left:3px}
+.z-seg{display:flex;background:var(--sunken);border-radius:999px;padding:3px;gap:2px}
+.z-seg span{font-size:12px;font-weight:500;padding:5px 10px;border-radius:999px;color:var(--t2)}.z-seg span.on{background:var(--raised);color:var(--text)}
+.z-red{color:var(--alert)}
+.z-own{font-size:10.5px;font-weight:500;padding:2px 7px;border-radius:999px;background:var(--ink);color:#fff;letter-spacing:0}
+/* packages */
+.z-pk{background:var(--surface);border-radius:20px;padding:14px;margin-bottom:8px}
+.z-pk .h{display:flex;justify-content:space-between;align-items:baseline}
+.z-pk .n{font-size:15px;font-weight:500}.z-pk .p{font-size:15px;font-weight:500}
+.z-split{display:flex;gap:2px;margin:12px 0 6px;height:6px}.z-split i{border-radius:3px;background:var(--ink)}.z-split i.b{background:var(--t2)}.z-split i.q{background:var(--track)}
+.z-sl{display:flex;justify-content:space-between;font-size:11px;color:var(--t2)}
+.z-inc{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.z-inc span{font-size:11.5px;padding:5px 9px;border-radius:999px;background:var(--raised);border:.5px solid var(--border)}
+.z-add{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:999px;border:1px dashed var(--t3);font-size:13.5px;font-weight:500;color:var(--t2);margin-top:4px}
+.z-add svg{width:15px;height:15px;stroke:var(--t2);fill:none;stroke-width:1.8}
+.z-tabs{position:absolute;bottom:26px;left:0;right:0;display:flex;justify-content:center}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+<symbol id="cam" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="filter" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+</defs></svg>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="store" viewBox="0 0 24 24"><path d="M3 9h18l-1.5-5h-15zM4 9v11h16V9M9 20v-6h6v6"/></symbol>
+<symbol id="box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></symbol>
+<symbol id="receipt" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2z"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></symbol>
+<symbol id="sync" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M3 21v-5h5"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+<symbol id="plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></symbol>
+</defs></svg>
+
+<!-- ===== A · OWNER ===== -->
+<div class="col"><h1>A · Profile · owner</h1><p class="note">Opened from your avatar on Home. You, then the Studio section only the owner sees, then app settings. One screen, no separate Settings.</p>
+<div class="phone"><div class="status"><span>7:15</span><span style="letter-spacing:2px">▪▪▪ ▬</span></div>
+ <div class="z-top"><div class="ib"><svg><use href="#back"/></svg></div><div class="t">Profile</div><div style="width:40px"></div></div>
+ <div class="z-me"><div class="z-av a1">A</div><div style="flex:1"><div class="nm">Asha Rao</div><div class="sub">Owner · +91 98450 00000</div></div><span class="z-ed">Edit</span></div>
+ <div class="z-lbl"><span>STUDIO</span><span class="z-own">Owner only</span></div>
+ <div class="z-box">
+  <div class="z-r"><div class="z-ic"><svg><use href="#store"/></svg></div><div class="b">Studio details</div><span class="v">Dream Frame</span><svg class="z-ch"><use href="#right"/></svg></div>
+  <div class="z-r"><div class="z-ic"><svg><use href="#box"/></svg></div><div class="b">Packages</div><span class="v">4</span><svg class="z-ch"><use href="#right"/></svg></div>
+  <div class="z-r"><div class="z-ic"><svg><use href="#list"/></svg></div><div class="b">Shot list templates</div><span class="v">6</span><svg class="z-ch"><use href="#right"/></svg></div>
+  <div class="z-r"><div class="z-ic"><svg><use href="#chat"/></svg></div><div class="b">WhatsApp messages</div><span class="v">Reminder, receipt</span><svg class="z-ch"><use href="#right"/></svg></div>
+  <div class="z-r"><div class="z-ic"><svg><use href="#receipt"/></svg></div><div class="b">Receipts &amp; GST</div><span class="v">Off</span><svg class="z-ch"><use href="#right"/></svg></div>
+ </div>
+ <div class="z-lbl">APP</div>
+ <div class="z-box">
+  <div class="z-r"><div class="z-ic"><svg><use href="#bell"/></svg></div><div class="b">Notifications</div><svg class="z-ch"><use href="#right"/></svg></div>
+  <div class="z-r"><div class="z-ic"><svg><use href="#moon"/></svg></div><div class="b">Appearance</div><div class="z-seg"><span class="on">Auto</span><span>Light</span><span>Dark</span></div></div>
+  <div class="z-r"><div class="z-ic"><svg><use href="#sync"/></svg></div><div class="b">Add shoots to phone calendar</div><span class="z-tg"></span></div>
+ </div>
+ <div class="z-box" style="margin-top:16px"><div class="z-r"><div class="b z-red">Sign out</div></div></div>
+ <div class="fade"></div>
+</div></div>
+
+<!-- ===== B · PACKAGES ===== -->
+<div class="col"><h1>B · Studio · Packages</h1><p class="note">Pick a package on a new booking and the price, payment split and deliverables fill in. You can still change them per booking.</p>
+<div class="phone"><div class="status"><span>7:15</span><span style="letter-spacing:2px">▪▪▪ ▬</span></div>
+ <div class="z-top"><div class="ib"><svg><use href="#back"/></svg></div><div class="t">Packages</div><div style="width:40px"></div></div>
+ <div class="z-pk"><div class="h"><span class="n">Wedding · Full</span><span class="p">₹4,50,000</span></div><div class="sub">3 functions · 2 photo, 1 video</div>
+  <div class="z-split"><i style="flex:33"></i><i class="b" style="flex:45"></i><i class="q" style="flex:22"></i></div>
+  <div class="z-sl"><span>Advance 33%</span><span>Wedding day 45%</span><span>Delivery 22%</span></div>
+  <div class="z-inc"><span>500 edited photos</span><span>40-spread album</span><span>4 min film</span></div></div>
+ <div class="z-pk"><div class="h"><span class="n">Wedding · Day only</span><span class="p">₹1,80,000</span></div><div class="sub">1 function · 2 photo</div>
+  <div class="z-split"><i style="flex:50"></i><i class="q" style="flex:50"></i></div>
+  <div class="z-sl"><span>Advance 50%</span><span>Delivery 50%</span></div>
+  <div class="z-inc"><span>300 edited photos</span><span>Online gallery</span></div></div>
+ <div class="z-pk"><div class="h"><span class="n">Pre-wedding</span><span class="p">₹90,000</span></div><div class="sub">1 session · 1 photo, 1 video</div>
+  <div class="z-split"><i style="flex:50"></i><i class="q" style="flex:50"></i></div>
+  <div class="z-sl"><span>Advance 50%</span><span>Delivery 50%</span></div></div>
+ <div class="z-pk"><div class="h"><span class="n">Portraits · 2 hours</span><span class="p">₹30,000</span></div><div class="sub">Family, maternity, birthday</div>
+  <div class="z-split"><i style="flex:100"></i></div><div class="z-sl"><span>Full on booking</span></div></div>
+ <div class="z-add"><svg><use href="#plus"/></svg>New package</div>
+</div></div>
+
+<!-- ===== C · SHOOTER ===== -->
+<div class="col"><h1>C · Profile · shooter</h1><p class="note">The third tab for shooters and editors. Their details, days away (feeds the Team grid), notifications. No Studio section.</p>
+<div class="phone"><div class="status"><span>7:15</span><span style="letter-spacing:2px">▪▪▪ ▬</span></div>
+ <div class="hdr"><div class="t"><div class="cap">Dream Frame Studio</div><div class="lt">Profile</div></div></div>
+ <div class="z-me"><div class="z-av a2">K</div><div style="flex:1"><div class="nm">Kiran Das</div><div class="sub">Shooter · +91 99000 11111</div></div><span class="z-ed">Edit</span></div>
+ <div class="z-lbl">DAYS AWAY</div>
+ <div class="z-box">
+  <div class="z-r"><div class="z-ic"><svg><use href="#plane"/></svg></div><div class="b">Thu 10 – Fri 11 Dec<div class="sub">Family function</div></div><svg class="z-ch"><use href="#right"/></svg></div>
+  <div class="z-r" style="color:var(--t2)"><div class="z-ic"><svg><use href="#plus"/></svg></div><div class="b">Add days away</div></div>
+ </div>
+ <div class="z-lbl">NOTIFY ME</div>
+ <div class="z-box">
+  <div class="z-r"><div class="b">When I'm assigned a shoot</div><span class="z-tg"></span></div>
+  <div class="z-r"><div class="b">Evening before a shoot</div><span class="z-tg"></span></div>
+  <div class="z-r"><div class="b">Call sheet changes</div><span class="z-tg"></span></div>
+  <div class="z-r"><div class="b">Team activity</div><span class="z-tg off"></span></div>
+ </div>
+ <div class="z-lbl">APP</div>
+ <div class="z-box">
+  <div class="z-r"><div class="b">Appearance</div><div class="z-seg"><span class="on">Auto</span><span>Light</span><span>Dark</span></div></div>
+  <div class="z-r"><div class="b">Add my shoots to phone calendar</div><span class="z-tg"></span></div>
+ </div>
+ <div class="z-box" style="margin-top:16px"><div class="z-r"><div class="b">Sign out</div></div><div class="z-r"><div class="b z-red">Leave Dream Frame Studio</div></div></div>
+ <div class="fade"></div>
+ <div class="z-tabs"><div class="pill"><div class="tab"><svg><use href="#home"/></svg></div><div class="tab"><svg><use href="#cal"/></svg></div><div class="tab on"><svg><use href="#user"/></svg></div></div></div>
+</div></div>
+</body></html>
