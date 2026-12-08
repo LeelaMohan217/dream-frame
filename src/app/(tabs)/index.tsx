@@ -9,7 +9,7 @@ import { ScheduleCard } from '@/components/home/schedule-card';
 import { IconButton, SectionHeader, Surface } from '@/components/ui/primitives';
 import { Text } from '@/components/ui/text';
 import { Font, Radius, Space, Type } from '@/constants/theme';
-import { bookings, memberName, today, weeklyCollectionsPaise } from '@/data/sample';
+import { bookings, memberName, today } from '@/data/sample';
 import { useTheme } from '@/hooks/use-theme';
 import { daysBetween, inr, longDate, monthName, relativeDay, time } from '@/lib/format';
 
@@ -70,8 +70,6 @@ export default function HomeScreen() {
           month={monthName(today)}
           collectedPaise={collectedPaise}
           bookedPaise={bookedPaise}
-          weekly={weeklyCollectionsPaise}
-          changePct={12.4}
         />
 
         {/* Today */}

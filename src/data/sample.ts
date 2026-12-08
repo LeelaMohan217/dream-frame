@@ -123,5 +123,3 @@ export const bookings: Booking[] = [
   },
 ];
 
-/** Collections per week, oldest first, for the earnings chart. */
-export const weeklyCollectionsPaise = [42, 18, 65, 30, 88, 54, 120, 75, 96, 140].map((k) => k * 1000_00);
