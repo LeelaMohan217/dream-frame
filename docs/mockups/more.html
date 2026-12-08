@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Dream Frame · Reminder, delivery, search and empty state mockups</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="forms.css">
+<style>
+.m-to{display:flex;align-items:center;gap:10px;margin:12px 0}
+.m-chat{background:var(--sunken);border-radius:20px;padding:14px;}
+.m-bub{background:var(--raised);border-radius:16px 16px 4px 16px;padding:12px 14px;font-size:13.5px;line-height:1.5;margin-left:24px;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+.m-bub b{font-weight:600}
+.m-bub .t{font-size:10.5px;color:var(--t3);text-align:right;margin-top:4px}
+.m-edit{font-size:12px;color:var(--t2);text-align:right;margin-top:8px}
+.m-link{display:flex;align-items:center;gap:10px;height:50px;border-radius:16px;background:var(--surface);border:.5px solid var(--border);padding:0 14px;font-size:14px}
+.m-link svg{width:16px;height:16px;stroke:var(--t2);fill:none;stroke-width:1.7}
+.m-search{display:flex;align-items:center;gap:8px;height:46px;border-radius:999px;background:var(--raised);border:1px solid var(--ink);padding:0 16px;font-size:15px;flex:1}
+.m-search svg{width:16px;height:16px;stroke:var(--t2);fill:none;stroke-width:1.7}
+.m-search .cur{width:1.5px;height:20px;background:var(--ink);margin-left:-6px}
+.m-hl{background:var(--track);border-radius:3px;padding:0 1px}
+.m-res{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:.5px solid var(--border)}.m-res:last-child{border-bottom:0}
+.m-res .b{flex:1;min-width:0}
+.m-dt{width:38px;text-align:center}.m-dt .a{font-size:16px;font-weight:500;line-height:18px}.m-dt .z{font-size:10px;color:var(--t3);font-weight:500}
+.m-empty{border:1.5px dashed var(--t3);border-radius:22px;padding:22px 18px;text-align:center}
+.m-empty .h{font-size:19px;font-weight:500;letter-spacing:-.4px}
+.m-step{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:.5px solid var(--border)}.m-step:last-child{border-bottom:0}
+.m-n{width:26px;height:26px;border-radius:13px;border:1.5px solid var(--t3);font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;flex:none;color:var(--t2)}
+.m-n.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.m-n svg{width:12px;height:12px;stroke:#fff;stroke-width:2.6;fill:none}
+.m-step.done .f-nm{color:var(--t3);text-decoration:line-through}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+<symbol id="cam" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="filter" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+</defs></svg>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="clockh" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+</defs></svg>
+
+<!-- A -->
+<div class="col"><h1>A · Payment reminder</h1><p class="note">"Send reminder" shows the message first. The tone follows how late it is; the text comes from your template and can be edited. Opens WhatsApp ready to send.</p>
+<div class="phone"><div class="status"><span>7:15</span><span style="letter-spacing:2px">▪▪▪ ▬</span></div>
+ <div class="lt" style="font-size:22px;margin-top:6px">Riya &amp; Arjun</div>
+ <div class="f-scrim"></div>
+ <div class="f-sheet"><div class="f-grab"></div>
+  <div class="f-sh">Payment reminder</div>
+  <div class="m-to"><div class="f-av a2" style="width:30px;height:30px;font-size:11px">R</div><div style="flex:1"><div class="f-nm" style="font-size:13.5px">Riya · bride</div><div class="sub">+91 98860 24680</div></div><span class="f-sm l">Change</span></div>
+  <div class="f-chips" style="margin-bottom:12px"><span class="f-p on">Friendly</span><span class="f-p">Due today</span><span class="f-p">Overdue</span></div>
+  <div class="m-chat"><div class="m-bub">Hi Riya, hope the Sangeet was lovely! A gentle reminder that the wedding-day payment of <b>₹2,00,000</b> is due on <b>Sat, 12 Dec</b>.<br><br>UPI: dreamframe@okaxis<br><br>Thank you, Asha · Dream Frame<div class="t">Preview</div></div><div class="m-edit">Tap the message to edit</div></div>
+  <div class="f-btn" style="margin-top:16px"><svg><use href="#chat"/></svg>Open in WhatsApp</div>
+  <div class="f-hint" style="text-align:center">Logged on the booking when you return to the app.</div>
+ </div>
+</div></div>
+
+<!-- B -->
+<div class="col"><h1>B · Mark delivered</h1><p class="note">The last step of a job. Paste the gallery link, and the client gets it with a thank-you. If money is still due, the balance is asked for in the same message.</p>
+<div class="phone"><div class="status"><span>7:15</span><span style="letter-spacing:2px">▪▪▪ ▬</span></div>
+ <div class="lt" style="font-size:22px;margin-top:6px">Northwind Labs</div>
+ <div class="f-scrim"></div>
+ <div class="f-sheet"><div class="f-grab"></div>
+  <div class="f-sh">Deliver highlights</div><div class="sub" style="margin:2px 0 14px">Northwind Labs · Annual gala · edited by Meera</div>
+  <div class="m-link"><svg><use href="#link"/></svg><span style="flex:1">pixieset.com/northwind-gala</span><span class="sub">Paste</span></div>
+  <div class="f-box" style="margin-top:12px">
+   <div class="f-r"><span class="k">Gallery password</span><span class="ph">None</span></div>
+   <div class="f-r"><span>Send to client on WhatsApp</span><span class="f-tg"></span></div>
+   <div class="f-r"><div class="b">Ask for the balance<div class="sub f-red">₹75,000 · overdue 5 days</div></div><span class="f-tg"></span></div>
+  </div>
+  <div class="f-hint">Only you see the balance line. Meera sees "Delivered" and nothing about money.</div>
+  <div class="f-btn" style="margin-top:16px">Mark delivered</div>
+ </div>
+</div></div>
+
+<!-- C -->
+<div class="col"><h1>C · Search</h1><p class="note">From the bar on Home. Matches clients, venues, functions and phone numbers, grouped by what they are. Recent searches show before you type.</p>
+<div class="phone"><div class="status"><span>7:15</span><span style="letter-spacing:2px">▪▪▪ ▬</span></div>
+ <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><div class="m-search"><svg><use href="#search"/></svg>leela<span class="cur"></span></div><span class="sub" style="color:var(--text)">Cancel</span></div>
+ <div class="f-lbl">SHOOTS <em>2</em></div>
+ <div class="f-box">
+  <div class="m-res"><div class="m-dt"><div class="a">8</div><div class="z">TUE</div></div><div class="b"><div class="f-nm">Riya &amp; Arjun · Sangeet</div><div class="sub"><span class="m-hl">Leela</span> Palace · 6:00 PM</div></div><svg class="f-ch"><use href="#right"/></svg></div>
+  <div class="m-res"><div class="m-dt"><div class="a">12</div><div class="z">SAT</div></div><div class="b"><div class="f-nm">Riya &amp; Arjun · Wedding</div><div class="sub"><span class="m-hl">Leela</span> Palace · 4:00 PM</div></div><svg class="f-ch"><use href="#right"/></svg></div>
+ </div>
+ <div class="f-lbl">VENUES</div>
+ <div class="f-box">
+  <div class="m-res"><div class="f-ic"><svg><use href="#pin"/></svg></div><div class="b"><div class="f-nm"><span class="m-hl">Leela</span> Palace</div><div class="sub">Old Airport Rd · 3 shoots, 1 past</div></div><svg class="f-ch"><use href="#right"/></svg></div>
+ </div>
+ <div class="f-lbl">CLIENTS</div>
+ <div class="f-box">
+  <div class="m-res"><div class="f-ic"><svg><use href="#user"/></svg></div><div class="b"><div class="f-nm"><span class="m-hl">Leela</span>vathi Krishnan</div><div class="sub">Family portraits · delivered Mar</div></div><svg class="f-ch"><use href="#right"/></svg></div>
+ </div>
+ <div class="f-lbl">RECENT</div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="f-p">Kapoor</span><span class="f-p">Coorg</span><span class="f-p">98860</span></div>
+</div></div>
+
+<!-- D -->
+<div class="col"><h1>D · Home · new studio</h1><p class="note">The first Home after creating a studio. Three steps to get going; each ticks off by itself and the card goes away once they're done.</p>
+<div class="phone"><div class="status"><span>9:45</span><span style="letter-spacing:2px">▪▪▪ ▬</span></div>
+ <div class="hdr"><div class="t"><div class="cap">Tuesday, 8 December</div><div class="lt">Welcome, Asha</div></div><div class="ib"><svg><use href="#bell"/></svg></div><div class="f-av a1" style="width:40px;height:40px">A</div></div>
+ <div class="m-empty"><div class="h">No shoots yet</div><div class="sub" style="margin-top:4px">Your next shoot will show here, with the call sheet one tap away.</div><div style="display:flex;justify-content:center;margin-top:14px"><span class="f-sm">+ New booking</span></div></div>
+ <div class="f-lbl">GET SET UP <em>1 of 3</em></div>
+ <div class="f-box">
+  <div class="m-step done"><div class="m-n on"><svg><use href="#check"/></svg></div><div style="flex:1"><div class="f-nm">Create your studio</div></div></div>
+  <div class="m-step"><div class="m-n">2</div><div style="flex:1"><div class="f-nm">Add your packages</div><div class="sub">Prices and payment splits fill in for you</div></div><svg class="f-ch"><use href="#right"/></svg></div>
+  <div class="m-step"><div class="m-n">3</div><div style="flex:1"><div class="f-nm">Invite your team</div><div class="sub">Share a code on WhatsApp</div></div><svg class="f-ch"><use href="#right"/></svg></div>
+ </div>
+ <div class="f-lbl">ALREADY HAVE BOOKINGS?</div>
+ <div class="f-box"><div class="f-r"><div class="b"><div class="f-nm">Add them one by one</div><div class="sub">Upcoming shoots first; past ones only if money is still due</div></div></div></div>
+ <div class="tabs"><div class="pill"><div class="tab on"><svg><use href="#home"/></svg></div><div class="tab"><svg><use href="#cal"/></svg></div><div class="tab"><svg><use href="#cam"/></svg></div><div class="tab"><svg><use href="#users"/></svg></div></div><div class="fab"><svg><use href="#plus"/></svg></div></div>
+</div></div>
+</body></html>

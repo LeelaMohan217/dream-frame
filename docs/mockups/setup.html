@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Dream Frame · Function, crew and confirm mockups</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="forms.css">
+<style>
+.s-ros{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:.5px solid var(--border);font-size:14px}.s-ros:last-child{border-bottom:0}
+.s-ros .h{width:62px;color:var(--t2);font-size:12.5px;white-space:nowrap}
+.s-grip{width:14px;height:14px;stroke:var(--t3);fill:none;stroke-width:1.8;margin-left:auto}
+.s-two{display:flex;gap:8px}.s-two .f-box{flex:1}
+.s-mem{display:flex;gap:12px;padding:12px 0;border-bottom:.5px solid var(--border)}.s-mem:last-child{border-bottom:0}
+.s-mem .b{flex:1}
+.s-mem.dim .f-nm,.s-mem.dim .sub{color:var(--t3)}
+.s-jobs{display:flex;gap:5px;margin-top:8px}.s-jobs span{font-size:11.5px;font-weight:500;padding:5px 9px;border-radius:999px;background:var(--raised);border:.5px solid var(--border)}
+.s-jobs span.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.s-free{font-size:11.5px;font-weight:500;color:var(--text);display:flex;align-items:center;gap:5px}.s-free b{width:6px;height:6px;border-radius:3px;border:1.5px solid var(--ink)}
+.s-busy b{background:var(--ink)}
+.s-sum{background:var(--surface);border-radius:20px;padding:14px}
+.s-sum .big{font-size:28px;font-weight:500;letter-spacing:-1px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+<symbol id="cam" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="filter" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+</defs></svg>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="grip" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+</defs></svg>
+
+<!-- A -->
+<div class="col"><h1>A · Add or edit a function</h1><p class="note">Everything the call sheet shows is typed here once. Times use the phone's wheel picker; the venue searches the map.</p>
+<div class="phone"><div class="status"><span>7:15</span><span style="letter-spacing:2px">▪▪▪ ▬</span></div>
+ <div class="f-top"><span class="f-x">Cancel</span><div class="t">Sangeet</div><span class="f-sv">Save</span></div>
+ <div class="f-chips"><span class="f-p">Haldi</span><span class="f-p">Mehendi</span><span class="f-p on">Sangeet</span><span class="f-p">Wedding</span><span class="f-p">Reception</span><span class="f-p dash">Other</span></div>
+ <div class="f-box" style="margin-top:12px">
+  <div class="f-r"><span class="k">Date</span><span class="v">Tue, 8 Dec</span></div>
+  <div class="f-r"><span class="k">Crew call</span><span class="v">5:00 PM</span></div>
+  <div class="f-r"><span class="k">Shoot</span><span class="v">6:00 – 11:00 PM</span></div>
+ </div>
+ <div class="f-box" style="margin-top:10px">
+  <div class="f-r"><div class="f-ic"><svg><use href="#pin"/></svg></div><div class="b"><div class="f-nm">Leela Palace · Grand Ballroom</div><div class="sub">23 Old Airport Rd</div></div><svg class="f-ch"><use href="#right"/></svg></div>
+  <div class="f-r"><span class="k">Parking</span><span class="v">Gate 3</span></div>
+  <div class="f-r"><span class="k">Dress code</span><span class="v">Black</span></div>
+ </div>
+ <div class="f-lbl">RUN OF SHOW <em>drag to reorder</em></div>
+ <div class="f-box">
+  <div class="s-ros"><span class="h">6:00 PM</span>Couple entry<svg class="s-grip"><use href="#grip"/></svg></div>
+  <div class="s-ros"><span class="h">7:00 PM</span>Ring ceremony<svg class="s-grip"><use href="#grip"/></svg></div>
+  <div class="s-ros"><span class="h">8:00 PM</span>Family performances<svg class="s-grip"><use href="#grip"/></svg></div>
+  <div class="s-ros" style="color:var(--t2)"><svg style="width:15px;height:15px;stroke:var(--t2);fill:none;stroke-width:1.8"><use href="#plus"/></svg>Add a moment</div>
+ </div>
+ <div class="f-lbl">CREW <em>3</em></div>
+ <div class="f-box"><div class="f-r"><div class="av"><i class="a1">A</i><i class="a2">K</i><i class="a3">V</i></div><span class="sub">Asha, Kiran, Vikram</span><span class="v" style="font-size:13px">Change</span></div></div>
+ <div class="fade"></div>
+</div></div>
+
+<!-- B -->
+<div class="col"><h1>B · Assign crew</h1><p class="note">Opened from "No crew assigned" or a function. Who's free that day comes first; away or double-booked people are greyed but still pickable.</p>
+<div class="phone"><div class="status"><span>7:15</span><span style="letter-spacing:2px">▪▪▪ ▬</span></div>
+ <div class="f-top"><span class="f-x">Cancel</span><div class="t">Crew</div><span style="width:60px"></span></div>
+ <div class="lt" style="font-size:22px;line-height:26px">Kapoor family</div><div class="sub" style="margin-top:2px">Reception · Sun, 13 Dec · 7:00 – 11:00 PM · Mysuru</div>
+ <div class="f-lbl">FREE THAT DAY</div>
+ <div class="f-box">
+  <div class="s-mem"><div class="f-cb on"><svg><use href="#check"/></svg></div><div class="b"><div class="f-nm">Vikram Shah</div><div class="sub">3rd shoot this week</div><div class="s-jobs"><span>Lead</span><span>Photo</span><span class="on">Video</span></div></div><span class="s-free"><b></b>Free</span></div>
+  <div class="s-mem"><div class="f-cb on"><svg><use href="#check"/></svg></div><div class="b"><div class="f-nm">Asha Rao</div><div class="sub">Shooting the day before till 11:30 PM</div><div class="s-jobs"><span class="on">Lead</span><span>Photo</span><span>Video</span></div></div><span class="s-free"><b></b>Free</span></div>
+  <div class="s-mem"><div class="f-cb"></div><div class="b"><div class="f-nm">Kiran Das</div><div class="sub">2 shoots this week</div></div><span class="s-free"><b></b>Free</span></div>
+ </div>
+ <div class="f-lbl">EDITORS <em>rarely on shoots</em></div>
+ <div class="f-box">
+  <div class="s-mem dim"><div class="f-cb" style="border-color:var(--track)"></div><div class="b"><div class="f-nm">Meera Iyer</div><div class="sub">Editor · 2 jobs in editing</div></div></div>
+ </div>
+ <div class="f-hint">Mysuru is 3 hours from Bengaluru. Travel isn't added to anyone's day; note it on the call sheet.</div>
+ <div class="f-dock"><div class="f-btn">Assign 2 · notify them</div></div>
+</div></div>
+
+<!-- C -->
+<div class="col"><h1>C · Confirm an inquiry</h1><p class="note">Turns an inquiry into a booking. Pick a package to fill price and split, record the advance, and the client gets a confirmation.</p>
+<div class="phone"><div class="status"><span>7:15</span><span style="letter-spacing:2px">▪▪▪ ▬</span></div>
+ <div class="f-top"><span class="f-x">Cancel</span><div class="t">Confirm booking</div><span style="width:60px"></span></div>
+ <div class="lt" style="font-size:22px;line-height:26px">Aarav turns 1</div><div class="sub" style="margin-top:2px">Birthday · Sun, 27 Dec · 5:00 – 8:00 PM</div>
+ <div class="f-lbl">PACKAGE</div>
+ <div class="f-chips"><span class="f-p on">Portraits · 2 hours</span><span class="f-p dash">Custom</span></div>
+ <div class="s-sum" style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="cap">Price</span><span class="cap" style="text-decoration:line-through">₹30,000</span></div>
+  <div class="big">₹25,000</div><div class="sub">As quoted in the inquiry</div>
+  <div class="f-split"><i style="flex:50"></i><i class="q" style="flex:50"></i></div><div class="f-sl"><span>Advance ₹12,500</span><span>On delivery ₹12,500</span></div></div>
+ <div class="f-lbl">ADVANCE RECEIVED</div>
+ <div class="f-box">
+  <div class="f-r"><span class="k">Amount</span><span class="v">₹12,500</span></div>
+  <div class="f-r"><span class="k">Paid by</span><span class="v">UPI · today</span></div>
+  <div class="f-r"><span>Send confirmation on WhatsApp</span><span class="f-tg"></span></div>
+ </div>
+ <div class="f-hint">Crew can be assigned after confirming. Until then the date shows as tentative on the calendar.</div>
+ <div class="f-dock"><div class="f-btn">Confirm booking</div></div>
+</div></div>
+</body></html>
