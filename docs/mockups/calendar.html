@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Dream Frame · Calendar mockups</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ECEBE8;--surface:#F6F5F3;--raised:#FFF;--sunken:#E3E2DE;--text:#141414;--t2:#6F6E6A;--t3:#A3A29E;--border:#DFDED9;--ink:#141414;--on:#FFF;--track:#DAD9D4;--alert:#D2402C}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#D9D8D4;font-family:Geist,system-ui,sans-serif;color:var(--text);padding:28px;display:flex;gap:28px;align-items:flex-start;-webkit-font-smoothing:antialiased}
+.col h1{font-size:15px;font-weight:600;margin:0 0 4px 6px}.col p.note{font-size:12.5px;color:#55534f;margin:0 0 12px 6px;max-width:390px;line-height:1.4;min-height:54px}
+.phone{width:390px;height:844px;background:var(--bg);border-radius:44px;position:relative;overflow:hidden;padding:54px 20px 0}
+.status{position:absolute;top:16px;left:34px;right:30px;display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.hdr{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.hdr .t{flex:1}.cap{font-size:12.5px;color:var(--t2)}
+.lt{font-size:25px;font-weight:500;letter-spacing:-.7px;line-height:30px}
+.ib{width:40px;height:40px;border-radius:20px;border:.5px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center}
+.ib svg{width:18px;height:18px;stroke:var(--text);fill:none;stroke-width:1.6}
+.seg{display:flex;background:var(--sunken);border-radius:999px;padding:3px;gap:2px}
+.seg span{font-size:12.5px;font-weight:500;padding:6px 12px;border-radius:999px;color:var(--t2)}
+.seg span.on{background:var(--raised);color:var(--text)}
+/* week strip */
+.week{display:flex;justify-content:space-between;margin-bottom:12px}
+.d{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 7px;border-radius:16px}
+.d .w{font-size:12px;color:var(--t2)}.d .n{font-size:17px;font-weight:500}.d.past .n{color:var(--t3)}
+.d.sel{background:var(--raised)}.d.sel .w{color:var(--text)}.d.sel .n{font-weight:600}
+.dots{display:flex;gap:3px;height:5px}.dots i{width:5px;height:5px;border-radius:3px;background:var(--ink)}.dots i.h{background:var(--t3)}.d.past .dots i{background:var(--t3)}
+/* all-day */
+.allday{display:flex;gap:6px;margin:2px 0 12px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:999px;background:var(--surface);border:.5px solid var(--border);font-size:12px;font-weight:500}
+.chip b{width:6px;height:6px;border-radius:3px;background:var(--alert)}.chip em{font-style:normal;color:var(--t2);font-weight:400}
+/* timeline */
+.tl{position:relative}
+.row{display:flex;gap:10px}
+.hr{width:44px;font-size:11.5px;color:var(--t3);text-align:right;padding-top:0}
+.slot{flex:1}
+.card{background:var(--surface);border-radius:16px;padding:12px;display:flex;gap:12px;margin-bottom:8px}
+.card .bar{width:2.5px;border-radius:2px;background:var(--ink)}
+.card.done{opacity:.55}.card.done .bar{background:var(--t3)}
+.card .b{flex:1;display:flex;flex-direction:column;gap:6px}
+.ttl{font-size:15px;font-weight:500;letter-spacing:-.2px}.ttl span{color:var(--t3)}
+.sub{font-size:12.5px;color:var(--t2)}
+.meta{display:flex;justify-content:space-between;align-items:center}
+.av{display:flex}.av i{width:22px;height:22px;border-radius:11px;border:1.5px solid var(--surface);margin-left:-6px;font-style:normal;font-size:9.5px;font-weight:500;color:#fff;display:flex;align-items:center;justify-content:center}
+.av i:first-child{margin-left:0}.a1{background:#141414}.a2{background:#6F6E6A}.a3{background:#A3A29E}
+.tm{font-size:12px;color:var(--t2);display:flex;gap:5px;align-items:center}
+.tm svg{width:12px;height:12px;stroke:var(--t2);fill:none;stroke-width:1.6}
+.live{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:500;background:var(--ink);color:var(--on);padding:3px 8px;border-radius:999px}
+.live b{width:5px;height:5px;border-radius:3px;background:#fff}
+.gap{display:flex;align-items:center;gap:8px;margin:4px 0 12px 54px;font-size:11.5px;color:var(--t3)}
+.gap:before,.gap:after{content:"";flex:1;border-top:1px dashed var(--track)}
+.now{position:absolute;left:44px;right:0;display:flex;align-items:center}.now b{width:8px;height:8px;border-radius:4px;background:var(--alert);margin-left:6px}.now i{flex:1;height:1.5px;background:var(--alert)}
+.warn{font-size:12px;color:var(--alert)}
+/* month */
+.mg{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px;margin-bottom:14px}
+.mg .h{font-size:11.5px;color:var(--t3);text-align:center;padding-bottom:6px}
+.c{height:46px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding-top:6px;border-radius:14px;font-size:15px;font-weight:500}
+.c.o{color:var(--t3)}.c.past{color:var(--t3)}
+.c.today{outline:1px solid var(--ink);outline-offset:-1px}
+.c.sel{background:var(--ink);color:var(--on)}.c.sel .dots i{background:var(--on)}
+.c.past .dots i{background:var(--t3)}
+.sect{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 10px}
+.sect h3{font-size:19px;font-weight:500;letter-spacing:-.4px}
+.lrow{display:flex;gap:12px;align-items:center;background:var(--surface);border-radius:16px;padding:12px;margin-bottom:8px}
+.when{width:52px}.when .a{font-size:14px;font-weight:500}.when .z{font-size:11.5px;color:var(--t3)}
+.vline{width:1px;align-self:stretch;background:var(--border)}
+/* tab bar */
+.tabs{position:absolute;bottom:26px;left:0;right:0;display:flex;justify-content:center;gap:10px}
+.pill{display:flex;gap:4px;padding:5px;border-radius:999px;background:var(--raised);border:.5px solid var(--border);box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.tab{width:46px;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center}
+.tab svg{width:19px;height:19px;stroke:var(--t2);fill:none;stroke-width:1.7}
+.tab.on{background:var(--ink)}.tab.on svg{stroke:#fff}
+.fab{width:56px;height:56px;border-radius:28px;background:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.fab svg{width:22px;height:22px;stroke:#fff;stroke-width:1.8;fill:none}
+.fade{position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,var(--bg) 70%)}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+<symbol id="cam" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="filter" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+</defs></svg>
+
+<!-- ======================= A · WEEK ======================= -->
+<div class="col"><h1>A · Week view (default)</h1><p class="note">Week strip like your reference, then the selected day as a timeline. Deliveries and payments due that day sit as chips above it. Long empty stretches collapse into “Free”.</p>
+<div class="phone">
+ <div class="status"><span>7:15</span><span style="letter-spacing:2px">▪▪▪ ▬</span></div>
+ <div class="hdr"><div class="t"><div class="cap">Calendar</div><div class="lt">December 2026</div></div>
+  <div class="seg"><span class="on">Week</span><span>Month</span></div></div>
+
+ <div class="week">
+  <div class="d past"><span class="w">Mon</span><span class="n">7</span><span class="dots"></span></div>
+  <div class="d sel"><span class="w">Tue</span><span class="n">8</span><span class="dots"><i></i><i></i></span></div>
+  <div class="d"><span class="w">Wed</span><span class="n">9</span><span class="dots"></span></div>
+  <div class="d"><span class="w">Thu</span><span class="n">10</span><span class="dots"></span></div>
+  <div class="d"><span class="w">Fri</span><span class="n">11</span><span class="dots"><i></i></span></div>
+  <div class="d"><span class="w">Sat</span><span class="n">12</span><span class="dots"><i></i></span></div>
+  <div class="d"><span class="w">Sun</span><span class="n">13</span><span class="dots"><i></i></span></div>
+ </div>
+
+ <div class="allday">
+  <div class="chip"><b></b>Northwind highlights <em>due today</em></div>
+  <div class="chip"><b></b>₹75,000 <em>overdue</em></div>
+ </div>
+
+ <div class="tl">
+  <div class="row"><div class="hr">9 AM</div><div class="slot">
+   <div class="card done"><div class="bar"></div><div class="b">
+    <div class="ttl">Riya &amp; Arjun <span>Haldi</span></div>
+    <div class="sub">Prestige Villa, Whitefield · Shot</div>
+    <div class="meta"><div class="av"><i class="a1">A</i><i class="a2">K</i></div><div class="tm"><svg><use href="#clock"/></svg>9:00 – 12:00 PM</div></div>
+   </div></div></div></div>
+  <div class="gap">Free · 6 hours</div>
+  <div class="row"><div class="hr">6 PM</div><div class="slot">
+   <div class="card"><div class="bar"></div><div class="b">
+    <div class="meta"><div class="ttl">Riya &amp; Arjun <span>Sangeet</span></div><span class="live"><b></b>Now</span></div>
+    <div class="sub">Leela Palace · Lead, Candid, Video</div>
+    <div class="meta"><div class="av"><i class="a1">A</i><i class="a2">K</i><i class="a3">V</i></div><div class="tm"><svg><use href="#clock"/></svg>6:00 – 11:00 PM</div></div>
+   </div></div></div></div>
+ </div>
+
+ <div class="sect" style="margin-top:14px"><h3>Later this week</h3><span class="cap">4 shoots</span></div>
+ <div class="lrow"><div class="when"><div class="a">Fri</div><div class="z">4:30 PM</div></div><div class="vline"></div><div style="flex:1"><div class="ttl">Priya Menon <span>Maternity</span></div><div class="sub">Cubbon Park</div></div></div>
+ <div class="lrow"><div class="when"><div class="a">Sat</div><div class="z">4:00 PM</div></div><div class="vline"></div><div style="flex:1"><div class="ttl">Riya &amp; Arjun <span>Wedding</span></div><div class="sub">Leela Palace</div></div></div>
+ <div class="lrow"><div class="when"><div class="a">Sun</div><div class="z">5:00 PM</div></div><div class="vline"></div><div style="flex:1"><div class="ttl">Sana &amp; Imran <span>Mehendi</span></div><div class="sub">JW Marriott</div></div></div>
+
+ <div class="fade"></div>
+ <div class="tabs"><div class="pill"><div class="tab"><svg><use href="#home"/></svg></div><div class="tab on"><svg><use href="#cal"/></svg></div><div class="tab"><svg><use href="#cam"/></svg></div><div class="tab"><svg><use href="#users"/></svg></div></div><div class="fab"><svg><use href="#plus"/></svg></div></div>
+</div></div>
+
+<!-- ======================= B · MONTH ======================= -->
+<div class="col"><h1>B · Month view</h1><p class="note">Toggle to Month to see how booked the month is. Black dot = booked shoot, grey dot = inquiry (date not confirmed yet). Tap a day to list it below.</p>
+<div class="phone">
+ <div class="status"><span>7:15</span><span style="letter-spacing:2px">▪▪▪ ▬</span></div>
+ <div class="hdr"><div class="t"><div class="cap">Calendar</div><div class="lt">December 2026</div></div>
+  <div class="seg"><span>Week</span><span class="on">Month</span></div></div>
+
+ <div class="mg" id="mg"></div>
+
+ <div class="sect"><h3>Sat, 12 Dec</h3><span class="cap">1 shoot</span></div>
+ <div class="card"><div class="bar"></div><div class="b">
+  <div class="ttl">Riya &amp; Arjun <span>Wedding</span></div>
+  <div class="sub">Leela Palace · Muhurtham 7:12 PM</div>
+  <div class="meta"><div class="av"><i class="a1">A</i><i class="a2">K</i><i class="a3">V</i></div><div class="tm"><svg><use href="#clock"/></svg>4:00 – 11:30 PM</div></div>
+ </div></div>
+ <div class="chip" style="align-self:flex-start;display:inline-flex"><b></b>₹3,00,000 <em>due from Riya &amp; Arjun</em></div>
+
+ <div class="fade"></div>
+ <div class="tabs"><div class="pill"><div class="tab"><svg><use href="#home"/></svg></div><div class="tab on"><svg><use href="#cal"/></svg></div><div class="tab"><svg><use href="#cam"/></svg></div><div class="tab"><svg><use href="#users"/></svg></div></div><div class="fab"><svg><use href="#plus"/></svg></div></div>
+</div></div>
+
+<!-- ======================= C · EMPTY / CONFLICT ======================= -->
+<div class="col"><h1>C · Free day and a clash</h1><p class="note">A day with nothing booked offers to add a shoot. When the same person is on two shoots at once, both cards say so.</p>
+<div class="phone">
+ <div class="status"><span>7:15</span><span style="letter-spacing:2px">▪▪▪ ▬</span></div>
+ <div class="hdr"><div class="t"><div class="cap">Calendar</div><div class="lt">December 2026</div></div>
+  <div class="seg"><span class="on">Week</span><span>Month</span></div></div>
+ <div class="week">
+  <div class="d past"><span class="w">Mon</span><span class="n">7</span><span class="dots"></span></div>
+  <div class="d"><span class="w">Tue</span><span class="n">8</span><span class="dots"><i></i><i></i></span></div>
+  <div class="d sel"><span class="w">Wed</span><span class="n">9</span><span class="dots"></span></div>
+  <div class="d"><span class="w">Thu</span><span class="n">10</span><span class="dots"></span></div>
+  <div class="d"><span class="w">Fri</span><span class="n">11</span><span class="dots"><i></i></span></div>
+  <div class="d"><span class="w">Sat</span><span class="n">12</span><span class="dots"><i></i></span></div>
+  <div class="d"><span class="w">Sun</span><span class="n">13</span><span class="dots"><i></i><i></i></span></div>
+ </div>
+ <div class="card" style="flex-direction:column;align-items:flex-start;gap:4px;padding:18px;background:var(--surface);border:.5px solid var(--border)">
+  <div class="ttl">Nothing on Wed, 9 Dec</div><div class="sub">The whole team is free.</div>
+  <div style="margin-top:12px;background:var(--ink);color:#fff;font-size:12px;font-weight:500;padding:9px 16px;border-radius:999px">Add a shoot</div>
+ </div>
+
+ <div class="sect" style="margin-top:18px"><h3>Sun, 13 Dec</h3><span class="cap">2 shoots</span></div>
+ <div class="row"><div class="hr">5 PM</div><div class="slot">
+  <div class="card"><div class="bar"></div><div class="b">
+   <div class="ttl">Sana &amp; Imran <span>Mehendi</span></div><div class="sub">JW Marriott</div>
+   <div class="warn">Kiran is also on Kapoor reception at 7 PM</div>
+   <div class="meta"><div class="av"><i class="a2">K</i></div><div class="tm"><svg><use href="#clock"/></svg>5:00 – 9:00 PM</div></div>
+  </div></div></div></div>
+ <div class="row"><div class="hr">7 PM</div><div class="slot">
+  <div class="card"><div class="bar"></div><div class="b">
+   <div class="ttl">Kapoor family <span>Reception</span></div><div class="sub">Radisson Blu, Mysuru</div>
+   <div class="warn">Kiran is double-booked · 2 more crew needed</div>
+   <div class="meta"><div class="av"><i class="a2">K</i></div><div class="tm"><svg><use href="#clock"/></svg>7:00 – 11:00 PM</div></div>
+  </div></div></div></div>
+
+ <div class="fade"></div>
+ <div class="tabs"><div class="pill"><div class="tab"><svg><use href="#home"/></svg></div><div class="tab on"><svg><use href="#cal"/></svg></div><div class="tab"><svg><use href="#cam"/></svg></div><div class="tab"><svg><use href="#users"/></svg></div></div><div class="fab"><svg><use href="#plus"/></svg></div></div>
+</div></div>
+
+<script>
+// December 2026 starts on a Tuesday. Weeks start Monday.
+const shoots={8:'ff',11:'f',12:'f',13:'ff',19:'f',20:'ff',24:'h',26:'f',27:'h',31:'f',1:'',4:'f',5:'f'};
+const g=document.getElementById('mg');
+['M','T','W','T','F','S','S'].forEach(d=>g.insertAdjacentHTML('beforeend',`<div class="h">${d}</div>`));
+const cells=[30,...Array.from({length:31},(_,i)=>i+1),1,2,3,4,5,6,7,8,9,10];
+cells.slice(0,42).forEach((n,i)=>{const out=i===0||i>31;const k=out?'':(shoots[n]||'');
+ const cls=['c',out?'o':'',(!out&&n<8)?'past':'',(!out&&n===8)?'today':'',(!out&&n===12)?'sel':''].join(' ');
+ const dots=out?'':[...k].map(x=>x==='h'?'<i class="h"></i>':'<i></i>').join('');
+ g.insertAdjacentHTML('beforeend',`<div class="${cls}">${n}<span class="dots">${dots}</span></div>`);});
+</script>
+</body></html>
