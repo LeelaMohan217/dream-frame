@@ -1,7 +1,9 @@
-import { Bell, CalendarDays, Clock4, IndianRupee, MessageCircle, Package, Search, SlidersHorizontal, UserRoundX } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
+import { Bell, CalendarDays, Clock4, Search, SlidersHorizontal } from 'lucide-react-native';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ACTION_ICONS } from '@/components/alerts/icons';
 import { AttentionRow } from '@/components/home/attention-row';
 import { BookingCard } from '@/components/home/booking-card';
 import { NextShootCard } from '@/components/home/next-shoot-card';
@@ -10,12 +12,14 @@ import { ScheduleCard } from '@/components/home/schedule-card';
 import { IconButton, SectionHeader, Surface } from '@/components/ui/primitives';
 import { Text } from '@/components/ui/text';
 import { Font, Radius, Space, Type } from '@/constants/theme';
-import { bookings, memberName, today } from '@/data/sample';
+import { activity, bookings, joinRequests, memberName, today } from '@/data/sample';
+import { actionItems } from '@/lib/attention';
 import { useTheme } from '@/hooks/use-theme';
-import { daysBetween, inr, longDate, relativeDay, shootCountdown, time } from '@/lib/format';
+import { longDate, shootCountdown, time } from '@/lib/format';
 
 export default function HomeScreen() {
   const theme = useTheme();
+  const router = useRouter();
 
   const now = new Date();
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
@@ -40,12 +44,9 @@ export default function HomeScreen() {
     .filter((b) => b.status === 'booked' || b.status === 'inquiry')
     .sort((a, b) => a.functions[0].date.localeCompare(b.functions[0].date));
 
-  const overduePayment = bookings.find((b) => b.paymentDue && b.paymentDue < today && b.paidPaise < b.pricePaise);
-  const nextDelivery = bookings
-    .filter((b) => b.deliveryDue && b.status === 'editing')
-    .sort((a, b) => a.deliveryDue!.localeCompare(b.deliveryDue!))[0];
   const inquiries = bookings.filter((b) => b.status === 'inquiry');
-  const unstaffed = shoots.find(({ fn }) => fn.crew.length === 0 && !isOver(fn));
+  const attention = actionItems(bookings, joinRequests, today);
+  const hasUnread = activity.some((a) => a.unread) || attention.some((a) => a.urgent);
 
   return (
     <SafeAreaView edges={['top']} style={[styles.safe, { backgroundColor: theme.background }]}>
@@ -58,7 +59,7 @@ export default function HomeScreen() {
             </Text>
             <Text variant="largeTitle">Welcome, Asha</Text>
           </View>
-          <IconButton icon={Bell} label="Notifications" dot />
+          <IconButton icon={Bell} label="Alerts" dot={hasUnread} onPress={() => router.push('/alerts')} />
           <IconButton icon={CalendarDays} label="Calendar" />
         </View>
 
@@ -123,43 +124,26 @@ export default function HomeScreen() {
           ))}
         </ScrollView>
 
-        {/* Needs attention */}
-        <SectionHeader title="Needs attention" />
-        <Surface style={{ paddingVertical: Space.xs }}>
-          {overduePayment ? (
-            <AttentionRow
-              icon={IndianRupee}
-              title={`${overduePayment.client} balance`}
-              detail={inr(overduePayment.pricePaise - overduePayment.paidPaise)}
-              meta={`${daysBetween(overduePayment.paymentDue!, today)}d overdue`}
-              urgent
-            />
-          ) : null}
-          {nextDelivery ? (
-            <AttentionRow
-              icon={Package}
-              title={`${nextDelivery.client} delivery`}
-              detail={nextDelivery.deliverable ?? 'Gallery'}
-              meta={`Due ${relativeDay(nextDelivery.deliveryDue!, today).toLowerCase()}`}
-              urgent={nextDelivery.deliveryDue! <= today}
-            />
-          ) : null}
-          {unstaffed ? (
-            <AttentionRow
-              icon={UserRoundX}
-              title={`${unstaffed.booking.client} ${unstaffed.fn.name.toLowerCase()}`}
-              detail="No crew assigned"
-              meta={relativeDay(unstaffed.fn.date, today)}
-            />
-          ) : null}
-          <AttentionRow
-            icon={MessageCircle}
-            title={`${inquiries.length} new ${inquiries.length === 1 ? 'inquiry' : 'inquiries'}`}
-            detail={inquiries.map((b) => b.client).join(', ')}
-            meta="Reply"
-            last
-          />
-        </Surface>
+        {/* Needs attention: the first few of what Alerts lists in full. */}
+        {attention.length ? (
+          <>
+            <SectionHeader title="Needs attention" action="See all" onAction={() => router.push('/alerts')} />
+            <Surface style={{ paddingVertical: Space.xs }}>
+              {attention.slice(0, 4).map((item, i, xs) => (
+                <AttentionRow
+                  key={item.id}
+                  icon={ACTION_ICONS[item.kind]}
+                  title={item.title}
+                  detail={item.detail}
+                  meta={item.when}
+                  urgent={item.urgent}
+                  last={i === xs.length - 1}
+                  onPress={() => router.push('/alerts')}
+                />
+              ))}
+            </Surface>
+          </>
+        ) : null}
 
         <View style={styles.footerNote}>
           <Clock4 size={12} strokeWidth={1.6} color={theme.textTertiary} />

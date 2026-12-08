@@ -145,3 +145,31 @@ export const bookings: Booking[] = [
     functions: [{ id: 'z1', name: 'Pre-wedding', date: iso(-20), start: '06:00', end: '11:00', venue: 'City Palace', crew: ['asha', 'kiran'] }],
   },
 ];
+
+/** People who used an invite code and are waiting for the owner. */
+export type JoinRequest = { id: string; name: string; role: Role; requestedOn: string };
+export const joinRequests: JoinRequest[] = [{ id: 'jr1', name: 'Rahul Nair', role: 'editor', requestedOn: iso(0) }];
+
+/** What the team did. Newest first. */
+export type ActivityKind = 'shot' | 'editing' | 'delivered' | 'payment' | 'shotlist' | 'reminder' | 'booking';
+export type Activity = {
+  id: string;
+  at: string; // local date-time, YYYY-MM-DDTHH:MM
+  kind: ActivityKind;
+  actor?: string; // member id; none for system reminders
+  text: string; // follows the actor's name
+  unread: boolean;
+};
+
+const at = (offset: number, hhmm: string) => `${iso(offset)}T${hhmm}`;
+
+export const activity: Activity[] = [
+  { id: 'a1', at: at(0, '12:40'), kind: 'shot', actor: 'kiran', text: 'marked Riya & Arjun · Haldi as shot', unread: true },
+  { id: 'a2', at: at(0, '12:35'), kind: 'shotlist', actor: 'kiran', text: 'ticked 14 of 16 shots on the Haldi list', unread: true },
+  { id: 'a3', at: at(0, '10:05'), kind: 'editing', actor: 'meera', text: 'started editing Meera & Rohan · Album', unread: true },
+  { id: 'a4', at: at(-1, '20:00'), kind: 'reminder', text: 'Riya & Arjun · Haldi and Sangeet are tomorrow', unread: false },
+  { id: 'a5', at: at(-1, '16:20'), kind: 'delivered', actor: 'meera', text: 'delivered the Zoya & Kabir gallery', unread: false },
+  { id: 'a6', at: at(-1, '11:00'), kind: 'payment', actor: 'asha', text: 'recorded ₹40,000 from Kapoor family', unread: false },
+  { id: 'a7', at: at(-3, '18:45'), kind: 'booking', actor: 'asha', text: 'booked Priya Menon · Maternity', unread: false },
+  { id: 'a8', at: at(-6, '22:30'), kind: 'shot', actor: 'vik', text: 'marked Northwind Labs · Annual gala as shot', unread: false },
+];
