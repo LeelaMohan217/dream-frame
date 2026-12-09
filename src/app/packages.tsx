@@ -9,6 +9,7 @@ import { Text } from '@/components/ui/text';
 import { Font, Space, Type } from '@/constants/theme';
 import { packages } from '@/data/sample';
 import { addPackage, useStudio } from '@/data/store';
+import { newId } from '@/lib/id';
 import { toPaise } from '@/components/sheets/money';
 import { useTheme } from '@/hooks/use-theme';
 import { inr } from '@/lib/format';
@@ -106,7 +107,7 @@ function NewPackageSheet({ visible, onClose }: { visible: boolean; onClose: () =
   );
   const save = () => {
     const items = includes.split(',').map((x) => x.trim()).filter(Boolean);
-    addPackage({ id: `p${Date.now()}`, name: name.trim(), pricePaise: toPaise(price), summary: items[0] ?? '', split: SPLITS[split].split, includes: items });
+    addPackage({ id: newId(), name: name.trim(), pricePaise: toPaise(price), summary: items[0] ?? '', split: SPLITS[split].split, includes: items });
     setName('');
     setPrice('');
     setIncludes('');

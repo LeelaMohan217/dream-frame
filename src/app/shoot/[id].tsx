@@ -12,7 +12,7 @@ import { Avatar, Button, Check, InkCard, Label, List, ListRow, LiveTag, RoundIco
 import { Text } from '@/components/ui/text';
 import { Font, Radius, Space } from '@/constants/theme';
 import { findFunction, member, memberName, team, today, type Fn } from '@/data/sample';
-import { useStudio } from '@/data/store';
+import { useStudio, wrapFunction } from '@/data/store';
 import { useMe } from '@/data/session';
 import { useTheme } from '@/hooks/use-theme';
 import { call, directions } from '@/lib/contact';
@@ -267,6 +267,7 @@ export default function CallSheetScreen() {
         onDone={(w) => {
           setWrap(w);
           setWrapping(false);
+          wrapFunction(fn.id, w);
         }}
       />
     </SafeAreaView>

@@ -10,8 +10,8 @@ import { IconButton, Surface } from '@/components/ui/primitives';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Text } from '@/components/ui/text';
 import { Space } from '@/constants/theme';
-import { activity as sampleActivity, bookings, joinRequests, memberName, today, type Activity } from '@/data/sample';
-import { useStudio } from '@/data/store';
+import { activity, bookings, joinRequests, memberName, today, type Activity } from '@/data/sample';
+import { markAlertsRead, useStudio } from '@/data/store';
 import { useMe } from '@/data/session';
 import { useTheme } from '@/hooks/use-theme';
 import { actionItems } from '@/lib/attention';
@@ -38,7 +38,6 @@ export default function AlertsScreen() {
   useStudio();
   const theme = useTheme();
   const [filter, setFilter] = useState<Filter>('all');
-  const [activity, setActivity] = useState(sampleActivity);
 
   const actions = actionItems(bookings, joinRequests, today);
   const unread = activity.filter((a) => a.unread).length;
@@ -56,7 +55,7 @@ export default function AlertsScreen() {
             <IconButton
               icon={CheckCheck}
               label="Mark all as read"
-              onPress={() => setActivity((xs) => xs.map((a) => ({ ...a, unread: false })))}
+              onPress={markAlertsRead}
             />
           ) : null
         }

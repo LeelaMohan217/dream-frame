@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { IconButton } from '@/components/ui/primitives';
 import { Text } from '@/components/ui/text';
 import { Font, Space } from '@/constants/theme';
-import { useSession, verified } from '@/data/session';
+import { sendCode, useSession, verifyCode } from '@/data/session';
 import { useTheme } from '@/hooks/use-theme';
 import { tapped } from '@/lib/haptics';
 
@@ -16,8 +16,8 @@ const RESEND = 30;
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
 
 /**
- * The SMS code. On Android it fills itself in from the message. Until Supabase
- * Auth is wired up any six digits work, except 000000, which shows a wrong code.
+ * The SMS code. On Android it fills itself in from the message. Without a
+ * Supabase project (sample mode) any six digits work, except 000000.
  */
 export default function CodeScreen() {
   const theme = useTheme();
@@ -25,7 +25,8 @@ export default function CodeScreen() {
   const { phone } = useSession();
   const [code, setCode] = useState('');
   const [left, setLeft] = useState(RESEND);
-  const [wrong, setWrong] = useState(false);
+  const [wrong, setWrong] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
   const [shake] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
@@ -35,22 +36,31 @@ export default function CodeScreen() {
   }, [left]);
 
   const press = (k: string) => {
+    if (checking) return;
     tapped();
     if (k === 'del') {
-      setWrong(false);
+      setWrong(null);
       setCode((c) => c.slice(0, -1));
       return;
     }
     const next = (code + k).slice(0, LENGTH);
-    setWrong(false);
+    setWrong(null);
     setCode(next);
     if (next.length < LENGTH) return;
-    if (next === '000000') {
-      setWrong(true);
+    setChecking(true);
+    // On success the session moves on and this screen goes away.
+    void verifyCode(next).then((err) => {
+      setChecking(false);
+      if (!err) return;
+      setWrong(err);
       Animated.sequence([10, -10, 6, -6, 0].map((x) => Animated.timing(shake, { toValue: x, duration: 60, useNativeDriver: true }))).start(() => setCode(''));
-      return;
-    }
-    verified();
+    });
+  };
+
+  const resend = async () => {
+    setLeft(RESEND);
+    const err = await sendCode();
+    if (err) setWrong(err);
   };
 
   return (
@@ -84,10 +94,10 @@ export default function CodeScreen() {
           })}
         </Animated.View>
         <Text variant="caption" tone={wrong ? 'alert' : 'textSecondary'} style={{ textAlign: 'center' }}>
-          {wrong ? 'That code didn’t match. Try again.' : left > 0 ? `Resend code in 0:${String(left).padStart(2, '0')}` : ''}
+          {wrong ?? (checking ? 'Checking…' : left > 0 ? `Resend code in 0:${String(left).padStart(2, '0')}` : '')}
         </Text>
         {!wrong && left <= 0 ? (
-          <Pressable onPress={() => setLeft(RESEND)} style={{ alignSelf: 'center' }} hitSlop={8}>
+          <Pressable onPress={resend} style={{ alignSelf: 'center' }} hitSlop={8}>
             <Text variant="caption" style={{ fontFamily: Font.medium }}>
               Resend code
             </Text>

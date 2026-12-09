@@ -12,6 +12,7 @@ import { bookings, team, today, type Booking, type Fn } from '@/data/sample';
 import { addBooking } from '@/data/store';
 import { useTheme } from '@/hooks/use-theme';
 import { tapped } from '@/lib/haptics';
+import { newId } from '@/lib/id';
 import { addDays, allShoots, isAway } from '@/lib/schedule';
 
 const TYPES = ['Wedding', 'Pre-wedding', 'Maternity', 'Birthday', 'Corporate', 'Other'];
@@ -52,9 +53,9 @@ export default function NewBookingScreen() {
 
   const save = () => {
     if (!valid) return;
-    const id = `b${Date.now()}`;
+    const id = newId();
     const functions: Fn[] = fns
-      .map((f, i) => ({ id: `${id}-${i}`, name: f.name.trim(), date: f.date, start: '18:00', end: '22:00', venue: 'TBD', crew: [] }))
+      .map((f) => ({ id: newId(), name: f.name.trim(), date: f.date, start: '18:00', end: '22:00', venue: 'TBD', crew: [] }))
       .sort((a, b) => a.date.localeCompare(b.date));
     const b: Booking = {
       id,

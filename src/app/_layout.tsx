@@ -22,13 +22,15 @@ export default function RootLayout() {
   const { owner, role } = useMe();
   const [loaded, error] = useFonts({ Geist_400Regular, Geist_500Medium, Geist_600SemiBold });
 
+  // The splash stays up while a saved sign-in is checked and its studio loads.
+  const ready = (loaded || !!error) && session.phase !== 'loading';
   useEffect(() => {
-    if (loaded || error) void SplashScreen.hideAsync();
-  }, [loaded, error]);
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
 
   // A font that fails to load falls back to the system font rather than
   // leaving the app on its splash screen.
-  if (!loaded && !error) return null;
+  if (!ready) return null;
 
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   return (

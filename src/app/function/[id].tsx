@@ -14,6 +14,7 @@ import { saveFunction, useStudio } from '@/data/store';
 import { useTheme } from '@/hooks/use-theme';
 import { time } from '@/lib/format';
 import { tapped } from '@/lib/haptics';
+import { newId } from '@/lib/id';
 import { addDays, minutes } from '@/lib/schedule';
 
 const NAMES = ['Haldi', 'Mehendi', 'Sangeet', 'Wedding', 'Reception'];
@@ -37,7 +38,7 @@ export default function FunctionScreen() {
   const [fn, setFn] = useState<Fn>(
     () =>
       existing ? { ...existing, runOfShow: [...(existing.runOfShow ?? [])], notes: [...(existing.notes ?? [])] } : {
-        id: `f${Date.now()}`,
+        id: newId(),
         name: '',
         date: b?.functions[b.functions.length - 1]?.date ?? today,
         start: '18:00',

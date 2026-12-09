@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
 import { Font, Space } from '@/constants/theme';
-import { setPhone, useSession } from '@/data/session';
+import { sendCode, setPhone, useSession } from '@/data/session';
 import { useTheme } from '@/hooks/use-theme';
 
 /** "98450 00000" as it's typed. */
@@ -19,11 +19,19 @@ export default function SignInScreen() {
   const router = useRouter();
   const session = useSession();
   const [digits, setDigits] = useState(session.phone.replace(/\D/g, '').slice(-10));
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
   const ok = digits.length === 10 && /^[6-9]/.test(digits);
 
-  const send = () => {
+  const send = async () => {
+    if (busy) return;
+    setBusy(true);
+    setProblem(null);
     setPhone(`+91 ${pretty(digits)}`);
-    router.push('/code');
+    const err = await sendCode();
+    setBusy(false);
+    if (err) setProblem(err);
+    else router.push('/code');
   };
 
   return (
@@ -44,7 +52,10 @@ export default function SignInScreen() {
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
           <TextInput
             value={pretty(digits)}
-            onChangeText={(t) => setDigits(t.replace(/\D/g, '').slice(0, 10))}
+            onChangeText={(t) => {
+              setProblem(null);
+              setDigits(t.replace(/\D/g, '').slice(0, 10));
+            }}
             keyboardType="phone-pad"
             textContentType="telephoneNumber"
             autoComplete="tel"
@@ -54,9 +65,9 @@ export default function SignInScreen() {
             style={[styles.input, { color: theme.text, outlineStyle: 'none' } as object]}
           />
         </View>
-        <Button title="Send code" disabled={!ok} onPress={send} style={{ marginTop: Space.md }} />
-        <Text variant="caption" tone="textSecondary" style={{ textAlign: 'center', marginTop: Space.md, marginBottom: Space.lg }}>
-          We’ll text you a 6-digit code.
+        <Button title={busy ? 'Sending…' : 'Send code'} disabled={!ok || busy} onPress={send} style={{ marginTop: Space.md }} />
+        <Text variant="caption" tone={problem ? 'alert' : 'textSecondary'} style={{ textAlign: 'center', marginTop: Space.md, marginBottom: Space.lg }}>
+          {problem ?? 'We’ll text you a 6-digit code.'}
         </Text>
       </KeyboardAvoidingView>
     </SafeAreaView>

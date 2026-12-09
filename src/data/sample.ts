@@ -1,7 +1,11 @@
 /**
- * Sample studio used while the UI is designed. Dates are relative to today so
- * the screens always look current. Money is integer paise, as it will be in
- * the database.
+ * The app's types, and the sample studio used when there is no Supabase
+ * project configured. Dates are relative to today so the screens always look
+ * current. Money is integer paise, as in the database.
+ *
+ * When the app is live (see src/lib/supabase.ts) the arrays below start empty
+ * and src/data/remote.ts fills them from the database, so every screen reads
+ * the same arrays either way.
  */
 
 export type Status = 'inquiry' | 'booked' | 'shot' | 'editing' | 'delivered' | 'cancelled';
@@ -91,7 +95,7 @@ const iso = (offset: number) => {
 export const today = iso(0);
 
 /** The studio's own details. Changes when a new studio is created. */
-export const STUDIO = { name: 'Dream Frame', owner: 'Asha', city: 'Bengaluru', upi: 'dreamframe@okaxis' };
+export const STUDIO = { id: 'sample', name: 'Dream Frame', owner: 'Asha', city: 'Bengaluru', upi: 'dreamframe@okaxis' };
 
 export const team: Member[] = [
   { id: 'asha', name: 'Asha Rao', role: 'owner', phone: '+91 98450 00000', joined: '2023-04-01', away: [] },
@@ -100,7 +104,10 @@ export const team: Member[] = [
   { id: 'vik', name: 'Vikram Shah', role: 'shooter', phone: '+91 96320 33333', joined: '2024-11-02', away: [] },
 ];
 
-export const memberName = (id: string) => team.find((m) => m.id === id)?.name ?? id;
+/** People who have left the team; their names stay on past shoots and activity. */
+export const former: { id: string; name: string }[] = [];
+
+export const memberName = (id: string) => team.find((m) => m.id === id)?.name ?? former.find((m) => m.id === id)?.name ?? 'Former member';
 export const member = (id: string) => team.find((m) => m.id === id);
 
 const sangeetShots: Shot[] = [

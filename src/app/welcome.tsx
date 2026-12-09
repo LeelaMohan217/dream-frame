@@ -20,7 +20,17 @@ export default function WelcomeScreen() {
   const [name, setName] = useState('');
   const [city, setCity] = useState('');
   const [code, setCode] = useState('');
-  const [bad, setBad] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const go = async (run: () => Promise<string | null>) => {
+    if (busy) return;
+    setBusy(true);
+    setProblem(null);
+    const err = await run();
+    setBusy(false);
+    setProblem(err);
+  };
 
   const canStart = studio.trim().length > 1 && name.trim().length > 1;
   const canJoin = code.trim().length === 6 && name.trim().length > 1;
@@ -36,7 +46,7 @@ export default function WelcomeScreen() {
           <TextInput
             value={value}
             onChangeText={(t) => {
-              setBad(false);
+              setProblem(null);
               set(caps ? t.toUpperCase() : t);
             }}
             placeholder={placeholder}
@@ -72,19 +82,19 @@ export default function WelcomeScreen() {
               {field('Invite code', code, setCode, 'DF7K2Q', false, true)}
               {field('Your name', name, setName, 'Your full name', true)}
             </List>
-            {bad ? (
-              <Text variant="caption" tone="alert" style={{ marginTop: 8, marginLeft: 4 }}>
-                That code isn’t valid. Ask the studio owner for a new one.
-              </Text>
-            ) : null}
           </Option>
+          {problem ? (
+            <Text variant="caption" tone="alert" style={{ marginTop: 8, marginLeft: 4 }}>
+              {problem}
+            </Text>
+          ) : null}
         </ScrollView>
 
         <View style={styles.dock}>
           {choice === 'start' ? (
-            <Button title="Create studio" disabled={!canStart} onPress={() => startStudio({ studio, name, city })} />
+            <Button title={busy ? 'Creating…' : 'Create studio'} disabled={!canStart || busy} onPress={() => go(() => startStudio({ studio, name, city }))} />
           ) : (
-            <Button title="Ask to join" disabled={!canJoin} onPress={() => setBad(!requestJoin(code, name))} />
+            <Button title={busy ? 'Sending…' : 'Ask to join'} disabled={!canJoin || busy} onPress={() => go(() => requestJoin(code, name))} />
           )}
           <Pressable onPress={signOut} style={{ alignSelf: 'center', padding: Space.md }}>
             <Text variant="caption" tone="textSecondary">
