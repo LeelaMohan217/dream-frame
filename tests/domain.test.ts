@@ -2,7 +2,7 @@ import { eq, report, suite } from './harness.ts';
 import { daysBetween, inrShort, shootCountdown, time } from '../src/lib/format.ts';
 import { reminderText, waNumber, whatsappUrl } from '../src/lib/whatsapp.ts';
 import { collected, dues, fyLabel, monthRange, sum } from '../src/lib/ledger.ts';
-import { bookings as sampleBookings, type Booking } from '../src/data/sample.ts';
+import type { Booking } from '../src/data/sample.ts';
 import { scoped, sameNumber } from '../src/lib/access.ts';
 import { addMonths, clashes, freeGaps, monthGrid, weekOf, weekStart } from '../src/lib/schedule.ts';
 
@@ -73,6 +73,14 @@ eq('FY from December', fyLabel('2026-12-08'), '26–27');
 eq('FY from March', fyLabel('2027-03-31'), '26–27');
 
 suite('access');
+// A small studio of its own: the app no longer ships sample bookings.
+const fnFor = (id: string, crew: string[], wrap?: object) => ({ id, name: id, date: '2026-12-12', start: '10:00', end: '18:00', venue: 'Hall', crew, ...(wrap ? { wrap } : {}) });
+const money0 = { pricePaise: 4_50_000_00, paidPaise: 1_50_000_00, paymentDue: '2026-12-12', milestones: [{ id: 'm', label: 'Advance', amountPaise: 1_50_000_00 }], extras: [] };
+const sampleBookings = [
+  { id: 'wed', client: 'Riya & Arjun', type: 'Wedding', city: 'Bengaluru', status: 'booked', ...money0, functions: [fnFor('haldi', ['asha', 'kiran']), fnFor('reception', ['asha', 'vik'])] },
+  { id: 'gala', client: 'Northwind', type: 'Corporate', city: 'Bengaluru', status: 'editing', ...money0, functions: [fnFor('gala', ['vik'], { cards: 2, backedUp: true })], deliverables: [{ id: 'd', kind: 'highlights', title: 'Highlights', detail: '3 min', due: '2026-12-20', step: 'editing', editor: 'meera' }] },
+  { id: 'aarav', client: 'Aarav', type: 'Birthday', city: 'Bengaluru', status: 'inquiry', ...money0, functions: [fnFor('party', ['kiran'])] },
+] as unknown as Booking[];
 const asShooter = scoped(sampleBookings, { id: 'kiran', role: 'shooter' });
 const asEditor = scoped(sampleBookings, { id: 'meera', role: 'editor' });
 const money = (bs: Booking[]) => bs.some((b) => b.pricePaise || b.paidPaise || b.milestones || b.extras || b.paymentDue);
