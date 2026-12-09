@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { useEffect, useRef, type ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View, type ViewStyle } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/ui/text';
@@ -404,7 +404,10 @@ export function Sheet({
   const window = useWindowDimensions();
   // The sheet rides on top of the keyboard, and shrinks (scrolling inside) to
   // fit the space left above it, so whatever is being typed stays in view.
-  const keyboard = useKeyboardHeight();
+  const keyboardHeight = useKeyboardHeight();
+  // On Android that height leaves out the navigation bar, but the sheet sits at
+  // the very bottom of the screen (edge-to-edge), behind that bar: add it back.
+  const keyboard = keyboardHeight && Platform.OS === 'android' ? keyboardHeight + insets.bottom : keyboardHeight;
   const scroll = useRef<ScrollView>(null);
   const content = useRef<View>(null);
 

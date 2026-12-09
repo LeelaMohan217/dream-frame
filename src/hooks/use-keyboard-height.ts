@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Keyboard, Platform } from 'react-native';
 
 /**
- * Height of the on-screen keyboard in dp, excluding the Android navigation bar.
+ * Height of the on-screen keyboard in dp, excluding the Android navigation bar
+ * (something pinned to the bottom of the screen must add `insets.bottom` there).
  *
  * Deliberately not KeyboardAvoidingView. That component positions itself from
  * `endCoordinates.screenY`, which on Android is the window's visible display
