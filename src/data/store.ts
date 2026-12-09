@@ -36,6 +36,12 @@ import { live, supabase } from '@/lib/supabase';
  *
  * Calls go one at a time, in the order they were made: "save the booking"
  * always reaches the server before "confirm it".
+
+ *
+ * The React Compiler must stay off (app.json experiments.reactCompiler). The
+ * arrays here change in place, and the compiler caches anything computed from
+ * them until a prop or state changes, so `bump()` re-rendered screens that
+ * kept showing the old lists until the app was restarted.
  */
 
 let version = 0;
