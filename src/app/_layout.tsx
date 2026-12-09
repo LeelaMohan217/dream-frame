@@ -9,6 +9,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 
+import { AuthLinks } from '@/components/auth-links';
+import { Toaster } from '@/components/ui/toast';
 import { appearanceReady, useColorScheme } from '@/hooks/use-color-scheme';
 import { useMe, useSession } from '@/data/session';
 import { useTheme } from '@/hooks/use-theme';
@@ -52,7 +54,6 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="shoot/[id]" />
           <Stack.Screen name="booking/[id]" />
-          <Stack.Screen name="search" />
           <Stack.Protected guard={owner}>
             <Stack.Screen name="alerts" />
             <Stack.Screen name="booking/new" />
@@ -68,6 +69,9 @@ export default function RootLayout() {
           </Stack.Protected>
         </Stack.Protected>
         <Stack.Protected guard={session.phase === 'out'}>
+          <Stack.Screen name="start" />
+          <Stack.Screen name="register" />
+          <Stack.Screen name="login" />
           <Stack.Screen name="sign-in" />
           <Stack.Screen name="code" />
         </Stack.Protected>
@@ -78,6 +82,8 @@ export default function RootLayout() {
           <Stack.Screen name="waiting" />
         </Stack.Protected>
       </Stack>
+      <AuthLinks />
+      <Toaster />
     </ThemeProvider>
   );
 }

@@ -189,14 +189,16 @@ export function Button({
   title: string;
   icon?: LucideIcon;
   onPress?: () => void;
-  variant?: 'ink' | 'outline';
+  /** danger: the red button that confirms a delete. */
+  variant?: 'ink' | 'outline' | 'danger';
   disabled?: boolean;
   size?: 'lg' | 'sm';
   style?: ViewStyle | ViewStyle[];
 }) {
   const theme = useTheme();
   const ink = variant === 'ink';
-  const fg = fgOverride ?? (ink ? theme.onInk : theme.text);
+  const danger = variant === 'danger';
+  const fg = fgOverride ?? (ink ? theme.onInk : danger ? '#FFFFFF' : theme.text);
   return (
     <Pressable
       accessibilityRole="button"
@@ -207,7 +209,7 @@ export function Button({
       }}
       style={({ pressed }) => [
         size === 'lg' ? styles.btn : styles.btnSm,
-        ink ? { backgroundColor: theme.ink } : { backgroundColor: size === 'sm' ? theme.raised : theme.surface, borderColor: theme.border, borderWidth: StyleSheet.hairlineWidth },
+        ink ? { backgroundColor: theme.ink } : danger ? { backgroundColor: theme.alert } : { backgroundColor: size === 'sm' ? theme.raised : theme.surface, borderColor: theme.border, borderWidth: StyleSheet.hairlineWidth },
         { opacity: disabled ? 0.35 : pressed ? 0.8 : 1 },
         style,
       ]}>
@@ -283,8 +285,17 @@ export function DateBlock({ top, bottom, dark, dashed, plain }: { top: string; b
 }
 
 /** Small outlined pill: a status or a role. */
-export function Tag({ label, ink, dashed }: { label: string; ink?: boolean; dashed?: boolean }) {
+export type Status = 'success' | 'warning' | 'alert';
+
+export function Tag({ label, ink, dashed, tone }: { label: string; ink?: boolean; dashed?: boolean; tone?: Status }) {
   const theme = useTheme();
+  if (tone) {
+    return (
+      <View style={[styles.tag, { backgroundColor: theme[`${tone}Soft`] }]}>
+        <Text style={{ fontFamily: Font.medium, fontSize: 11, color: theme[tone] }}>{label}</Text>
+      </View>
+    );
+  }
   return (
     <View
       style={[
@@ -309,13 +320,13 @@ export function LiveTag({ label = 'Now' }: { label?: string }) {
   );
 }
 
-/** Red dot and red text: late things only. */
-export function Flag({ text }: { text: string }) {
+/** A dot and a line of text: red for late or clashing, amber for "needs doing". */
+export function Flag({ text, tone = 'alert' }: { text: string; tone?: Exclude<Status, 'success'> }) {
   const theme = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-      <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: theme.alert }} />
-      <Text variant="caption" tone="alert" numberOfLines={1}>
+      <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: theme[tone] }} />
+      <Text variant="caption" tone={tone} numberOfLines={1}>
         {text}
       </Text>
     </View>

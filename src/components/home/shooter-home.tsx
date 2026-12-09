@@ -174,6 +174,6 @@ const styles = StyleSheet.create({
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   when: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, height: 24, borderRadius: 12 },
   liveDot: { width: 6, height: 6, borderRadius: 3 },
-  client: { fontFamily: Font.medium, fontSize: 24, letterSpacing: -0.7, marginTop: 14 },
+  client: { fontFamily: Font.medium, fontSize: 24, lineHeight: 30, letterSpacing: -0.7, marginTop: 14 },
   empty: { borderWidth: 1.5, borderStyle: 'dashed', borderRadius: 22, padding: 22, alignItems: 'center', gap: 6 },
 });

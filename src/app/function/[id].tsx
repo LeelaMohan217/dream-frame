@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { MapPin, Plus, X } from 'lucide-react-native';
+import { MapPin, Plus, Trash2, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,10 +7,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CrewSheet } from '@/components/sheets/booking';
 import { AvatarStack } from '@/components/ui/primitives';
 import { Chip, Label, List, ListRow } from '@/components/ui/kit';
+import { ConfirmDelete } from '@/components/ui/confirm';
 import { Text } from '@/components/ui/text';
 import { Font, Radius, Space, Type } from '@/constants/theme';
 import { booking as findBooking, findFunction, memberName, today, type Fn, type Moment } from '@/data/sample';
-import { saveFunction, useStudio } from '@/data/store';
+import { deleteFunction, saveFunction, useStudio } from '@/data/store';
 import { useTheme } from '@/hooks/use-theme';
 import { time } from '@/lib/format';
 import { tapped } from '@/lib/haptics';
@@ -54,6 +55,10 @@ export default function FunctionScreen() {
   const [moment, setMoment] = useState('');
   const [note, setNote] = useState('');
   const [crewing, setCrewing] = useState(false);
+  /** The run-of-show moment waiting on "Remove?", by index. */
+  const [dropMoment, setDropMoment] = useState<number>();
+  const [dropOpen, setDropOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   if (!b) return null;
   const set = (patch: Partial<Fn>) => setFn((f) => ({ ...f, ...patch }));
@@ -140,7 +145,10 @@ export default function FunctionScreen() {
                   <Text tone="textTertiary">+</Text>
                 </Pressable>
                 <Text style={{ flex: 1, marginLeft: 6 }}>{m.title}</Text>
-                <Pressable accessibilityLabel={`Remove ${m.title}`} hitSlop={8} onPress={() => set({ runOfShow: (fn.runOfShow ?? []).filter((_, j) => j !== i) })}>
+                <Pressable accessibilityLabel={`Remove ${m.title}`} hitSlop={8} onPress={() => {
+                  setDropMoment(i);
+                  setDropOpen(true);
+                }}>
                   <X size={15} strokeWidth={1.7} color={theme.textTertiary} />
                 </Pressable>
               </View>
@@ -195,8 +203,45 @@ export default function FunctionScreen() {
               onPress={existing ? () => setCrewing(true) : undefined}
             />
           </List>
+
+          {existing ? (
+            b.functions.length > 1 ? (
+              <List style={{ marginTop: Space.xl }}>
+                <ListRow last left={<Trash2 size={16} strokeWidth={1.8} color={theme.alert} />} title={<Text tone="alert">Delete function</Text>} onPress={() => setDeleting(true)} />
+              </List>
+            ) : (
+              <Text variant="caption" tone="textTertiary" style={{ marginTop: Space.xl, marginHorizontal: 6 }}>
+                This is the booking’s only function. To remove it, delete the booking instead (Edit on the booking).
+              </Text>
+            )
+          ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
+      <ConfirmDelete
+        visible={dropOpen}
+        onClose={() => setDropOpen(false)}
+        title="Remove this moment?"
+        body={dropMoment !== undefined && fn.runOfShow?.[dropMoment] ? `${time(fn.runOfShow[dropMoment].time)} · ${fn.runOfShow[dropMoment].title} comes off the run of show when you save.` : ''}
+        action="Remove moment"
+        onConfirm={() => {
+          const i = dropMoment;
+          set({ runOfShow: (fn.runOfShow ?? []).filter((_, j) => j !== i) });
+        }}
+      />
+      {existing ? (
+        <ConfirmDelete
+          visible={deleting}
+          onClose={() => setDeleting(false)}
+          title={`Delete ${existing.name}?`}
+          body={`${existing.name} on ${longDay(existing.date)} at ${existing.venue} is deleted for everyone, with its crew and shot list. The rest of ${b.client}’s booking stays.`}
+          action="Delete function"
+          done={`${existing.name} deleted`}
+          onConfirm={() => {
+            deleteFunction(b.id, existing.id);
+            close();
+          }}
+        />
+      ) : null}
       {existing ? <CrewSheet booking={b} fn={existing} visible={crewing} onClose={() => { setCrewing(false); set({ crew: existing.crew, jobs: existing.jobs, lead: existing.lead }); }} /> : null}
     </SafeAreaView>
   );

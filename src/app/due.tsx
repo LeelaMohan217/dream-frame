@@ -83,6 +83,6 @@ function Cell({ k, v }: { k: string; v: string }) {
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: Space.xl, paddingBottom: 80 },
-  total: { fontFamily: Font.medium, fontSize: 32, letterSpacing: -1.1, marginTop: 2 },
+  total: { fontFamily: Font.medium, fontSize: 32, lineHeight: 38, letterSpacing: -1.1, marginTop: 2 },
   row3: { flexDirection: 'row', marginTop: 14, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
 });

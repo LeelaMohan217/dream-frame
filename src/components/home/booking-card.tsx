@@ -1,19 +1,19 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ProgressLine } from '@/components/ui/primitives';
 import { Text } from '@/components/ui/text';
 import { Font, Radius, Space } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { Booking } from '@/data/sample';
+import { time } from '@/lib/format';
 
 const parse = (iso: string) => new Date(`${iso}T00:00:00`);
 
-/** A booking in the horizontal strip: when it is, what it is, how much is paid. */
+/** A booking in the horizontal strip: when it is, what it is, who's on it. No money: Home never shows amounts. */
 export function BookingCard({ booking, onPress }: { booking: Booking; onPress?: () => void }) {
   const theme = useTheme();
   const first = booking.functions[0];
   const d = parse(first.date);
-  const paid = booking.pricePaise ? booking.paidPaise / booking.pricePaise : 0;
+  const crew = new Set(booking.functions.flatMap((f) => f.crew)).size;
 
   return (
     <Pressable
@@ -42,12 +42,9 @@ export function BookingCard({ booking, onPress }: { booking: Booking; onPress?: 
         {booking.type} · {booking.city}
       </Text>
 
-      <View style={styles.progress}>
-        <ProgressLine value={paid} />
-        <Text variant="micro" tone="textSecondary">
-          {Math.round(paid * 100)}% paid
-        </Text>
-      </View>
+      <Text variant="micro" tone="textSecondary" style={styles.meta}>
+        {time(first.start)} · {crew ? `${crew} crew` : 'No crew yet'}
+      </Text>
     </Pressable>
   );
 }
@@ -64,5 +61,5 @@ const styles = StyleSheet.create({
   day: { fontFamily: Font.medium, fontSize: 34, lineHeight: 38, letterSpacing: -1.4 },
   chips: { gap: 4, alignItems: 'flex-end' },
   chip: { borderRadius: Radius.pill, paddingHorizontal: 8, paddingVertical: 3 },
-  progress: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, marginTop: Space.md, paddingHorizontal: 2 },
+  meta: { marginTop: Space.md, paddingHorizontal: 2 },
 });

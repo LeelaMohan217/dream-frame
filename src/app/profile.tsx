@@ -1,16 +1,18 @@
 import { useRouter } from 'expo-router';
-import { Bell, Building2, CalendarPlus, FileText, ListChecks, MessageCircle, Package, TrendingUp } from 'lucide-react-native';
-import { useState } from 'react';
+import { Building2, FileText, ListChecks, MessageCircle, Package, TrendingUp } from 'lucide-react-native';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { STUDIO } from '@/components/sheets/money';
-import { Avatar, Label, List, ListRow, RowIcon, Segmented, Toggle } from '@/components/ui/kit';
+import { Avatar, Label, List, ListRow, RowIcon, Segmented } from '@/components/ui/kit';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Text } from '@/components/ui/text';
+import { UpdateRows } from '@/components/update';
+import { BackupRow } from '@/components/sheets/account';
+import { ReminderRows } from '@/components/reminder-settings';
 import { Font, Space } from '@/constants/theme';
 import { bookings, packages, team, today } from '@/data/sample';
-import { anonymous, signOut, useMe, viewAs } from '@/data/session';
+import { signOut, useMe, useSession, viewAs } from '@/data/session';
 import { useStudio } from '@/data/store';
 import { setAppearance, useAppearance, type Appearance } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
@@ -23,8 +25,8 @@ export default function ProfileScreen() {
   const theme = useTheme();
   const router = useRouter();
   const appearance = useAppearance();
-  const [calendar, setCalendar] = useState(true);
   const { member: me } = useMe();
+  const { guest } = useSession();
   const crew = team.filter((m) => m.role !== 'owner');
 
   const month = collected(bookings, ...monthRange(today));
@@ -67,7 +69,7 @@ export default function ProfileScreen() {
 
         <Label>App</Label>
         <List>
-          <ListRow left={<RowIcon icon={Bell} />} title="Notifications" />
+          <BackupRow />
           <ListRow
             title="Appearance"
             right={
@@ -82,11 +84,12 @@ export default function ProfileScreen() {
               />
             }
           />
-          <ListRow last left={<RowIcon icon={CalendarPlus} />} title="Add shoots to phone calendar" right={<Toggle value={calendar} onChange={setCalendar} />} />
+          <ReminderRows />
+          <UpdateRows last />
         </List>
 
         {/* An anonymous account can't be signed back into, so no sign-out. */}
-        {!anonymous ? (
+        {!guest ? (
           <List style={{ marginTop: Space.lg }}>
             <ListRow last title={<Text tone="alert">Sign out</Text>} onPress={signOut} />
           </List>
@@ -135,5 +138,5 @@ function Value({ children }: { children: string }) {
 const styles = StyleSheet.create({
   content: { paddingHorizontal: Space.xl, paddingBottom: 80 },
   me: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 22, padding: 14 },
-  name: { fontFamily: Font.medium, fontSize: 18, letterSpacing: -0.4 },
+  name: { fontFamily: Font.medium, fontSize: 18, lineHeight: 23, letterSpacing: -0.4 },
 });

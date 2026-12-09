@@ -2,7 +2,24 @@ import { useSyncExternalStore } from 'react';
 import { Alert } from 'react-native';
 
 import { typeValue } from '@/data/remote';
-import { activity, bookings, joinRequests, packages, STUDIO, team, today, type Booking, type Fn, type Milestone, type Package, type Role } from '@/data/sample';
+import {
+  activity,
+  bookings,
+  crewPayments,
+  former,
+  joinRequests,
+  packages,
+  STUDIO,
+  team,
+  today,
+  type Booking,
+  type CrewPayment,
+  type Expense,
+  type Fn,
+  type Milestone,
+  type Package,
+  type Role,
+} from '@/data/sample';
 import { humanError } from '@/lib/errors';
 import { isUuid, newId } from '@/lib/id';
 import { live, supabase } from '@/lib/supabase';
@@ -70,6 +87,11 @@ function send(what: string, task: () => Promise<unknown>): Promise<boolean> {
     scheduleRefresh();
   });
   return run;
+}
+
+/** Resolves once every queued change has reached the server (or failed). */
+export async function whenSaved(): Promise<void> {
+  while (inflight > 0) await queue.catch(() => {});
 }
 
 let fetcher: (() => Promise<() => void>) | null = null;
@@ -251,6 +273,30 @@ export function saveFunction(bookingId: string, fn: Fn) {
   void send('save the function', () => rpc('save_function', functionArgs(bookingId, fn)));
 }
 
+/**
+ * Delete a booking and everything under it: functions, crew on them, shot
+ * lists, deliverables, payments, expenses and crew fees (the database
+ * cascades). Payouts already made to crew stay in their pay history.
+ */
+export function deleteBooking(bookingId: string) {
+  const i = bookings.findIndex((b) => b.id === bookingId);
+  if (i < 0) return;
+  bookings.splice(i, 1);
+  bump();
+  void send('delete the booking', () => must(supabase.from('events').delete().eq('id', bookingId)));
+}
+
+/** Delete one function of a booking, with its crew and shot list. A booking keeps at least one. */
+export function deleteFunction(bookingId: string, fnId: string) {
+  const i = bookings.findIndex((x) => x.id === bookingId);
+  const b = bookings[i];
+  if (!b || b.functions.length < 2) return;
+  // A new booking object, so screens holding the old one redraw.
+  bookings[i] = { ...b, functions: b.functions.filter((f) => f.id !== fnId) };
+  bump();
+  void send('delete the function', () => must(supabase.from('event_functions').delete().eq('id', fnId)));
+}
+
 export function assignCrew(fnId: string, crew: string[], jobs: Record<string, string>, lead?: string) {
   const fn = fnById(fnId);
   if (!fn) return;
@@ -367,7 +413,7 @@ export function answerJoin(requestId: string, approve: boolean) {
   const i = joinRequests.findIndex((r) => r.id === requestId);
   if (i < 0) return;
   const [r] = joinRequests.splice(i, 1);
-  if (approve) team.push({ id: r.id, name: r.name, role: r.role, phone: '', joined: today, away: [] });
+  if (approve) team.push({ id: r.id, name: r.name, role: r.role, phone: '', joined: today, away: [], usesApp: true });
   bump();
   void send(approve ? 'approve the request' : 'decline the request', () => rpc('review_join_request', { p_request: requestId, p_approve: approve }));
 }
@@ -381,7 +427,8 @@ export function setRole(memberId: string, role: Role) {
 
 export function removeMember(memberId: string) {
   const i = team.findIndex((x) => x.id === memberId);
-  if (i >= 0) team.splice(i, 1);
+  // Their name stays on past shoots and pay history.
+  if (i >= 0) former.push({ id: memberId, name: team.splice(i, 1)[0].name });
   for (const b of bookings) for (const f of b.functions) f.crew = f.crew.filter((c) => c !== memberId);
   bump();
   void send('remove them', () => rpc('remove_member', { p_member: memberId }));
@@ -400,4 +447,102 @@ export function markAlertsRead() {
   for (const a of activity) a.unread = false;
   bump();
   void send('mark alerts read', () => rpc('mark_alerts_read', {}));
+}
+
+// ------------------------------------------------------------ the owner's ledger
+
+/** Something spent from a booking's money. `e.id` must be from newId(). */
+export function addExpense(bookingId: string, e: Expense) {
+  const b = bookings.find((x) => x.id === bookingId);
+  if (!b) return;
+  b.expenses = [...(b.expenses ?? []), e];
+  bump();
+  void send('save the expense', () =>
+    must(
+      supabase.from('event_expenses').insert({
+        id: e.id,
+        event_id: bookingId,
+        studio_id: STUDIO.id,
+        category: e.category,
+        label: e.label.trim(),
+        amount_paise: e.amountPaise,
+        spent_on: e.spent,
+      }),
+    ),
+  );
+}
+
+export function removeExpense(bookingId: string, expenseId: string) {
+  const i = bookings.findIndex((x) => x.id === bookingId);
+  const b = bookings[i];
+  if (!b?.expenses) return;
+  // A new booking object, so screens holding the old one redraw.
+  bookings[i] = { ...b, expenses: b.expenses.filter((x) => x.id !== expenseId) };
+  bump();
+  void send('delete the expense', () => must(supabase.from('event_expenses').delete().eq('id', expenseId)));
+}
+
+/** What a person earns for a booking. Zero or less clears it. */
+export function setCrewFee(bookingId: string, memberId: string, amountPaise: number) {
+  const b = bookings.find((x) => x.id === bookingId);
+  if (!b) return;
+  const fees = { ...(b.crewFees ?? {}) };
+  if (amountPaise > 0) fees[memberId] = amountPaise;
+  else delete fees[memberId];
+  b.crewFees = Object.keys(fees).length ? fees : undefined;
+  bump();
+  void send('save the fee', () =>
+    amountPaise > 0
+      ? must(
+          supabase
+            .from('crew_fees')
+            .upsert({ event_id: bookingId, member_id: memberId, studio_id: STUDIO.id, amount_paise: amountPaise }, { onConflict: 'event_id,member_id' }),
+        )
+      : must(supabase.from('crew_fees').delete().eq('event_id', bookingId).eq('member_id', memberId)),
+  );
+}
+
+/** Money handed to a team member. `p.id` must be from newId(). */
+export function payCrew(p: CrewPayment) {
+  crewPayments.push(p);
+  bump();
+  void send('save the payment', () =>
+    must(
+      supabase.from('crew_payments').insert({
+        id: p.id,
+        studio_id: STUDIO.id,
+        member_id: p.member,
+        event_id: p.booking ?? null,
+        amount_paise: p.amountPaise,
+        paid_on: p.paidOn,
+        method: p.method ?? null,
+        note: p.note?.trim() || null,
+      }),
+    ),
+  );
+}
+
+export function removeCrewPayment(paymentId: string) {
+  const i = crewPayments.findIndex((x) => x.id === paymentId);
+  if (i >= 0) crewPayments.splice(i, 1);
+  bump();
+  void send('delete the payment', () => must(supabase.from('crew_payments').delete().eq('id', paymentId)));
+}
+
+// ------------------------------------------------------------ crew without the app
+
+/** Someone the owner assigns and pays who doesn't use the app. `id` must be from newId(). */
+export function addMember(o: { id: string; name: string; phone: string; role: Exclude<Role, 'owner'> }) {
+  team.push({ id: o.id, name: o.name.trim(), role: o.role, phone: o.phone.trim(), joined: today, away: [], usesApp: false });
+  bump();
+  void send('add them to the team', () => rpc('add_member', { p_id: o.id, p_name: o.name, p_phone: o.phone, p_role: o.role }));
+}
+
+export function updateMember(memberId: string, name: string, phone: string) {
+  const m = team.find((x) => x.id === memberId);
+  if (!m) return;
+  m.name = name.trim();
+  m.phone = phone.trim();
+  bump();
+  void send('save their details', () => rpc('update_member', { p_member: memberId, p_name: name, p_phone: phone }));
 }

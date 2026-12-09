@@ -13,6 +13,7 @@ import {
   activity,
   bookings,
   collectedByMonth,
+  crewPayments,
   former,
   joinRequests,
   packages,
@@ -21,6 +22,9 @@ import {
   type Activity,
   type ActivityKind,
   type Booking,
+  type CrewPayment,
+  type Expense,
+  type ExpenseCategory,
   type Deliverable,
   type Fn,
   type JoinRequest,
@@ -84,7 +88,7 @@ export async function fetchStudio(me: Me): Promise<() => void> {
   const owner = me.role === 'owner';
   const [
     studios, members, away, requests, clients, events, functions, crew, shots, deliverables, log,
-    finances, milestones, payments, extras, pkgs,
+    finances, milestones, payments, extras, pkgs, expenses, fees, crewPays,
   ] = await Promise.all([
     rows('studios'),
     rows('members'),
@@ -102,6 +106,9 @@ export async function fetchStudio(me: Me): Promise<() => void> {
     owner ? rows('payments', (q) => q.order('paid_on')) : none,
     owner ? rows('event_extras', (q) => q.order('added_on')) : none,
     owner ? rows('packages', (q) => q.is('archived_at', null).order('created_at')) : none,
+    owner ? rows('event_expenses', (q) => q.order('spent_on')) : none,
+    owner ? rows('crew_fees') : none,
+    owner ? rows('crew_payments', (q) => q.order('paid_on')) : none,
   ]);
 
   // ---- studio and team
@@ -128,6 +135,7 @@ export async function fetchStudio(me: Me): Promise<() => void> {
         .filter((a) => a.member_id === m.id)
         .sort((a, b) => a.from_date.localeCompare(b.from_date))
         .map((a) => ({ from: a.from_date, to: a.to_date, reason: a.reason ?? '' })),
+      usesApp: !!m.user_id,
     }));
   const nextFormer = members.filter((m) => m.left_at).map((m) => ({ id: m.id, name: m.display_name }));
 
@@ -149,6 +157,8 @@ export async function fetchStudio(me: Me): Promise<() => void> {
   const paymentsOf = byEvent(payments);
   const extrasOf = byEvent(extras);
   const deliverablesOf = byEvent(deliverables);
+  const expensesOf = byEvent(expenses);
+  const feesOf = byEvent(fees);
 
   // ---- functions
   const crewOf = new Map<string, Row[]>();
@@ -210,6 +220,14 @@ export async function fetchStudio(me: Me): Promise<() => void> {
     }));
     const open = dels.filter((d) => d.step !== 'delivered').sort((a, b) => a.due.localeCompare(b.due));
     const ms = owner ? milestoneLines(milestonesOf.get(e.id) ?? [], pays) : undefined;
+    const spent: Expense[] = (expensesOf.get(e.id) ?? []).map((x) => ({
+      id: x.id,
+      category: x.category as ExpenseCategory,
+      label: x.label,
+      amountPaise: Number(x.amount_paise),
+      spent: x.spent_on,
+    }));
+    const feeRows = feesOf.get(e.id) ?? [];
     return {
       id: e.id,
       client: client?.name ?? e.title,
@@ -231,6 +249,8 @@ export async function fetchStudio(me: Me): Promise<() => void> {
       extras: extra.length ? extra : undefined,
       deliverables: dels.length ? dels : undefined,
       notes: e.notes ?? undefined,
+      expenses: spent.length ? spent : undefined,
+      crewFees: feeRows.length ? Object.fromEntries(feeRows.map((f) => [f.member_id, Number(f.amount_paise)])) : undefined,
     };
   });
   nextBookings.sort((a, b) => (a.functions[0]?.date ?? '9').localeCompare(b.functions[0]?.date ?? '9'));
@@ -258,6 +278,16 @@ export async function fetchStudio(me: Me): Promise<() => void> {
     };
   });
 
+  const nextCrewPayments: CrewPayment[] = crewPays.map((p) => ({
+    id: p.id,
+    member: p.member_id,
+    booking: p.event_id ?? undefined,
+    amountPaise: Number(p.amount_paise),
+    paidOn: p.paid_on,
+    method: p.method ?? undefined,
+    note: p.note ?? undefined,
+  }));
+
   // The five months before this one; this month is computed live on Revenue.
   const now = new Date();
   const nextMonths = [5, 4, 3, 2, 1].map((back) => {
@@ -278,6 +308,7 @@ export async function fetchStudio(me: Me): Promise<() => void> {
     replace(packages, nextPackages);
     replace(activity, nextActivity);
     replace(collectedByMonth, nextMonths);
+    replace(crewPayments, nextCrewPayments);
     void AsyncStorage.setItem(CACHE, JSON.stringify(snapshot())).catch(() => {});
   };
 }
@@ -313,7 +344,7 @@ function milestoneLines(list: Row[], pays: Row[]): Milestone[] {
 
 const CACHE = 'dreamframe.studio.v1';
 
-const snapshot = () => ({ STUDIO, team, former, joinRequests, bookings, packages, activity, collectedByMonth });
+const snapshot = () => ({ STUDIO, team, former, joinRequests, bookings, packages, activity, collectedByMonth, crewPayments });
 
 export async function restoreCache(): Promise<boolean> {
   try {
@@ -328,6 +359,9 @@ export async function restoreCache(): Promise<boolean> {
     replace(packages, s.packages);
     replace(activity, s.activity);
     replace(collectedByMonth, s.collectedByMonth);
+    // Older caches have no usesApp or crew payments.
+    for (const m of team) m.usesApp ??= true;
+    replace(crewPayments, s.crewPayments ?? []);
     return true;
   } catch {
     return false;
@@ -337,7 +371,7 @@ export async function restoreCache(): Promise<boolean> {
 /** Empties the mirror: the live app must never show the sample studio. */
 export function emptyMirror() {
   Object.assign(STUDIO, { id: '', name: '', owner: '', city: '', upi: '' });
-  for (const list of [team, former, joinRequests, bookings, packages, activity, collectedByMonth] as unknown[][]) list.length = 0;
+  for (const list of [team, former, joinRequests, bookings, packages, activity, collectedByMonth, crewPayments] as unknown[][]) list.length = 0;
 }
 
 /** Sign-out: nothing of this studio stays on the phone. */

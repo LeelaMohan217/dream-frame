@@ -144,6 +144,6 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: Space.xl, paddingTop: Space.sm, paddingBottom: 130 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   pill: { paddingHorizontal: 10, height: 24, borderRadius: 12, justifyContent: 'center' },
-  client: { fontFamily: Font.medium, fontSize: 24, letterSpacing: -0.7, marginTop: 14 },
+  client: { fontFamily: Font.medium, fontSize: 24, lineHeight: 30, letterSpacing: -0.7, marginTop: 14 },
   empty: { borderWidth: 1.5, borderStyle: 'dashed', borderRadius: 22, padding: 22, alignItems: 'center', gap: 6 },
 });

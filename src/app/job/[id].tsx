@@ -131,7 +131,7 @@ export default function JobScreen() {
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: Space.xl, paddingTop: Space.sm, paddingBottom: 40 },
-  name: { fontFamily: Font.medium, fontSize: 26, letterSpacing: -0.8, marginTop: 2 },
+  name: { fontFamily: Font.medium, fontSize: 26, lineHeight: 32, letterSpacing: -0.8, marginTop: 2 },
   note: { borderRadius: 20, padding: 14 },
   dock: { paddingHorizontal: Space.xl, paddingTop: Space.sm, paddingBottom: Space.sm },
 });

@@ -175,7 +175,7 @@ function BookingRow({ b, onPress }: { b: Booking; onPress: () => void }) {
           {b.client}
         </Text>
         {flag ? (
-          <Flag text={flag} />
+          <Flag text={flag} tone={flag === 'No crew assigned' ? 'warning' : 'alert'} />
         ) : (
           <Text variant="caption" tone="textSecondary" numberOfLines={1}>
             {sub}

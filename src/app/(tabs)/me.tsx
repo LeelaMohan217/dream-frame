@@ -1,14 +1,17 @@
-import { CalendarPlus, Plane, Plus } from 'lucide-react-native';
+import { Plane, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AwaySheet } from '@/components/sheets/away';
-import { Avatar, Button, Label, List, ListRow, RowIcon, Segmented, Sheet, Toggle } from '@/components/ui/kit';
+import { Avatar, Button, Label, List, ListRow, RowIcon, Segmented, Sheet } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
+import { UpdateRows } from '@/components/update';
+import { BackupRow } from '@/components/sheets/account';
+import { ReminderRows } from '@/components/reminder-settings';
 import { Font, Space } from '@/constants/theme';
 import { STUDIO, team, today } from '@/data/sample';
-import { anonymous, leaveStudio, signOut, useMe } from '@/data/session';
+import { leaveStudio, signOut, useMe, useSession } from '@/data/session';
 import { addAway, useStudio } from '@/data/store';
 import { setAppearance, useAppearance, type Appearance } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
@@ -20,15 +23,13 @@ export default function MeScreen() {
   useStudio();
   const theme = useTheme();
   const { member: me, role } = useMe();
+  const { guest } = useSession();
   const appearance = useAppearance();
   const [away, setAway] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const [notify, setNotify] = useState({ assigned: true, evening: true, changes: true, team: false });
-  const [calendar, setCalendar] = useState(true);
   if (!me) return null;
 
   const upcoming = me.away.filter((a) => a.to >= today);
-  const toggle = (k: keyof typeof notify) => (v: boolean) => setNotify((n) => ({ ...n, [k]: v }));
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
@@ -61,16 +62,9 @@ export default function MeScreen() {
           {STUDIO.owner} sees these on the Team screen before assigning shoots.
         </Text>
 
-        <Label>Notify me</Label>
-        <List>
-          <ListRow title="When I’m assigned a shoot" right={<Toggle value={notify.assigned} onChange={toggle('assigned')} />} />
-          <ListRow title="Evening before a shoot" right={<Toggle value={notify.evening} onChange={toggle('evening')} />} />
-          <ListRow title="Call sheet changes" right={<Toggle value={notify.changes} onChange={toggle('changes')} />} />
-          <ListRow last title="Team activity" right={<Toggle value={notify.team} onChange={toggle('team')} />} />
-        </List>
-
         <Label>App</Label>
         <List>
+          <BackupRow />
           <ListRow
             title="Appearance"
             right={
@@ -85,12 +79,13 @@ export default function MeScreen() {
               />
             }
           />
-          <ListRow last left={<RowIcon icon={CalendarPlus} />} title="Add my shoots to phone calendar" right={<Toggle value={calendar} onChange={setCalendar} />} />
+          <ReminderRows />
+          <UpdateRows last />
         </List>
 
         <List style={{ marginTop: Space.lg }}>
           {/* An anonymous account can't be signed back into, so no sign-out. */}
-          {!anonymous ? <ListRow title={<Text tone="alert">Sign out</Text>} onPress={signOut} /> : null}
+          {!guest ? <ListRow title={<Text tone="alert">Sign out</Text>} onPress={signOut} /> : null}
           <ListRow last title={<Text tone="alert">Leave {STUDIO.name}</Text>} onPress={() => setLeaving(true)} />
         </List>
       </ScrollView>
@@ -116,5 +111,5 @@ export default function MeScreen() {
 const styles = StyleSheet.create({
   content: { paddingHorizontal: Space.xl, paddingTop: Space.sm, paddingBottom: 130 },
   me: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 22, padding: 14 },
-  name: { fontFamily: Font.medium, fontSize: 18, letterSpacing: -0.4 },
+  name: { fontFamily: Font.medium, fontSize: 18, lineHeight: 23, letterSpacing: -0.4 },
 });

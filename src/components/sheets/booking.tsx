@@ -124,8 +124,15 @@ export function ConfirmSheet({ booking, visible, onClose }: { booking: Booking; 
     { label: 'Advance', pct: 50 },
     { label: 'Delivery', pct: 50 },
   ];
-  // The quote in the inquiry wins over the package's list price.
-  const price = booking.pricePaise || pkg?.pricePaise || 0;
+  // The quote in the inquiry wins over the package's list price; either way the owner can type the agreed price.
+  const suggested = booking.pricePaise || pkg?.pricePaise || 0;
+  const [priceText, setPriceText] = useState(suggested ? String(suggested / 100) : '');
+  const [lastSuggested, setLastSuggested] = useState(suggested);
+  if (lastSuggested !== suggested) {
+    setLastSuggested(suggested);
+    setPriceText(suggested ? String(suggested / 100) : '');
+  }
+  const price = toPaise(priceText);
   const advanceDefault = Math.round((price * split[0].pct) / 100);
   const [advance, setAdvance] = useState(String(advanceDefault / 100));
   const [method, setMethod] = useState<NonNullable<Milestone['method']>>('UPI');
@@ -168,9 +175,26 @@ export function ConfirmSheet({ booking, visible, onClose }: { booking: Booking; 
             </Text>
           ) : null}
         </View>
-        <Text style={styles.big}>{inr(price)}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Text style={styles.big}>₹</Text>
+          <TextInput
+            value={priceText}
+            onChangeText={(t) => setPriceText(t.replace(/[^\d.]/g, ''))}
+            keyboardType="number-pad"
+            placeholder="0"
+            placeholderTextColor={theme.textTertiary}
+            accessibilityLabel="Agreed price in rupees"
+            style={[styles.big, { flex: 1, color: theme.text, padding: 0, outlineStyle: 'none' } as object]}
+          />
+        </View>
         <Text variant="caption" tone="textSecondary">
-          {booking.pricePaise ? 'As quoted in the inquiry' : 'From the package'}
+          {!price
+            ? 'Type the price you agreed with the client'
+            : price === booking.pricePaise
+              ? 'As quoted in the inquiry · tap to change'
+              : pkg && price === pkg.pricePaise
+                ? `${pkg.name} price · tap to change`
+                : 'Agreed price'}
         </Text>
         <View style={styles.split}>
           {split.map((s, i) => (
@@ -204,7 +228,7 @@ export function ConfirmSheet({ booking, visible, onClose }: { booking: Booking; 
       <Text variant="caption" tone="textTertiary" style={{ marginTop: 8, marginHorizontal: 4 }}>
         Crew can be assigned after confirming. Until then the date shows as tentative on the calendar.
       </Text>
-      <Button title="Confirm booking" onPress={confirm} disabled={!price} style={{ marginTop: Space.lg }} />
+      <Button title={price ? 'Confirm booking' : 'Enter the price to confirm'} onPress={confirm} disabled={!price} style={{ marginTop: Space.lg }} />
     </Sheet>
   );
 }

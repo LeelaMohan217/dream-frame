@@ -1,22 +1,25 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { BookOpen, ChevronLeft, Clapperboard, Image as ImageIcon, MessageCircle, Navigation, PenLine, Phone, Plus } from 'lucide-react-native';
+import { BookOpen, ChevronLeft, Receipt, Trash2, Users, Clapperboard, Image as ImageIcon, MessageCircle, Navigation, PenLine, Phone, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 
 import { ConfirmSheet, DeliverSheet } from '@/components/sheets/booking';
+import { ExpenseSheet, FeeSheet, PayCrewSheet } from '@/components/sheets/ledger';
 import { RecordPaymentSheet, ReminderSheet } from '@/components/sheets/money';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AvatarStack, IconButton } from '@/components/ui/primitives';
 import { Bar, Button, Check, Chip, DateBlock, Flag, Label, List, ListRow, LiveTag, RowIcon, Segmented, Sheet, Tag } from '@/components/ui/kit';
+import { ConfirmDelete } from '@/components/ui/confirm';
 import { Text } from '@/components/ui/text';
 import { Font, Radius, Space, Type } from '@/constants/theme';
-import { booking as findBooking, memberName, today, type Booking, type Deliverable, type Fn } from '@/data/sample';
-import { addShot, toggleShot, useStudio } from '@/data/store';
+import { booking as findBooking, crewPayments, memberName, team, today, type Booking, type Deliverable, type Expense, type Fn } from '@/data/sample';
+import { addShot, deleteBooking, removeExpense, toggleShot, useStudio } from '@/data/store';
 import { useMe } from '@/data/session';
 import { useTheme } from '@/hooks/use-theme';
 import { call, directions, whatsapp } from '@/lib/contact';
 import { inr, time } from '@/lib/format';
+import { bookingMoney, EXPENSE_LABELS } from '@/lib/ledger';
 import { minutes } from '@/lib/schedule';
 
 type Tab = 'overview' | 'shots' | 'payments';
@@ -54,6 +57,7 @@ export default function BookingScreen() {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(confirm === '1');
+  const [deleting, setDeleting] = useState(false);
   const [tab, setTab] = useState<Tab>(initialTab ?? 'overview');
 
   if (!b) {
@@ -106,7 +110,12 @@ export default function BookingScreen() {
         ) : (
           <>
             <View style={{ flexDirection: 'row', gap: 6, marginBottom: 6 }}>
-              <Tag label={STATUS_LABEL[b.status]} ink={b.status !== 'inquiry'} dashed={b.status === 'inquiry'} />
+              <Tag
+                label={STATUS_LABEL[b.status]}
+                tone={b.status === 'delivered' ? 'success' : b.status === 'cancelled' ? 'alert' : undefined}
+                ink={b.status !== 'inquiry'}
+                dashed={b.status === 'inquiry'}
+              />
               <Tag label={b.type} />
             </View>
             <Text style={styles.name}>{b.client}</Text>
@@ -132,7 +141,7 @@ export default function BookingScreen() {
           options={[
             { value: 'overview', label: 'Overview' },
             { value: 'shots', label: 'Shot list' },
-            { value: 'payments', label: 'Payments' },
+            { value: 'payments', label: 'Money' },
           ]}
         />
 
@@ -164,7 +173,31 @@ export default function BookingScreen() {
             }}
           />
         </List>
+        <List style={{ marginTop: Space.sm }}>
+          <ListRow
+            last
+            left={<Trash2 size={16} strokeWidth={1.8} color={theme.alert} />}
+            title={<Text tone="alert">Delete booking</Text>}
+            onPress={() => {
+              setEditing(false);
+              // iOS shows one sheet at a time: open the next once this one has gone.
+              setTimeout(() => setDeleting(true), 350);
+            }}
+          />
+        </List>
       </Sheet>
+      <ConfirmDelete
+        visible={deleting}
+        onClose={() => setDeleting(false)}
+        title="Delete this booking?"
+        body={`${b.client}’s ${b.functions.length > 1 ? `${b.functions.length} functions` : 'function'}, crew assignments, shot lists, payments and expenses are deleted for everyone. Payouts already made to the crew stay in their pay history. This can’t be undone.`}
+        action="Delete booking"
+        done="Booking deleted"
+        onConfirm={() => {
+          deleteBooking(b.id);
+          router.replace('/bookings');
+        }}
+      />
     </SafeAreaView>
   );
 }
@@ -222,7 +255,7 @@ function Overview({ b }: { b: Booking }) {
                 </View>
               ) : b.status === 'inquiry' ? null : (
                 <View style={{ marginTop: 4 }}>
-                  <Flag text="No crew assigned" />
+                  <Flag text="No crew assigned" tone="warning" />
                 </View>
               )}
             </ListRow>
@@ -363,7 +396,18 @@ function Payments({ b }: { b: Booking }) {
   const milestones = b.milestones ?? [];
   const pending = b.pricePaise - b.paidPaise;
   const next = milestones.find((m) => !m.paidOn);
-  const [sheet, setSheet] = useState<'record' | 'remind'>();
+  const money = bookingMoney(b, crewPayments);
+  const [sheet, setSheet] = useState<'record' | 'remind' | 'expense' | 'pay'>();
+  // The expense being asked about stays set while its sheet slides away, so the text doesn't blank out.
+  const [dropping, setDropping] = useState<Expense>();
+  const [dropOpen, setDropOpen] = useState(false);
+  const [feeFor, setFeeFor] = useState<string>();
+
+  // Everyone who works on this booking, plus anyone with a fee for it.
+  const people = [...new Set([...b.functions.flatMap((f) => f.crew), ...Object.keys(b.crewFees ?? {})])].filter(
+    (m) => team.find((x) => x.id === m)?.role !== 'owner',
+  );
+  const paidTo = (m: string) => crewPayments.filter((p) => p.booking === b.id && p.member === m).reduce((t, p) => t + p.amountPaise, 0);
 
   return (
     <>
@@ -374,16 +418,29 @@ function Payments({ b }: { b: Booking }) {
         <Text style={styles.big}>
           {inr(b.paidPaise)} <Text style={{ fontSize: 15, letterSpacing: 0, color: theme.textTertiary, fontFamily: Font.regular }}>of {inr(b.pricePaise)}</Text>
         </Text>
-        <Bar value={b.paidPaise / b.pricePaise} style={{ marginTop: 12 }} />
+        <Bar value={b.pricePaise ? b.paidPaise / b.pricePaise : 0} style={{ marginTop: 12 }} />
         <View style={styles.mrow}>
           <Text variant="caption" tone="textSecondary">
-            {Math.round((b.paidPaise / b.pricePaise) * 100)}% paid
+            {b.pricePaise ? Math.round((b.paidPaise / b.pricePaise) * 100) : 0}% paid
           </Text>
           <Text variant="caption" tone="textSecondary">
             {pending > 0 ? `${inr(pending)} pending` : 'Fully paid'}
           </Text>
         </View>
       </View>
+
+      {/* Where the booking's money went, and what is left for the studio. */}
+      <List style={{ marginTop: Space.md }}>
+        <ListRow title={<Text tone="textSecondary">Spent</Text>} right={<Amount paise={-money.spent} />} />
+        <ListRow
+          title={<Text tone="textSecondary">Paid to team</Text>}
+          subtitle={money.owedToTeam ? `${inr(money.owedToTeam)} still to pay` : undefined}
+          subtitleTone="alert"
+          right={<Amount paise={-money.paidToTeam} />}
+        />
+        <ListRow title="Left with you now" right={<Amount paise={money.inHand} strong />} />
+        <ListRow last title={<Text tone="textSecondary">Profit when all settled</Text>} subtitle="Full price, less expenses and every fee" right={<Amount paise={money.profit} />} />
+      </List>
 
       {milestones.length ? (
         <>
@@ -410,13 +467,7 @@ function Payments({ b }: { b: Booking }) {
 
       {pending > 0 ? (
         <View style={styles.btnRow}>
-          <Button
-            title="Send reminder"
-            icon={MessageCircle}
-            variant="outline"
-            style={{ flex: 1 }}
-            onPress={() => setSheet('remind')}
-          />
+          <Button title="Send reminder" icon={MessageCircle} variant="outline" style={{ flex: 1 }} onPress={() => setSheet('remind')} />
           <Button title="Record payment" icon={Plus} style={{ flex: 1 }} onPress={() => setSheet('record')} />
         </View>
       ) : null}
@@ -439,12 +490,93 @@ function Payments({ b }: { b: Booking }) {
         </>
       ) : null}
 
+      <Label right={money.spent ? inr(money.spent) : undefined}>Spent</Label>
+      <List>
+        {(b.expenses ?? []).map((e) => (
+          <ListRow
+            key={e.id}
+            left={<RowIcon icon={Receipt} />}
+            title={e.label}
+            subtitle={`${EXPENSE_LABELS[e.category]} · ${shortDate(e.spent)}`}
+            right={
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <Text variant="headline" style={{ fontSize: 14 }}>
+                  {inr(e.amountPaise)}
+                </Text>
+                <Pressable accessibilityRole="button" accessibilityLabel={`Delete ${e.label}`} hitSlop={8} onPress={() => {
+                    setDropping(e);
+                    setDropOpen(true);
+                  }}>
+                  <Trash2 size={15} strokeWidth={1.7} color={theme.textTertiary} />
+                </Pressable>
+              </View>
+            }
+          />
+        ))}
+        <ListRow last left={<Plus size={16} strokeWidth={1.8} color={theme.textSecondary} />} title={<Text tone="textSecondary">Add expense</Text>} onPress={() => setSheet('expense')} />
+      </List>
+
+      <Label right={money.fees ? `${inr(money.paidToTeam)} of ${inr(money.fees)} paid` : undefined}>Team pay</Label>
+      <List>
+        {people.map((m, i) => {
+          const fee = b.crewFees?.[m];
+          const paid = paidTo(m);
+          return (
+            <ListRow
+              key={m}
+              last={i === people.length - 1}
+              left={<RowIcon icon={Users} />}
+              title={memberName(m)}
+              subtitle={fee === undefined ? 'Tap to set their fee' : paid >= fee ? `Paid ${inr(paid)}` : `Fee ${inr(fee)} · paid ${inr(paid)}`}
+              subtitleTone={fee !== undefined && paid < fee ? 'alert' : 'textSecondary'}
+              right={
+                fee !== undefined ? (
+                  <Text variant="headline" style={{ fontSize: 14 }}>
+                    {paid >= fee ? 'Settled' : `${inr(fee - paid)} due`}
+                  </Text>
+                ) : undefined
+              }
+              chevron
+              onPress={() => setFeeFor(m)}
+            />
+          );
+        })}
+        {people.length === 0 ? <ListRow last title={<Text tone="textSecondary">Assign crew to a function to set their pay.</Text>} /> : null}
+      </List>
+      {money.owedToTeam > 0 ? (
+        <View style={styles.btnRow}>
+          <Button title="Pay team member" icon={Plus} variant="outline" style={{ flex: 1 }} onPress={() => setSheet('pay')} />
+        </View>
+      ) : null}
+
       <Text variant="caption" tone="textTertiary" style={{ textAlign: 'center', marginTop: Space.lg }}>
         Only you can see this tab.
       </Text>
       <RecordPaymentSheet booking={b} visible={sheet === 'record'} onClose={() => setSheet(undefined)} />
       <ReminderSheet booking={b} visible={sheet === 'remind'} onClose={() => setSheet(undefined)} />
+      <ExpenseSheet booking={b} visible={sheet === 'expense'} onClose={() => setSheet(undefined)} />
+      <PayCrewSheet bookingId={b.id} visible={sheet === 'pay'} onClose={() => setSheet(undefined)} />
+      <FeeSheet booking={b} memberId={feeFor} visible={!!feeFor} onClose={() => setFeeFor(undefined)} />
+      <ConfirmDelete
+        visible={dropOpen}
+        onClose={() => setDropOpen(false)}
+        title="Delete this expense?"
+        body={dropping ? `${dropping.label}, ${inr(dropping.amountPaise)} on ${shortDate(dropping.spent)}. The booking’s profit goes up by that much.` : ''}
+        action="Delete expense"
+        done="Expense deleted"
+        onConfirm={() => dropping && removeExpense(b.id, dropping.id)}
+      />
     </>
+  );
+}
+
+/** A signed rupee amount for the money breakdown: outgoings in minus. */
+function Amount({ paise, strong }: { paise: number; strong?: boolean }) {
+  const text = paise < 0 ? `− ${inr(-paise)}` : inr(paise);
+  return (
+    <Text variant="headline" tone={paise < 0 && strong ? 'alert' : 'text'} style={{ fontSize: strong ? 16 : 14 }}>
+      {text}
+    </Text>
   );
 }
 

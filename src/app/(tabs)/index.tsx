@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
-import { Bell, Clock4, Search } from 'lucide-react-native';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Bell, Search } from 'lucide-react-native';
+import { useEffect, useRef, useState } from 'react';
+import { BackHandler, Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ACTION_ICONS } from '@/components/alerts/icons';
@@ -12,7 +13,8 @@ import { ScheduleCard } from '@/components/home/schedule-card';
 import { IconButton, SectionHeader, Surface } from '@/components/ui/primitives';
 import { Avatar } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
-import { Font, Radius, Space } from '@/constants/theme';
+import { SearchResults } from '@/components/search/search-results';
+import { Font, Radius, Space, Type } from '@/constants/theme';
 import { activity, bookings, joinRequests, memberName, today } from '@/data/sample';
 import { actionItems } from '@/lib/attention';
 import { useStudio } from '@/data/store';
@@ -38,6 +40,26 @@ function OwnerHome({ name }: { name: string }) {
   const theme = useTheme();
   const router = useRouter();
 
+  // Search runs right here: focusing the bar swaps Home's cards for results.
+  const input = useRef<TextInput>(null);
+  const [q, setQ] = useState('');
+  const [focused, setFocused] = useState(false);
+  const searching = focused || q.length > 0;
+  const stopSearching = () => {
+    setQ('');
+    setFocused(false);
+    input.current?.blur();
+    Keyboard.dismiss();
+  };
+  useEffect(() => {
+    if (!searching) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      stopSearching();
+      return true;
+    });
+    return () => sub.remove();
+  }, [searching]);
+
   const now = new Date();
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
   const nowHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -62,118 +84,140 @@ function OwnerHome({ name }: { name: string }) {
     .sort((a, b) => a.functions[0].date.localeCompare(b.functions[0].date));
 
   const inquiries = bookings.filter((b) => b.status === 'inquiry');
-  const attention = actionItems(bookings, joinRequests, today);
-  const hasUnread = activity.some((a) => a.unread) || attention.some((a) => a.urgent);
+  // Payments live in Alerts and on each booking, not on Home: Home shows no amounts.
+  const allAttention = actionItems(bookings, joinRequests, today);
+  const attention = allAttention.filter((a) => a.kind !== 'payment');
+  const hasUnread = activity.some((a) => a.unread) || allAttention.some((a) => a.urgent);
 
   return (
     <SafeAreaView edges={['top']} style={[styles.safe, { backgroundColor: theme.background }]}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <View style={styles.header}>
-          <View style={{ flex: 1 }}>
-            <Text variant="caption" tone="textSecondary">
-              {longDate(today)}
-            </Text>
-            <Text variant="largeTitle">Welcome, {name.split(' ')[0]}</Text>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        {/* Header, tucked away while searching to give results the room. */}
+        {searching ? null : (
+          <View style={styles.header}>
+            <View style={{ flex: 1 }}>
+              <Text variant="caption" tone="textSecondary">
+                {longDate(today)}
+              </Text>
+              <Text variant="largeTitle">Welcome, {name.split(' ')[0]}</Text>
+            </View>
+            <IconButton icon={Bell} label="Alerts" dot={hasUnread} onPress={() => router.push('/alerts')} />
+            <Pressable accessibilityRole="button" accessibilityLabel="Profile" onPress={() => router.push('/profile')}>
+              <Avatar name={name} size={40} />
+            </Pressable>
           </View>
-          <IconButton icon={Bell} label="Alerts" dot={hasUnread} onPress={() => router.push('/alerts')} />
-          <Pressable accessibilityRole="button" accessibilityLabel="Profile" onPress={() => router.push('/profile')}>
-            <Avatar name={name} size={40} />
-          </Pressable>
-        </View>
-
-        {/* Search opens its own screen, with recent searches and grouped results. */}
-        <Pressable
-          accessibilityRole="search"
-          onPress={() => router.push('/search')}
-          style={[styles.search, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <Search size={16} strokeWidth={1.6} color={theme.textTertiary} />
-          <Text tone="textTertiary">Search bookings, clients, venues…</Text>
-        </Pressable>
-
-        {next && countdown ? (
-          <NextShootCard
-            when={countdown.label}
-            live={countdown.live}
-            title={next.booking.client}
-            fn={next.fn.name}
-            venue={next.fn.venue}
-            timeLabel={`${time(next.fn.start)} – ${time(next.fn.end)}`}
-            crew={next.fn.crew.map(memberName)}
-            onCallSheet={() => router.push(`/shoot/${next.fn.id}`)}
-            onCall={next.booking.clientContact ? () => call(next.booking.clientContact!.phone) : undefined}
-            onDirections={() => directions(`${next.fn.venue}, ${next.booking.city}`)}
-          />
-        ) : (
-          <NoShootCard inquiries={inquiries.length} onAdd={() => router.push('/booking/new')} />
         )}
 
-        {/* The rest of today. Hidden on a day with nothing else on it. */}
-        {restOfToday.length ? (
-          <>
-            <SectionHeader title={next?.fn.date === today ? 'Also today' : 'Earlier today'} />
-            <View style={{ gap: Space.sm }}>
-              {restOfToday.map(({ booking, fn }) => {
-                const done = isOver(fn);
-                return (
-                  <ScheduleCard
-                    key={fn.id}
-                    title={booking.client}
-                    subtitle={fn.name}
-                    state={done ? 'Done' : 'Upcoming'}
-                    venue={fn.venue}
-                    crew={fn.crew.map(memberName)}
-                    timeLabel={`${time(fn.start)} – ${time(fn.end)}`}
-                    done={done}
-                    onPress={() => router.push(`/shoot/${fn.id}`)}
-                  />
-                );
-              })}
-            </View>
-          </>
-        ) : null}
-
-        <SetupCard />
-
-        {/* Upcoming bookings */}
-        {upcoming.length ? <SectionHeader title="Upcoming" action="See all" onAction={() => router.push('/bookings')} /> : null}
-        {upcoming.length ? <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.bleed}
-          contentContainerStyle={styles.strip}>
-          {upcoming.map((b) => (
-            <BookingCard key={b.id} booking={b} onPress={() => router.push(`/booking/${b.id}`)} />
-          ))}
-        </ScrollView> : null}
-
-        {/* Needs attention: the first few of what Alerts lists in full. */}
-        {attention.length ? (
-          <>
-            <SectionHeader title="Needs attention" action="See all" onAction={() => router.push('/alerts')} />
-            <Surface style={{ paddingVertical: Space.xs }}>
-              {attention.slice(0, 4).map((item, i, xs) => (
-                <AttentionRow
-                  key={item.id}
-                  icon={ACTION_ICONS[item.kind]}
-                  title={item.title}
-                  detail={item.detail}
-                  meta={item.when}
-                  urgent={item.urgent}
-                  last={i === xs.length - 1}
-                  onPress={() => router.push('/alerts')}
-                />
-              ))}
-            </Surface>
-          </>
-        ) : null}
-
-        <View style={styles.footerNote}>
-          <Clock4 size={12} strokeWidth={1.6} color={theme.textTertiary} />
-          <Text variant="micro" tone="textTertiary" style={{ fontFamily: Font.regular }}>
-            Sample data
-          </Text>
+        <View style={styles.searchRow}>
+          <View
+            style={[
+              styles.search,
+              {
+                backgroundColor: theme.surface,
+                borderColor: searching ? theme.ink : theme.border,
+              },
+            ]}>
+            <Search size={16} strokeWidth={1.6} color={searching ? theme.textSecondary : theme.textTertiary} />
+            <TextInput
+              ref={input}
+              value={q}
+              onChangeText={setQ}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              placeholder="Search bookings, clients, venues…"
+              placeholderTextColor={theme.textTertiary}
+              returnKeyType="search"
+              accessibilityRole="search"
+              style={[Type.body, styles.searchInput, { color: theme.text, outlineStyle: 'none' }] as object}
+            />
+          </View>
+          {searching ? (
+            <Pressable accessibilityRole="button" onPress={stopSearching} hitSlop={8}>
+              <Text style={{ fontFamily: Font.medium }}>Cancel</Text>
+            </Pressable>
+          ) : null}
         </View>
+
+        {searching ? (
+          <SearchResults q={q} setQ={setQ} />
+        ) : (
+          <>
+            {next && countdown ? (
+              <NextShootCard
+                when={countdown.label}
+                live={countdown.live}
+                title={next.booking.client}
+                fn={next.fn.name}
+                venue={next.fn.venue}
+                timeLabel={`${time(next.fn.start)} – ${time(next.fn.end)}`}
+                crew={next.fn.crew.map(memberName)}
+                onCallSheet={() => router.push(`/shoot/${next.fn.id}`)}
+                onCall={next.booking.clientContact ? () => call(next.booking.clientContact!.phone) : undefined}
+                onDirections={() => directions(`${next.fn.venue}, ${next.booking.city}`)}
+              />
+            ) : (
+              <NoShootCard inquiries={inquiries.length} onAdd={() => router.push('/booking/new')} />
+            )}
+
+            {/* The rest of today. Hidden on a day with nothing else on it. */}
+            {restOfToday.length ? (
+              <>
+                <SectionHeader title={next?.fn.date === today ? 'Also today' : 'Earlier today'} />
+                <View style={{ gap: Space.sm }}>
+                  {restOfToday.map(({ booking, fn }) => {
+                    const done = isOver(fn);
+                    return (
+                      <ScheduleCard
+                        key={fn.id}
+                        title={booking.client}
+                        subtitle={fn.name}
+                        state={done ? 'Done' : 'Upcoming'}
+                        venue={fn.venue}
+                        crew={fn.crew.map(memberName)}
+                        timeLabel={`${time(fn.start)} – ${time(fn.end)}`}
+                        done={done}
+                        onPress={() => router.push(`/shoot/${fn.id}`)}
+                      />
+                    );
+                  })}
+                </View>
+              </>
+            ) : null}
+
+            <SetupCard />
+
+            {/* Upcoming bookings */}
+            {upcoming.length ? <SectionHeader title="Upcoming" action="See all" onAction={() => router.push('/bookings')} /> : null}
+            {upcoming.length ? (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.strip}>
+                {upcoming.map((b) => (
+                  <BookingCard key={b.id} booking={b} onPress={() => router.push(`/booking/${b.id}`)} />
+                ))}
+              </ScrollView>
+            ) : null}
+
+            {/* Needs attention: the first few of what Alerts lists in full. */}
+            {attention.length ? (
+              <>
+                <SectionHeader title="Needs attention" action="See all" onAction={() => router.push('/alerts')} />
+                <Surface style={{ paddingVertical: Space.xs }}>
+                  {attention.slice(0, 4).map((item, i, xs) => (
+                    <AttentionRow
+                      key={item.id}
+                      icon={ACTION_ICONS[item.kind]}
+                      title={item.title}
+                      detail={item.detail}
+                      meta={item.when}
+                      urgent={item.urgent}
+                      last={i === xs.length - 1}
+                      onPress={() => router.push('/alerts')}
+                    />
+                  ))}
+                </Surface>
+              </>
+            ) : null}
+          </>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -181,9 +225,25 @@ function OwnerHome({ name }: { name: string }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  content: { paddingHorizontal: Space.xl, paddingTop: Space.sm, paddingBottom: 130 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, marginBottom: Space.lg },
+  content: {
+    paddingHorizontal: Space.xl,
+    paddingTop: Space.sm,
+    paddingBottom: 130,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Space.sm,
+    marginBottom: Space.lg,
+  },
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: Space.md,
+  },
   search: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Space.sm,
@@ -191,9 +251,8 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: Space.lg,
-    marginBottom: Space.md,
   },
+  searchInput: { flex: 1, fontSize: 15, padding: 0 },
   bleed: { marginHorizontal: -Space.xl },
   strip: { paddingHorizontal: Space.xl, gap: Space.sm },
-  footerNote: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, marginTop: Space.xl },
 });

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { EmailSheet } from '@/components/sheets/account';
 import { Button } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
 import { Font, Space } from '@/constants/theme';
@@ -21,6 +22,7 @@ export default function SignInScreen() {
   const [digits, setDigits] = useState(session.phone.replace(/\D/g, '').slice(-10));
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [signingIn, setSigningIn] = useState(false);
   const ok = digits.length === 10 && /^[6-9]/.test(digits);
 
   const start = async () => {
@@ -60,9 +62,11 @@ export default function SignInScreen() {
           // No sign-in for now: only reached when the first launch had no internet.
           <>
             <Button title={busy ? 'Starting…' : 'Get started'} disabled={busy} onPress={start} />
-            <Text variant="caption" tone={problem ? 'alert' : 'textSecondary'} style={{ textAlign: 'center', marginTop: Space.md, marginBottom: Space.lg }}>
+            <Text variant="caption" tone={problem ? 'alert' : 'textSecondary'} style={{ textAlign: 'center', marginTop: Space.md }}>
               {problem ?? 'Needs an internet connection the first time.'}
             </Text>
+            <Button title="Sign in with email" variant="outline" onPress={() => setSigningIn(true)} style={{ marginTop: Space.md, marginBottom: Space.lg }} />
+            <EmailSheet mode="signin" visible={signingIn} onClose={() => setSigningIn(false)} />
           </>
         ) : (
         <>

@@ -16,7 +16,7 @@ A new project, separate from Roomly's. In the creation form:
 
 ## 2. Apply the migrations, in order
 
-`supabase/migrations/0001` to `0006`. Either paste each file into the SQL
+`supabase/migrations/0001` to `0009`. Either paste each file into the SQL
 Editor and run it, or with the Supabase CLI:
 
 ```
@@ -35,6 +35,29 @@ numbers needs the sender and template registered on DLT with that provider.
 
 To try the app before SMS is set up, add **test phone numbers** with fixed
 codes on the same screen; they sign in without sending a message.
+
+### Or: email and password (what the Android build uses)
+
+With `EXPO_PUBLIC_SIGN_IN=email` the app opens on Get started, then
+Register (name, email, password) or Log in. As in Roomly, every email is
+Supabase's default template with a link: confirm account, Forgot password,
+Save your account. Opening the link on the phone opens Dream Frame signed in
+(and asks for a new password after a reset). So:
+
+- Sign In / Providers → **Email**: enabled, with **Confirm email** on.
+- Authentication → URL Configuration: add `dreamframe://**` to **Redirect
+  URLs**, and set **Site URL** to `dreamframe://`. Without the redirect entry
+  Supabase sends people to the Site URL, which defaults to localhost.
+- Leave the email templates as they are: they must keep the link.
+- The built-in mailer sends only to your Supabase team's addresses, a few an
+  hour. Before crew outside the team register, add your own SMTP
+  (Authentication → Emails → SMTP Settings).
+- Log in also takes a **mobile number**, as in Roomly: migration 0009 adds
+  `phone_sign_in_email`, which checks the password in the database and only
+  then gives the app the account's email. Nothing else to deploy.
+- Keep **Allow anonymous sign-ins** on while any phone still has an account
+  from the earlier anonymous builds: it shows **Save your account** in
+  Profile, which adds an email and password to it.
 
 ## 4. Point the app at it
 

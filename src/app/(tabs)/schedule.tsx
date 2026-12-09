@@ -173,7 +173,7 @@ export default function CalendarScreen() {
                         Inquiry · not confirmed
                       </Text>
                     ) : (
-                      <Flag text="No crew assigned" />
+                      <Flag text="No crew assigned" tone="warning" />
                     )}
                   </View>
                   {s.fn.crew.length ? <AvatarStack names={s.fn.crew.map(memberName)} size={22} /> : null}
@@ -317,7 +317,7 @@ function DayTimeline({
                   <Text variant="headline" numberOfLines={1} style={{ flex: 1 }}>
                     {s.booking.client} <Text tone="textTertiary">· {s.fn.name}</Text>
                   </Text>
-                  {live ? <LiveTag /> : s.tentative ? <Tag label="Inquiry" dashed /> : done ? <Tag label="Done" /> : null}
+                  {live ? <LiveTag /> : s.tentative ? <Tag label="Inquiry" dashed /> : done ? <Tag label="Done" tone="success" /> : null}
                 </View>
                 <View style={styles.meta}>
                   <Clock4 size={12} strokeWidth={1.6} color={theme.textSecondary} />
@@ -332,7 +332,7 @@ function DayTimeline({
                 {s.fn.crew.length ? (
                   <AvatarStack names={s.fn.crew.map(memberName)} size={22} />
                 ) : s.tentative ? null : (
-                  <Flag text="No crew assigned" />
+                  <Flag text="No crew assigned" tone="warning" />
                 )}
                 {clash ? <Flag text={`${memberName(clash.member).split(' ')[0]} is double-booked with ${(clash.a === s ? clash.b : clash.a).booking.client}`} /> : null}
               </View>

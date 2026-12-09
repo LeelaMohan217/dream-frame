@@ -9,12 +9,12 @@ import { Label, List, ListRow, Segmented } from '@/components/ui/kit';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Text } from '@/components/ui/text';
 import { Font, Space } from '@/constants/theme';
-import { bookings, collectedByMonth, today, type Booking } from '@/data/sample';
+import { bookings, collectedByMonth, crewPayments, today, type Booking } from '@/data/sample';
 import { useStudio } from '@/data/store';
 import { useTheme } from '@/hooks/use-theme';
 import { inr, inrShort, monthName } from '@/lib/format';
 import { tapped } from '@/lib/haptics';
-import { collected, dues, fyLabel, monthRange, sum } from '@/lib/ledger';
+import { collected, dues, fyLabel, monthRange, outgoings, sum } from '@/lib/ledger';
 
 type Period = 'month' | 'quarter' | 'fy';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -47,6 +47,14 @@ export default function RevenueScreen() {
   const avg = series.slice(0, -1).reduce((t, s) => t + s.paise, 0) / Math.max(1, series.length - 1);
   const top = Math.max(...series.map((s) => s.paise + s.expected), 1);
 
+  // What went out over the same period: booking expenses and team pay.
+  const year = Number(today.slice(0, 4));
+  const startMonth = period === 'month' ? month : period === 'quarter' ? month - (fyMonth(month) % 3) : 3;
+  const startYear = period === 'fy' && month < 3 ? year - 1 : year;
+  const periodFrom = `${startYear}-${String(startMonth + 1).padStart(2, '0')}-01`;
+  const out = outgoings(bookings, crewPayments, periodFrom, to);
+  const net = total - out.spent - out.team;
+
   const heroLabel = period === 'month' ? `Collected in ${monthName(today)}` : period === 'quarter' ? 'Collected this quarter' : `Collected in FY ${fyLabel(today)}`;
   const newBookings = bookings.filter((b) => (b.milestones ?? [])[0]?.paidOn?.slice(0, 7) === today.slice(0, 7)).reduce((t, b) => t + b.pricePaise, 0);
 
@@ -74,6 +82,20 @@ export default function RevenueScreen() {
             ? `From ${now.count} payment${now.count === 1 ? '' : 's'}${expected ? ` · ${inr(expected)} more expected` : ''}`
             : `Across ${inPeriod.length} month${inPeriod.length === 1 ? '' : 's'} on record`}
         </Text>
+
+        <List style={{ marginTop: Space.lg }}>
+          <ListRow title={<Text tone="textSecondary">Spent on bookings</Text>} right={<Text variant="headline" style={{ fontSize: 14 }}>{out.spent ? `− ${inr(out.spent)}` : inr(0)}</Text>} />
+          <ListRow title={<Text tone="textSecondary">Paid to the team</Text>} right={<Text variant="headline" style={{ fontSize: 14 }}>{out.team ? `− ${inr(out.team)}` : inr(0)}</Text>} />
+          <ListRow
+            last
+            title="What you kept"
+            right={
+              <Text variant="headline" tone={net < 0 ? 'alert' : 'text'} style={{ fontSize: 16 }}>
+                {net < 0 ? `− ${inr(-net)}` : inr(net)}
+              </Text>
+            }
+          />
+        </List>
 
         <View style={styles.stats}>
           <Tile label="New bookings" value={inrShort(newBookings)} />

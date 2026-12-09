@@ -6,14 +6,14 @@ import { Avatar, Button } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
 import { Font, Space } from '@/constants/theme';
 import { STUDIO } from '@/data/sample';
-import { anonymous, approvedForSample, cancelJoin, signOut, useSession } from '@/data/session';
+import { approvedForSample, cancelJoin, signOut, useSession } from '@/data/session';
 import { live } from '@/lib/supabase';
 import { useTheme } from '@/hooks/use-theme';
 
 /** After a valid code: wait here until the owner approves on their Team screen. */
 export default function WaitingScreen() {
   const theme = useTheme();
-  const { pending } = useSession();
+  const { pending, guest } = useSession();
   const role = pending?.role === 'editor' ? 'Editor' : 'Shooter';
 
   return (
@@ -47,7 +47,7 @@ export default function WaitingScreen() {
           </Pressable>
         ) : null}
         <Button title="Use a different code" variant="outline" onPress={() => void cancelJoin()} />
-        {!anonymous ? (
+        {!guest ? (
           <Pressable onPress={signOut} style={{ alignSelf: 'center', padding: Space.md }}>
             <Text variant="caption" tone="textSecondary">
               Sign out
@@ -62,7 +62,7 @@ export default function WaitingScreen() {
 const styles = StyleSheet.create({
   wrap: { flex: 1, paddingHorizontal: Space.xl, paddingBottom: Space.sm },
   icon: { width: 64, height: 64, borderRadius: 32, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: Space.lg },
-  title: { fontFamily: Font.medium, fontSize: 26, letterSpacing: -0.8, textAlign: 'center', marginBottom: 8 },
+  title: { fontFamily: Font.medium, fontSize: 26, lineHeight: 32, letterSpacing: -0.8, textAlign: 'center', marginBottom: 8 },
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 20, padding: 14, marginTop: Space.xl },
   sample: { borderWidth: 1, borderStyle: 'dashed', borderRadius: 999, height: 40, alignItems: 'center', justifyContent: 'center', marginBottom: Space.sm },
 });

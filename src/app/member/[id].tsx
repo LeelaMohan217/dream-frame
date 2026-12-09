@@ -1,19 +1,23 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ChevronLeft, MessageCircle, Phone, Plane, Plus } from 'lucide-react-native';
+import { ChevronLeft, MessageCircle, Phone, Plane, Plus, Smartphone, Wallet } from 'lucide-react-native';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AwaySheet } from '@/components/sheets/away';
+import { InviteSheet } from '@/components/sheets/invite';
+import { MemberSheet, PayCrewSheet } from '@/components/sheets/ledger';
 import { IconButton } from '@/components/ui/primitives';
-import { Avatar, Button, DateBlock, Label, List, ListRow, RowIcon, Segmented, Sheet, Stat } from '@/components/ui/kit';
+import { Avatar, Button, DateBlock, Label, List, ListRow, RowIcon, Segmented, Stat } from '@/components/ui/kit';
+import { ConfirmDelete } from '@/components/ui/confirm';
 import { Text } from '@/components/ui/text';
 import { Font, Space } from '@/constants/theme';
-import { bookings, member, team, today, type Role } from '@/data/sample';
+import { booking as findBooking, bookings, crewPayments, member, team, today, type Role } from '@/data/sample';
 import { addAway, removeMember, setRole, useStudio } from '@/data/store';
 import { useTheme } from '@/hooks/use-theme';
 import { call, whatsapp } from '@/lib/contact';
-import { time } from '@/lib/format';
+import { inr, time } from '@/lib/format';
+import { memberPay } from '@/lib/ledger';
 import { allShoots } from '@/lib/schedule';
 
 const parse = (iso: string) => new Date(`${iso}T00:00:00`);
@@ -31,6 +35,7 @@ export default function MemberScreen() {
   const m = member(id);
   const [awaySheet, setAwaySheet] = useState(false);
   const [removing, setRemoving] = useState(false);
+  const [sheet, setSheet] = useState<'pay' | 'edit' | 'invite'>();
 
   if (!m) {
     return (
@@ -48,6 +53,7 @@ export default function MemberScreen() {
   const theirs = ticks.filter((s) => s.doneBy === m.id).length;
   const editing = bookings.flatMap((b) => (b.deliverables ?? []).filter((d) => d.editor === m.id && d.step !== 'delivered').map((d) => ({ b, d })));
   const away = m.away.filter((a) => a.to >= today);
+  const pay = memberPay(m.id, bookings, crewPayments);
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
@@ -66,6 +72,21 @@ export default function MemberScreen() {
           <Button title="Call" icon={Phone} variant="outline" style={{ flex: 1, height: 44 }} disabled={!m.phone} onPress={() => call(m.phone)} />
           <Button title="WhatsApp" icon={MessageCircle} variant="outline" style={{ flex: 1, height: 44 }} disabled={!m.phone} onPress={() => whatsapp(m.phone)} />
         </View>
+
+        {!m.usesApp && m.role !== 'owner' ? (
+          <View style={[styles.noApp, { backgroundColor: theme.surface }]}>
+            <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+              <Smartphone size={16} strokeWidth={1.7} color={theme.textSecondary} />
+              <Text variant="caption" tone="textSecondary" style={{ flex: 1 }}>
+                Doesn’t use the app. You assign and pay them here; they see nothing.
+              </Text>
+            </View>
+            <View style={{ flexDirection: 'row', gap: Space.sm, marginTop: 12 }}>
+              <Button title="Edit details" variant="outline" style={{ flex: 1, height: 40 }} onPress={() => setSheet('edit')} />
+              <Button title="Invite to the app" style={{ flex: 1, height: 40 }} onPress={() => setSheet('invite')} />
+            </View>
+          </View>
+        ) : null}
 
         <View style={styles.stats}>
           {m.role === 'editor' ? (
@@ -118,6 +139,63 @@ export default function MemberScreen() {
           </>
         )}
 
+        {m.role !== 'owner' ? (
+          <>
+            <Label right={pay.owed > 0 ? `${inr(pay.owed)} owed` : pay.earned ? 'All paid' : undefined}>Pay</Label>
+            <List>
+              {pay.jobs.map((j) => (
+                <ListRow
+                  key={j.booking.id}
+                  left={<RowIcon icon={Wallet} />}
+                  title={j.booking.client}
+                  subtitle={j.paidPaise >= j.feePaise ? `Fee ${inr(j.feePaise)} · paid` : `Fee ${inr(j.feePaise)} · paid ${inr(j.paidPaise)}`}
+                  subtitleTone={j.paidPaise < j.feePaise ? 'alert' : 'textSecondary'}
+                  right={
+                    <Text variant="headline" style={{ fontSize: 14 }}>
+                      {j.paidPaise >= j.feePaise ? 'Settled' : `${inr(j.feePaise - j.paidPaise)} due`}
+                    </Text>
+                  }
+                  chevron
+                  onPress={() => router.push({ pathname: '/booking/[id]', params: { id: j.booking.id, tab: 'payments' } })}
+                />
+              ))}
+              {pay.jobs.length === 0 ? <ListRow title={<Text tone="textSecondary">No fees yet. Set them on a booking’s Money tab.</Text>} /> : null}
+              <ListRow
+                last
+                left={<Plus size={16} strokeWidth={1.8} color={theme.textSecondary} />}
+                title={<Text tone="textSecondary">Pay {m.name.split(' ')[0]}</Text>}
+                onPress={() => setSheet('pay')}
+              />
+            </List>
+            <View style={styles.stats}>
+              <Stat label="Earned" value={inr(pay.earned)} />
+              <Stat label="Paid" value={inr(pay.paid)} />
+              <Stat label="Owed" value={inr(Math.max(pay.owed, 0))} />
+            </View>
+            {pay.owed < 0 ? (
+              <Text variant="caption" tone="textSecondary" style={{ margin: 6 }}>
+                Paid {inr(-pay.owed)} ahead of their fees, as an advance.
+              </Text>
+            ) : null}
+
+            {pay.payments.length ? (
+              <>
+                <Label>Payments</Label>
+                <List>
+                  {pay.payments.map((p, i) => (
+                    <ListRow
+                      key={p.id}
+                      last={i === pay.payments.length - 1}
+                      title={inr(p.amountPaise)}
+                      subtitle={[day(p.paidOn), p.method, p.booking ? findBooking(p.booking)?.client : (p.note ?? 'Advance')].filter(Boolean).join(' · ')}
+                    />
+                  ))}
+                </List>
+              </>
+            ) : null}
+          </>
+        ) : null}
+
         <Label>Away</Label>
         <List>
           {away.map((a) => (
@@ -152,21 +230,22 @@ export default function MemberScreen() {
         ) : null}
       </ScrollView>
 
+      <PayCrewSheet memberId={m.id} visible={sheet === 'pay'} onClose={() => setSheet(undefined)} />
+      <MemberSheet memberId={m.id} visible={sheet === 'edit'} onClose={() => setSheet(undefined)} />
+      <InviteSheet memberId={m.id} visible={sheet === 'invite'} onClose={() => setSheet(undefined)} />
       <AwaySheet visible={awaySheet} onClose={() => setAwaySheet(false)} onSave={(from, to, reason) => addAway(m.id, from, to, reason)} />
-      <Sheet visible={removing} onClose={() => setRemoving(false)} title={`Remove ${m.name.split(' ')[0]}?`} subtitle="They lose access straight away and come off every shoot they're assigned to. Their past work stays.">
-        <View style={{ flexDirection: 'row', gap: Space.sm, marginTop: Space.lg }}>
-          <Button title="Cancel" variant="outline" style={{ flex: 1 }} onPress={() => setRemoving(false)} />
-          <Button
-            title="Remove"
-            style={{ flex: 1 }}
-            onPress={() => {
-              setRemoving(false);
-              removeMember(m.id);
-              router.back();
-            }}
-          />
-        </View>
-      </Sheet>
+      <ConfirmDelete
+        visible={removing}
+        onClose={() => setRemoving(false)}
+        title={`Remove ${m.name.split(' ')[0]} from the team?`}
+        body={`${m.name} loses access straight away and comes off every shoot they’re assigned to. Their past work and pay history stay.`}
+        action="Remove from team"
+        done={`${m.name.split(' ')[0]} removed from the team`}
+        onConfirm={() => {
+          removeMember(m.id);
+          router.back();
+        }}
+      />
     </SafeAreaView>
   );
 }
@@ -174,7 +253,8 @@ export default function MemberScreen() {
 const styles = StyleSheet.create({
   content: { paddingHorizontal: Space.xl, paddingTop: Space.sm, paddingBottom: 80 },
   top: { flexDirection: 'row', marginBottom: Space.sm },
-  name: { fontFamily: Font.medium, fontSize: 23, letterSpacing: -0.6, marginTop: 10 },
+  name: { fontFamily: Font.medium, fontSize: 23, lineHeight: 28, letterSpacing: -0.6, marginTop: 10 },
   acts: { flexDirection: 'row', gap: Space.sm, marginTop: Space.lg },
   stats: { flexDirection: 'row', gap: Space.sm, marginTop: 14 },
+  noApp: { borderRadius: 18, padding: 14, marginTop: 14 },
 });

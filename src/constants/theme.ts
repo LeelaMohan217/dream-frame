@@ -21,6 +21,13 @@ export const Colors = {
     onInk: '#FFFFFF',
     track: '#DAD9D4',
     alert: '#D2402C',
+    alertSoft: '#F6DED9',
+    /** Done, delivered, saved. */
+    success: '#1F8A4C',
+    successSoft: '#DCEFE2',
+    /** Needs doing, but not late yet. */
+    warning: '#B26F0A',
+    warningSoft: '#F6E8CF',
   },
   dark: {
     background: '#0E0E0E',
@@ -37,6 +44,11 @@ export const Colors = {
     onInk: '#0E0E0E',
     track: '#2A2A2A',
     alert: '#FF6B5A',
+    alertSoft: '#331714',
+    success: '#4CC98A',
+    successSoft: '#12291C',
+    warning: '#F2B24C',
+    warningSoft: '#2E2311',
   },
 } as const;
 

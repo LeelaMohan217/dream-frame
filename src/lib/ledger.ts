@@ -3,7 +3,7 @@
  * Revenue screen, the Still-due list and Profile all agree, and Node can test it.
  * In the database this is a view over `payments` that RLS limits to the owner.
  */
-import type { Booking, Milestone } from '../data/sample';
+import type { Booking, CrewPayment, ExpenseCategory, Milestone } from '../data/sample';
 
 export type DueKind = 'overdue' | 'upcoming' | 'delivery';
 export type Due = { booking: Booking; milestone: Milestone; kind: DueKind };
@@ -42,4 +42,55 @@ export function fyLabel(iso: string): string {
   const [y, m] = iso.split('-').map(Number);
   const start = m >= 4 ? y : y - 1;
   return `${String(start).slice(2)}–${String(start + 1).slice(2)}`;
+}
+
+// ------------------------------------------------------------ costs and pay
+
+export const EXPENSE_LABELS: Record<ExpenseCategory, string> = {
+  travel: 'Travel',
+  food: 'Food',
+  equipment: 'Equipment rent',
+  printing: 'Printing & album',
+  crew: 'Outside crew',
+  other: 'Other',
+};
+
+/**
+ * One booking's money, both ways. "Left for you now" is what is actually in
+ * hand: received, less what was spent and what the team has been paid for
+ * it. "Profit when settled" assumes the client pays in full and every fee is
+ * paid.
+ */
+export function bookingMoney(b: Booking, pays: CrewPayment[]) {
+  const spent = (b.expenses ?? []).reduce((t, e) => t + e.amountPaise, 0);
+  const fees = Object.values(b.crewFees ?? {}).reduce((t, f) => t + f, 0);
+  const paidToTeam = pays.filter((p) => p.booking === b.id).reduce((t, p) => t + p.amountPaise, 0);
+  return {
+    price: b.pricePaise,
+    received: b.paidPaise,
+    spent,
+    fees,
+    paidToTeam,
+    owedToTeam: Math.max(fees - paidToTeam, 0),
+    inHand: b.paidPaise - spent - paidToTeam,
+    profit: b.pricePaise - spent - fees,
+  };
+}
+
+/** What one person has earned across bookings, what they were paid, and what is still owed. */
+export function memberPay(memberId: string, bookings: Booking[], pays: CrewPayment[]) {
+  const jobs = bookings
+    .filter((b) => b.crewFees?.[memberId] !== undefined)
+    .map((b) => ({ booking: b, feePaise: b.crewFees![memberId], paidPaise: pays.filter((p) => p.member === memberId && p.booking === b.id).reduce((t, p) => t + p.amountPaise, 0) }));
+  const mine = pays.filter((p) => p.member === memberId).sort((a, b) => b.paidOn.localeCompare(a.paidOn));
+  const earned = jobs.reduce((t, j) => t + j.feePaise, 0);
+  const paid = mine.reduce((t, p) => t + p.amountPaise, 0);
+  return { jobs, payments: mine, earned, paid, owed: earned - paid };
+}
+
+/** Spent on bookings and paid to the team between two dates, inclusive. */
+export function outgoings(bookings: Booking[], pays: CrewPayment[], from: string, to: string) {
+  const spent = bookings.flatMap((b) => b.expenses ?? []).filter((e) => e.spent >= from && e.spent <= to).reduce((t, e) => t + e.amountPaise, 0);
+  const team = pays.filter((p) => p.paidOn >= from && p.paidOn <= to).reduce((t, p) => t + p.amountPaise, 0);
+  return { spent, team };
 }

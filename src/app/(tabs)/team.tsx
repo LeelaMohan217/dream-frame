@@ -1,18 +1,21 @@
 import { useRouter } from 'expo-router';
-import { UserPlus } from 'lucide-react-native';
+import { Plus, UserPlus } from 'lucide-react-native';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { InviteSheet } from '@/components/sheets/invite';
+import { MemberSheet } from '@/components/sheets/ledger';
 import { IconButton } from '@/components/ui/primitives';
 import { Avatar, Button, InkCard, Label, List, ListRow, Tag } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
 import { Font, Space } from '@/constants/theme';
-import { bookings, joinRequests, team, today, type Member } from '@/data/sample';
+import { bookings, crewPayments, joinRequests, STUDIO, team, today, type Member } from '@/data/sample';
 import { answerJoin, useStudio } from '@/data/store';
 import { useMe } from '@/data/session';
 import { useTheme } from '@/hooks/use-theme';
+import { inr } from '@/lib/format';
+import { memberPay } from '@/lib/ledger';
 import { allShoots, dayState, weekOf } from '@/lib/schedule';
 
 const ROLE: Record<Member['role'], string> = { owner: 'Owner', shooter: 'Shooter', editor: 'Editor' };
@@ -26,21 +29,28 @@ export default function TeamScreen() {
   const theme = useTheme();
   const router = useRouter();
   const [inviting, setInviting] = useState(false);
+  const [adding, setAdding] = useState(false);
 
   const shoots = allShoots(bookings);
   const week = weekOf(today);
   const onShoots = team.filter((m) => m.role !== 'editor');
 
-  /** "2 shoots this week · away Thu–Fri" */
+  /** "2 shoots this week · away Thu–Fri · ₹8,000 owed" */
   const summary = (m: Member) => {
+    const owed = m.role === 'owner' ? 0 : memberPay(m.id, bookings, crewPayments).owed;
+    const money = owed > 0 ? `${inr(owed)} owed` : undefined;
+    const noApp = m.usesApp ? undefined : 'no app';
     if (m.role === 'editor') {
       const jobs = bookings.flatMap((b) => b.deliverables ?? []).filter((d) => d.editor === m.id && d.step !== 'delivered').length;
-      return jobs ? `${jobs} job${jobs > 1 ? 's' : ''} in editing` : 'Nothing in editing';
+      return [jobs ? `${jobs} job${jobs > 1 ? 's' : ''} in editing` : 'Nothing in editing', noApp, money].filter(Boolean).join(' · ');
     }
     const n = shoots.filter((s) => !s.tentative && week.includes(s.fn.date) && s.fn.crew.includes(m.id)).length;
     const away = m.away.find((a) => a.to >= week[0] && a.from <= week[6]);
-    return [`${n} shoot${n === 1 ? '' : 's'} this week`, away && `away ${wd(away.from)}${away.from !== away.to ? `–${wd(away.to)}` : ''}`].filter(Boolean).join(' · ');
+    return [`${n} shoot${n === 1 ? '' : 's'} this week`, away && `away ${wd(away.from)}${away.from !== away.to ? `–${wd(away.to)}` : ''}`, noApp, money]
+      .filter(Boolean)
+      .join(' · ');
   };
+  const totalOwed = team.filter((m) => m.role !== 'owner').reduce((t, m) => t + Math.max(memberPay(m.id, bookings, crewPayments).owed, 0), 0);
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
@@ -48,7 +58,7 @@ export default function TeamScreen() {
         <View style={styles.header}>
           <View style={{ flex: 1 }}>
             <Text variant="caption" tone="textSecondary">
-              Dream Frame Studio
+              {STUDIO.name}
             </Text>
             <Text variant="largeTitle">Team</Text>
           </View>
@@ -119,12 +129,11 @@ export default function TeamScreen() {
           </View>
         </View>
 
-        <Label right={String(team.length)}>Members</Label>
+        <Label right={totalOwed ? `${inr(totalOwed)} owed to the team` : String(team.length)}>Members</Label>
         <List>
           {team.map((m, i) => (
             <ListRow
               key={m.id}
-              last={i === team.length - 1}
               left={<Avatar name={m.name} shade={i} />}
               title={
                 <Text variant="headline" style={{ fontSize: 14 }}>
@@ -138,9 +147,16 @@ export default function TeamScreen() {
               onPress={m.id !== ME ? () => router.push(`/member/${m.id}`) : undefined}
             />
           ))}
+          <ListRow
+            last
+            left={<Plus size={16} strokeWidth={1.8} color={theme.textSecondary} />}
+            title={<Text tone="textSecondary">Add someone without the app</Text>}
+            onPress={() => setAdding(true)}
+          />
         </List>
       </ScrollView>
       <InviteSheet visible={inviting} onClose={() => setInviting(false)} />
+      <MemberSheet visible={adding} onClose={() => setAdding(false)} />
     </SafeAreaView>
   );
 }

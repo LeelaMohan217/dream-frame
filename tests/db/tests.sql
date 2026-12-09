@@ -329,6 +329,77 @@ select t.fails('days away cannot end before they start',
 select t.as_user('00000000-0000-0000-0000-00000000000b');
 select t.ok('the team sees days away', (select count(*) from member_away) = 1);
 
+-- ------------------------------------------------ the owner's ledger
+select t.as_user('00000000-0000-0000-0000-00000000000d');
+insert into t.ids values ('m_rival', current_member());
+
+select t.as_user('00000000-0000-0000-0000-00000000000a');
+insert into event_expenses (event_id, studio_id, category, label, amount_paise)
+values (t.id('wedding'), current_studio(), 'travel', 'Cab to Prestige Villa', 180000);
+insert into crew_fees (event_id, member_id, studio_id, amount_paise)
+values (t.id('wedding'), t.id('m_shooter'), current_studio(), 600000);
+insert into crew_payments (studio_id, member_id, event_id, amount_paise, method)
+values (current_studio(), t.id('m_shooter'), t.id('wedding'), 250000, 'UPI');
+insert into crew_payments (studio_id, member_id, amount_paise, note)
+values (current_studio(), t.id('m_shooter'), 50000, 'Advance');
+select t.ok('owner sees the booking''s expenses', (select sum(amount_paise) from event_expenses where event_id = t.id('wedding')) = 180000);
+select t.ok('owner sees what is still owed to a person',
+  (select sum(amount_paise) from crew_fees where member_id = t.id('m_shooter'))
+  - (select sum(amount_paise) from crew_payments where member_id = t.id('m_shooter')) = 300000);
+select t.fails('a fee cannot go to someone from another studio',
+  $$insert into crew_fees (event_id, member_id, studio_id, amount_paise) values (t.id('gala'), t.id('m_rival'), current_studio(), 1000)$$,
+  'not on this studio');
+select t.fails('a crew payment cannot point at another studio''s event',
+  $$insert into crew_payments (studio_id, member_id, event_id, amount_paise) values (current_studio(), t.id('m_shooter'), gen_random_uuid(), 1000)$$,
+  'different studio');
+select t.fails('an expense must be more than zero',
+  $$insert into event_expenses (event_id, studio_id, label, amount_paise) values (t.id('wedding'), current_studio(), 'Nothing', 0)$$);
+
+select t.as_user('00000000-0000-0000-0000-00000000000b');
+select t.ok('shooter sees no expenses, fees or crew payments, not even their own',
+  (select count(*) from event_expenses) = 0 and (select count(*) from crew_fees) = 0 and (select count(*) from crew_payments) = 0);
+select t.fails('shooter cannot record an expense',
+  $$insert into event_expenses (event_id, studio_id, label, amount_paise) values (t.id('wedding'), current_studio(), 'Snacks', 100)$$);
+select t.fails('shooter cannot pay themselves',
+  $$insert into crew_payments (studio_id, member_id, amount_paise) values (current_studio(), current_member(), 100)$$);
+
+select t.as_user('00000000-0000-0000-0000-00000000000d');
+select t.ok('rival sees none of our ledger',
+  (select count(*) from event_expenses) = 0 and (select count(*) from crew_fees) = 0 and (select count(*) from crew_payments) = 0);
+
+-- ------------------------------------------------ crew without the app
+select t.as_user('00000000-0000-0000-0000-00000000000a');
+insert into t.ids values ('m_ravi', add_member('00000000-0000-0000-0000-0000000000f1', 'Ravi Kumar', '98860 12345', 'shooter'));
+select add_member('00000000-0000-0000-0000-0000000000f1', 'Ravi Kumar', '98860 12345', 'shooter');
+select t.ok('an app-less member is on the team once, even after a retry',
+  (select count(*) from members where display_name = 'Ravi Kumar' and user_id is null) = 1);
+select t.fails('cannot add a second owner', $$select add_member(null, 'Boss', null, 'owner')$$, 'one owner');
+insert into t.ids values ('reception', save_event(null, 'Reception', 'wedding', 'booked', null, null, null, null, null, 0));
+insert into t.ids values ('reception_fn', save_function(null, t.id('reception'), 'Reception', current_date + 70, '18:00', '23:00', null,
+  null, null, null, null, null, null, null, null));
+select assign_crew(t.id('reception_fn'), jsonb_build_array(jsonb_build_object('member_id', t.id('m_ravi'))));
+insert into crew_fees (event_id, member_id, studio_id, amount_paise) values (t.id('reception'), t.id('m_ravi'), current_studio(), 400000);
+select update_member(t.id('m_ravi'), 'Ravi K', '98860 12345');
+select t.ok('owner can rename an app-less member', (select display_name from members where id = t.id('m_ravi')) = 'Ravi K');
+select t.fails('owner cannot rename someone who uses the app',
+  $$select update_member(t.id('m_editor'), 'Someone', null)$$, 'don''t use the app');
+
+create temp table ravi_code as select invite_member(t.id('m_ravi')) as code;
+grant select on ravi_code to authenticated;
+select t.fails('no personal invite for someone already on the app',
+  $$select invite_member(t.id('m_editor'))$$, 'already uses the app');
+
+select t.as_user('00000000-0000-0000-0000-00000000000e');
+select request_join((select code from ravi_code), 'Ravi');
+select t.as_user('00000000-0000-0000-0000-00000000000a');
+select review_join_request(id, true) from join_requests where status = 'pending';
+select t.ok('joining with a personal invite links the existing member, not a new one',
+  (select user_id from members where id = t.id('m_ravi')) = '00000000-0000-0000-0000-00000000000e'
+  and (select count(*) from members where display_name in ('Ravi', 'Ravi K')) = 1);
+select t.as_user('00000000-0000-0000-0000-00000000000e');
+select t.ok('the linked member keeps their shoots', current_member() = t.id('m_ravi')
+  and exists (select 1 from event_functions where id = t.id('reception_fn')));
+
 -- ------------------------------------------------ owner manages the team
 select t.as_user('00000000-0000-0000-0000-00000000000a');
 select t.fails('owner cannot demote themselves', $$select set_member_role(current_member(), 'editor')$$, 'own role');
@@ -349,6 +420,79 @@ select t.fails('leaving twice is refused', $$select leave_studio()$$, 'not on a 
 
 select t.as_user('00000000-0000-0000-0000-00000000000b');
 select t.ok('removed member sees nothing', (select count(*) from events) = 0 and current_member() is null);
+
+-- ------------------------------------------------ phone from Register
+reset role;
+update auth.users set raw_user_meta_data = '{"phone": "+919800022222"}' where id = '00000000-0000-0000-0000-00000000000c';
+update auth.users set raw_user_meta_data = '{"phone": "+919800033333"}' where id = '00000000-0000-0000-0000-00000000000a';
+select t.ok('an email account gives the phone it registered with', auth_phone('00000000-0000-0000-0000-00000000000c') = '+919800022222');
+select t.ok('an SMS sign-in number still wins', auth_phone('00000000-0000-0000-0000-00000000000a') = '+919845000000');
+select t.ok('no number anywhere gives none', auth_phone('00000000-0000-0000-0000-00000000000d') is null);
+select t.fails('a mobile number already registered cannot register again',
+  $$insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000f1', 'copy@x', '{"phone": "+919800022222"}')$$, 'phone_taken');
+select t.fails('nor one already used for SMS sign-in',
+  $$insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000f2', 'copy2@x', '{"phone": "+919845000000"}')$$, 'phone_taken');
+select t.fails('nor taken over by changing details',
+  $$update auth.users set raw_user_meta_data = '{"phone": "+919800022222"}' where id = '00000000-0000-0000-0000-00000000000d'$$, 'phone_taken');
+insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000f3', 'fresh@x', '{"phone": "+919811144444"}');
+update auth.users set encrypted_password = crypt('right-pass', gen_salt('bf')) where id in ('00000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-00000000000a');
+set role anon;
+select t.ok('the right password gives the email for a number', phone_sign_in_email('+919800022222', 'right-pass') = 'editor@x');
+select t.ok('an SMS sign-in number works too', phone_sign_in_email('+919845000000', 'right-pass') = 'owner@x');
+select t.ok('a wrong password gives nothing', phone_sign_in_email('+919800022222', 'wrong') is null);
+select t.ok('an unknown number gives nothing', phone_sign_in_email('+919999999999', 'right-pass') is null);
+select t.ok('a malformed number gives nothing', phone_sign_in_email('12345', 'right-pass') is null);
+select phone_sign_in_email('+919800022222', 'wrong') from generate_series(1, 4);
+select t.fails('five wrong passwords lock the number', $$select phone_sign_in_email('+919800022222', 'right-pass')$$, 'Too many wrong attempts');
+select t.fails('nobody signed out can read the attempts', $$select count(*) from phone_login_attempts$$, 'permission denied');
+reset role;
+update phone_login_attempts set locked_until = now() - interval '1 minute' where phone = '+919800022222';
+set role anon;
+select t.ok('the lock runs out', phone_sign_in_email('+919800022222', 'right-pass') = 'editor@x');
+reset role;
+delete from auth.users where id = '00000000-0000-0000-0000-0000000000f3';
+
+-- ------------------------------------------------ deleting
+-- A throwaway booking with two functions, an expense and a payout.
+set role authenticated;
+select t.as_user('00000000-0000-0000-0000-00000000000a');
+insert into t.ids values ('doomed', '22222222-3333-4444-8555-666666666666');
+select save_event(t.id('doomed'), 'Doomed · Wedding', 'wedding', 'booked', null, null, null, null, null, 9000000);
+insert into t.ids values ('doomed_a', save_function(null, t.id('doomed'), 'Haldi', current_date + 20, '09:00', '12:00', null,
+  'Somewhere', null, null, null, null, null, null, null));
+insert into t.ids values ('doomed_b', save_function(null, t.id('doomed'), 'Wedding', current_date + 21, '18:00', '22:00', null,
+  'Somewhere', null, null, null, null, null, null, null));
+insert into function_crew (function_id, member_id, studio_id) values (t.id('doomed_a'), t.id('m_ravi'), current_studio());
+insert into event_expenses (event_id, studio_id, category, label, amount_paise)
+values (t.id('doomed'), current_studio(), 'travel', 'Cab', 50000);
+insert into crew_payments (studio_id, member_id, event_id, amount_paise)
+values (current_studio(), current_member(), t.id('doomed'), 70000);
+
+select t.as_user('00000000-0000-0000-0000-00000000000e');
+delete from event_functions where id = t.id('doomed_a');
+delete from events where id = t.id('doomed');
+select t.as_user('00000000-0000-0000-0000-00000000000a');
+select t.ok('a shooter cannot delete a function, even one they are on', exists (select 1 from event_functions where id = t.id('doomed_a')));
+select t.ok('a shooter cannot delete a booking', exists (select 1 from events where id = t.id('doomed')));
+
+select t.as_user('00000000-0000-0000-0000-00000000000d');
+delete from events where id = t.id('doomed');
+select t.as_user('00000000-0000-0000-0000-00000000000a');
+select t.ok('another studio cannot delete our booking', exists (select 1 from events where id = t.id('doomed')));
+
+delete from event_functions where id = t.id('doomed_a');
+select t.ok('owner deletes one function; its crew go with it',
+  not exists (select 1 from event_functions where id = t.id('doomed_a'))
+  and not exists (select 1 from function_crew where function_id = t.id('doomed_a'))
+  and exists (select 1 from event_functions where id = t.id('doomed_b')));
+
+delete from events where id = t.id('doomed');
+select t.ok('owner deletes the booking; functions and expenses go with it',
+  not exists (select 1 from events where id = t.id('doomed'))
+  and not exists (select 1 from event_functions where event_id = t.id('doomed'))
+  and not exists (select 1 from event_expenses where label = 'Cab' and amount_paise = 50000));
+select t.ok('a payout already made stays in the crew''s pay history',
+  exists (select 1 from crew_payments where amount_paise = 70000 and event_id is null));
 
 -- ------------------------------------------------ signed out
 reset role;

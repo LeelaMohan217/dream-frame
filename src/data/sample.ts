@@ -12,7 +12,8 @@ export type Status = 'inquiry' | 'booked' | 'shot' | 'editing' | 'delivered' | '
 export type Role = 'owner' | 'shooter' | 'editor';
 
 export type Away = { from: string; to: string; reason: string };
-export type Member = { id: string; name: string; role: Role; phone: string; joined: string; away: Away[] };
+/** `usesApp` is false for crew the owner added by hand: assigned and paid, but never signed in. */
+export type Member = { id: string; name: string; role: Role; phone: string; joined: string; away: Away[]; usesApp: boolean };
 
 export type Shot = { id: string; title: string; doneBy?: string; doneAt?: string /* HH:MM */ };
 export type Moment = { time: string; title: string };
@@ -66,6 +67,13 @@ export type Deliverable = {
   progress?: { done: number; total: number };
 };
 
+/** Owner only. What was spent from a booking's money. */
+export type ExpenseCategory = 'travel' | 'food' | 'equipment' | 'printing' | 'crew' | 'other';
+export type Expense = { id: string; category: ExpenseCategory; label: string; amountPaise: number; spent: string };
+
+/** Owner only. Money handed to a team member, for a booking or on its own (an advance). */
+export type CrewPayment = { id: string; member: string; booking?: string; amountPaise: number; paidOn: string; method?: string; note?: string };
+
 export type Booking = {
   id: string;
   client: string;
@@ -84,6 +92,10 @@ export type Booking = {
   extras?: { label: string; amountPaise: number; added: string }[];
   deliverables?: Deliverable[];
   notes?: string;
+  /** Owner only: what the booking cost. */
+  expenses?: Expense[];
+  /** Owner only: what each person earns for this booking, by member id. */
+  crewFees?: Record<string, number>;
 };
 
 const iso = (offset: number) => {
@@ -98,10 +110,11 @@ export const today = iso(0);
 export const STUDIO = { id: 'sample', name: 'Dream Frame', owner: 'Asha', city: 'Bengaluru', upi: 'dreamframe@okaxis' };
 
 export const team: Member[] = [
-  { id: 'asha', name: 'Asha Rao', role: 'owner', phone: '+91 98450 00000', joined: '2023-04-01', away: [] },
-  { id: 'kiran', name: 'Kiran Das', role: 'shooter', phone: '+91 99000 11111', joined: '2025-03-10', away: [{ from: iso(2), to: iso(3), reason: 'Family function' }] },
-  { id: 'meera', name: 'Meera Iyer', role: 'editor', phone: '+91 97400 22222', joined: '2024-07-15', away: [] },
-  { id: 'vik', name: 'Vikram Shah', role: 'shooter', phone: '+91 96320 33333', joined: '2024-11-02', away: [] },
+  { id: 'asha', name: 'Asha Rao', role: 'owner', phone: '+91 98450 00000', joined: '2023-04-01', away: [], usesApp: true },
+  { id: 'kiran', name: 'Kiran Das', role: 'shooter', phone: '+91 99000 11111', joined: '2025-03-10', away: [{ from: iso(2), to: iso(3), reason: 'Family function' }], usesApp: true },
+  { id: 'meera', name: 'Meera Iyer', role: 'editor', phone: '+91 97400 22222', joined: '2024-07-15', away: [], usesApp: true },
+  { id: 'vik', name: 'Vikram Shah', role: 'shooter', phone: '+91 96320 33333', joined: '2024-11-02', away: [], usesApp: true },
+  { id: 'ravi', name: 'Ravi Kumar', role: 'shooter', phone: '+91 98860 12345', joined: '2025-09-01', away: [], usesApp: false },
 ];
 
 /** People who have left the team; their names stay on past shoots and activity. */
@@ -352,6 +365,25 @@ export const bookings: Booking[] = [
     deliveredOn: iso(-1),
     functions: [{ id: 'z1', name: 'Pre-wedding', date: iso(-20), start: '06:00', end: '11:00', venue: 'City Palace', crew: ['asha', 'kiran'] }],
   },
+];
+
+// What the sample studio spent and paid, so the money screens have something to show.
+const riya = bookings.find((b) => b.id === 'riya')!;
+riya.expenses = [
+  { id: 'e1', category: 'travel', label: 'Cab to Leela Palace', amountPaise: 1_800_00, spent: iso(-2) },
+  { id: 'e2', category: 'equipment', label: '70-200mm lens rent', amountPaise: 3_500_00, spent: iso(-1) },
+  { id: 'e3', category: 'food', label: 'Crew dinner', amountPaise: 1_200_00, spent: iso(-1) },
+];
+riya.crewFees = { kiran: 18_000_00, vik: 15_000_00 };
+const meeraRohan = bookings.find((b) => b.id === 'meera-rohan')!;
+meeraRohan.expenses = [{ id: 'e4', category: 'printing', label: 'Album printing', amountPaise: 9_000_00, spent: iso(-6) }];
+meeraRohan.crewFees = { kiran: 8_000_00, meera: 12_000_00 };
+
+export const crewPayments: CrewPayment[] = [
+  { id: 'cp1', member: 'kiran', booking: 'riya', amountPaise: 10_000_00, paidOn: iso(-3), method: 'UPI' },
+  { id: 'cp2', member: 'kiran', booking: 'meera-rohan', amountPaise: 8_000_00, paidOn: iso(-12), method: 'UPI' },
+  { id: 'cp3', member: 'meera', booking: 'meera-rohan', amountPaise: 6_000_00, paidOn: iso(-5), method: 'Cash' },
+  { id: 'cp4', member: 'vik', amountPaise: 2_000_00, paidOn: iso(-8), method: 'Cash', note: 'Advance' },
 ];
 
 export const booking = (id: string) => bookings.find((b) => b.id === id);

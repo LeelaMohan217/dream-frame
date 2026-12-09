@@ -128,11 +128,11 @@ export default function CodeScreen() {
 
 const styles = StyleSheet.create({
   wrap: { flex: 1, paddingHorizontal: Space.xl, paddingTop: Space.sm, paddingBottom: Space.md },
-  title: { fontFamily: Font.medium, fontSize: 28, letterSpacing: -0.9, marginTop: Space.xl, marginBottom: 6 },
+  title: { fontFamily: Font.medium, fontSize: 28, lineHeight: 34, letterSpacing: -0.9, marginTop: Space.xl, marginBottom: 6 },
   boxes: { flexDirection: 'row', gap: 8, marginTop: 28, marginBottom: 14 },
   box: { flex: 1, height: 58, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  digit: { fontFamily: Font.medium, fontSize: 24 },
+  digit: { fontFamily: Font.medium, fontSize: 24, lineHeight: 30 },
   pad: { flexDirection: 'row', flexWrap: 'wrap' },
   key: { width: '33.33%', height: 62, alignItems: 'center', justifyContent: 'center', borderRadius: 16 },
-  keyText: { fontFamily: Font.medium, fontSize: 24 },
+  keyText: { fontFamily: Font.medium, fontSize: 24, lineHeight: 30 },
 });

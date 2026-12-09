@@ -10,19 +10,19 @@
       "env": {
         "EXPO_PUBLIC_SUPABASE_URL": "https://cfjpkgudybygabdztejx.supabase.co",
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_Qc3T-86qIPdGH4elKmivxg_wav0GwOx",
-        "EXPO_PUBLIC_SIGN_IN": "anonymous"
+        "EXPO_PUBLIC_SIGN_IN": "email"
       }
     },
     "preview": {
       "distribution": "internal",
-      "channel": "preview",
+      "channel": "production",
       "android": {
         "buildType": "apk"
       },
       "env": {
         "EXPO_PUBLIC_SUPABASE_URL": "https://cfjpkgudybygabdztejx.supabase.co",
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_Qc3T-86qIPdGH4elKmivxg_wav0GwOx",
-        "EXPO_PUBLIC_SIGN_IN": "anonymous"
+        "EXPO_PUBLIC_SIGN_IN": "email"
       }
     },
     "ios-simulator": {
@@ -39,7 +39,7 @@
       "env": {
         "EXPO_PUBLIC_SUPABASE_URL": "https://cfjpkgudybygabdztejx.supabase.co",
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_Qc3T-86qIPdGH4elKmivxg_wav0GwOx",
-        "EXPO_PUBLIC_SIGN_IN": "anonymous"
+        "EXPO_PUBLIC_SIGN_IN": "email"
       }
     }
   },

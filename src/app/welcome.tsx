@@ -3,10 +3,11 @@ import { useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { EmailSheet } from '@/components/sheets/account';
 import { Button, List, ListRow, RowIcon } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
 import { Font, Space, Type } from '@/constants/theme';
-import { anonymous, requestJoin, signOut, startStudio } from '@/data/session';
+import { requestJoin, signInMode, signOut, startStudio, useSession } from '@/data/session';
 import { useTheme } from '@/hooks/use-theme';
 import { tapped } from '@/lib/haptics';
 
@@ -17,11 +18,13 @@ export default function WelcomeScreen() {
   const theme = useTheme();
   const [choice, setChoice] = useState<Choice>('start');
   const [studio, setStudio] = useState('');
-  const [name, setName] = useState('');
+  const session = useSession();
+  const [name, setName] = useState(session.name ?? '');
   const [city, setCity] = useState('');
   const [code, setCode] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
 
   const go = async (run: () => Promise<string | null>) => {
     if (busy) return;
@@ -47,12 +50,13 @@ export default function WelcomeScreen() {
             value={value}
             onChangeText={(t) => {
               setProblem(null);
-              set(caps ? t.toUpperCase() : t);
+              // Codes arrive as "ABC-DEF"; only the letters and digits count.
+              set(caps ? t.toUpperCase().replace(/[^A-Z0-9]/g, '') : t);
             }}
             placeholder={placeholder}
             placeholderTextColor={theme.textTertiary}
             autoCapitalize={caps ? 'characters' : 'words'}
-            maxLength={caps ? 6 : 60}
+            maxLength={caps ? 7 : 60}
             style={[Type.body, { flex: 1, color: theme.text, fontFamily: Font.medium, padding: 0, outlineStyle: 'none' } as object]}
           />
         </View>
@@ -96,15 +100,23 @@ export default function WelcomeScreen() {
           ) : (
             <Button title={busy ? 'Sending…' : 'Ask to join'} disabled={!canJoin || busy} onPress={() => go(() => requestJoin(code, name))} />
           )}
-          {!anonymous ? (
+          {!session.guest ? (
             <Pressable onPress={signOut} style={{ alignSelf: 'center', padding: Space.md }}>
               <Text variant="caption" tone="textSecondary">
-                Use a different number
+                {signInMode === 'phone' ? 'Use a different number' : 'Log out'}
+              </Text>
+            </Pressable>
+          ) : null}
+          {session.guest ? (
+            <Pressable accessibilityRole="button" onPress={() => setSigningIn(true)} style={{ alignSelf: 'center', padding: Space.md }}>
+              <Text variant="caption" tone="textSecondary">
+                Already use Dream Frame? <Text variant="caption" style={{ fontFamily: Font.medium }}>Sign in with email</Text>
               </Text>
             </Pressable>
           ) : null}
         </View>
       </KeyboardAvoidingView>
+      <EmailSheet mode="signin" visible={signingIn} onClose={() => setSigningIn(false)} />
     </SafeAreaView>
   );
 }
@@ -137,7 +149,7 @@ function Option({ on, onPress, icon, title, subtitle, children }: { on: boolean;
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: Space.xl, paddingTop: Space.xxl, paddingBottom: Space.lg },
-  title: { fontFamily: Font.medium, fontSize: 30, letterSpacing: -1, marginBottom: 4 },
+  title: { fontFamily: Font.medium, fontSize: 30, lineHeight: 36, letterSpacing: -1, marginBottom: 4 },
   option: { borderRadius: 22, padding: 14, borderWidth: 1.5, marginBottom: 10 },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   radioDot: { width: 11, height: 11, borderRadius: 6 },
