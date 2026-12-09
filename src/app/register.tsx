@@ -95,7 +95,7 @@ export default function RegisterScreen() {
           <SwitchLink question="Already have an account?" action="Log in" onPress={() => router.replace('/login')} />
         </>
       }>
-      <Field label="Your name" value={name} onChangeText={edit(setName)} placeholder="Asha Rao" autoCapitalize="words" autoComplete="name" textContentType="name" returnKeyType="next" maxLength={60} />
+      <Field label="Your name" value={name} onChangeText={edit(setName)} placeholder="Your full name" autoCapitalize="words" autoComplete="name" textContentType="name" returnKeyType="next" maxLength={60} />
       <Field
         label="Phone number"
         prefix="+91"

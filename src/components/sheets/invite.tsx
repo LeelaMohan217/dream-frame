@@ -16,7 +16,6 @@ import { live, supabase } from '@/lib/supabase';
 type InviteRole = 'shooter' | 'editor';
 
 /** Sample mode has no server to issue codes, so it shows these. */
-const SAMPLE_CODES = { shooter: 'DF7K2Q', editor: 'DF7M4E' } as const;
 const pretty = (c: string) => {
   const s = c.replace(/[^A-Za-z0-9]/g, '');
   return `${s.slice(0, 3)}·${s.slice(3)}`;
@@ -36,7 +35,7 @@ export function InviteSheet({ visible, onClose, memberId }: { visible: boolean; 
   const [copied, setCopied] = useState(false);
 
   const key = person ? 'member' : role;
-  const code = live ? codes[key] : SAMPLE_CODES[person?.role === 'editor' ? 'editor' : role];
+  const code = codes[key];
 
   async function issue(k: InviteRole | 'member') {
     if (!live) return;

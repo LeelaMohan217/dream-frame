@@ -36,9 +36,6 @@ export function scoped(all: Booking[], me: Viewer): Booking[] {
   return out;
 }
 
-/** Invite codes name the role the newcomer joins as. */
-export const INVITE_CODES: Record<string, Exclude<Role, 'owner'>> = { DF7K2Q: 'shooter', DF7M4E: 'editor' };
-
 /** The last ten digits, so "+91 98450 00000" and "9845000000" match. */
 export const sameNumber = (a: string, b: string) => {
   const d = (s: string) => s.replace(/\D/g, '').slice(-10);

@@ -5,9 +5,9 @@ import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
 import { clearStudio, emptyMirror, fetchStudio, restoreCache, type Me } from '@/data/remote';
-import { activity, bookings, crewPayments, STUDIO, joinRequests, packages, team, today, type Role } from '@/data/sample';
-import { answerJoin, bump, refresh, removeMember, setFetcher } from '@/data/store';
-import { INVITE_CODES, sameNumber, scoped } from '@/lib/access';
+import { bookings, STUDIO, team, type Role } from '@/data/sample';
+import { bump, refresh, setFetcher } from '@/data/store';
+import { scoped } from '@/lib/access';
 import { humanError } from '@/lib/errors';
 import { clearReminders } from '@/lib/reminders';
 import { live, supabase } from '@/lib/supabase';
@@ -41,8 +41,10 @@ export type Session = {
   passwordFor?: 'reset' | 'backup';
 };
 
-// The sample opens signed in as the owner, so every screen is one tap away.
-let session: Session = live ? { phase: 'loading', phone: '' } : { phase: 'in', phone: '+91 98450 00000', memberId: 'asha' };
+let session: Session = { phase: live ? 'loading' : 'out', phone: '' };
+
+/** Shown for every action when a build has no Supabase settings. */
+const OFFLINE = 'This copy of Dream Frame isn’t connected to its server. Install the latest version.';
 const listeners = new Set<() => void>();
 const set = (next: Partial<Session>) => {
   session = { ...session, ...next };
@@ -229,12 +231,7 @@ export async function getStarted(): Promise<string | null> {
  * on Welcome, free to join another team with a new code.
  */
 export async function leaveStudio(): Promise<string | null> {
-  if (!live) {
-    const id = session.memberId;
-    signOut();
-    if (id) removeMember(id);
-    return null;
-  }
+  if (!live) return OFFLINE;
   const { error } = await supabase.rpc('leave_studio');
   if (error) return humanError(error);
   await recheck();
@@ -270,21 +267,21 @@ const linkBack = () => Linking.createURL('/');
  * person back to choose a password.
  */
 export async function sendBackupLink(email: string): Promise<string | null> {
-  if (!live) return null;
+  if (!live) return OFFLINE;
   const { error } = await supabase.auth.updateUser({ email: cleanEmail(email) }, { emailRedirectTo: linkBack() });
   return error ? humanError(error) : null;
 }
 
 /** On a new phone, for an account saved with an email: email a sign-in link. */
 export async function sendSignInLink(email: string): Promise<string | null> {
-  if (!live) return null;
+  if (!live) return OFFLINE;
   const { error } = await supabase.auth.signInWithOtp({ email: cleanEmail(email), options: { shouldCreateUser: false, emailRedirectTo: linkBack() } });
   return error ? humanError(error) : null;
 }
 
 /** Forgot password: email a link that opens the app to choose a new one. */
 export async function sendReset(email: string): Promise<string | null> {
-  if (!live) return null;
+  if (!live) return OFFLINE;
   const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail(email), { redirectTo: linkBack() });
   return error ? humanError(error) : null;
 }
@@ -313,7 +310,7 @@ export async function openAuthLink(url: string): Promise<string | null | undefin
       ? 'That email link has expired or was already used. Ask for a new one.'
       : failed;
   }
-  if (!live) return null;
+  if (!live) return OFFLINE;
   const type = q.get('type');
   const { error } =
     accessToken && refreshToken
@@ -332,20 +329,12 @@ export async function openAuthLink(url: string): Promise<string | null | undefin
   return null;
 }
 
-/** The sample has no inbox: play what opening each kind of link does. */
-export function sampleOpenLink(kind: 'backup' | 'signin' | 'reset', email: string) {
-  if (kind === 'backup') set({ email: cleanEmail(email), guest: false, passwordFor: 'backup' });
-  else set({ phase: 'in', memberId: 'asha', email: SAMPLE_OWNER, passwordFor: kind === 'reset' ? 'reset' : undefined });
-}
-
 /** After a reset or backup link: the password to log in with from now on. */
 export async function setNewPassword(password: string): Promise<string | null> {
-  if (live) {
-    const { data, error } = await supabase.auth.updateUser({ password });
-    if (error) return humanError(error);
-    set({ email: data.user?.email ?? session.email, guest: false });
-  }
-  set({ passwordFor: undefined });
+  if (!live) return OFFLINE;
+  const { data, error } = await supabase.auth.updateUser({ password });
+  if (error) return humanError(error);
+  set({ email: data.user?.email ?? session.email, guest: false, passwordFor: undefined });
   return null;
 }
 
@@ -353,20 +342,13 @@ export const skipNewPassword = () => set({ passwordFor: undefined });
 
 // ------------------------------------------------------------ email and password
 
-/** Sample only: an email that "already has an account". */
-const SAMPLE_OWNER = 'asha@dreamframe.in';
-
 /**
  * Make an account. Resolves to an error, "confirm" when the email's link must
  * be opened first (Supabase "Confirm email" on), or null when signed straight in.
  */
 export async function register(o: { name: string; email: string; password: string; phone: string }): Promise<string | 'confirm' | null> {
   const email = cleanEmail(o.email);
-  if (!live) {
-    if (email === SAMPLE_OWNER) return 'That email already has an account. Log in instead.';
-    set({ email, name: o.name.trim(), phone: o.phone });
-    return 'confirm';
-  }
+  if (!live) return OFFLINE;
   const { data, error } = await supabase.auth.signUp({
     email,
     password: o.password,
@@ -387,7 +369,7 @@ export async function register(o: { name: string; email: string; password: strin
 
 /** Confirmation emails go missing (spam, typos): send another. */
 export async function resendRegister(email: string): Promise<string | null> {
-  if (!live) return null;
+  if (!live) return OFFLINE;
   const { error } = await supabase.auth.resend({ type: 'signup', email: cleanEmail(email), options: { emailRedirectTo: linkBack() } });
   return error ? humanError(error) : null;
 }
@@ -402,11 +384,7 @@ export function mobileIn(typed: string): string | null {
 /** Log in with an email or a mobile number, and a password. */
 export async function logIn(who: string, password: string): Promise<string | null> {
   const mobile = mobileIn(who);
-  if (!live) {
-    if (mobile ? mobile !== '+919845000000' : cleanEmail(who) !== SAMPLE_OWNER) return mobile ? 'Wrong mobile number or password.' : 'Wrong email or password.';
-    set({ phase: 'in', memberId: 'asha', email: SAMPLE_OWNER });
-    return null;
-  }
+  if (!live) return OFFLINE;
   let email = cleanEmail(who);
   if (mobile) {
     // As in Roomly: the database checks the password for the number and only
@@ -438,18 +416,14 @@ export const reload = () => (live ? refresh() : Promise.resolve());
 
 /** Sends the SMS code. Resolves to an error to show, or null. */
 export async function sendCode(): Promise<string | null> {
-  if (!live) return null;
+  if (!live) return OFFLINE;
   const { error } = await supabase.auth.signInWithOtp({ phone: e164(session.phone) });
   return error ? humanError(error) : null;
 }
 
 /** Checks the SMS code. Resolves to an error to show, or null when signed in. */
 export async function verifyCode(code: string): Promise<string | null> {
-  if (!live) {
-    if (code === '000000') return 'That code is wrong.';
-    verified();
-    return null;
-  }
+  if (!live) return OFFLINE;
   const { error } = await supabase.auth.verifyOtp({ phone: e164(session.phone), token: code, type: 'sms' });
   if (error) return humanError(error);
   try {
@@ -460,38 +434,15 @@ export async function verifyCode(code: string): Promise<string | null> {
   return null;
 }
 
-/** Sample only: after the SMS code, a known number goes straight in, a new one chooses. */
-function verified() {
-  const m = team.find((x) => x.phone && sameNumber(x.phone, session.phone));
-  set(m ? { phase: 'in', memberId: m.id } : { phase: 'new', memberId: undefined });
-}
-
 // ------------------------------------------------------------ first run
 
 /** Ask to join with an invite code. Resolves to an error to show, or null. */
 export async function requestJoin(code: string, name: string): Promise<string | null> {
-  if (live) {
-    const { error } = await supabase.rpc('request_join', { p_code: code, p_name: name.trim() || 'New member' });
-    if (error) return humanError(error);
-    await recheck();
-    return null;
-  }
-  const role = INVITE_CODES[code.replace(/[^A-Za-z0-9]/g, '').toUpperCase()];
-  if (!role) return 'That code is not valid. Ask the studio owner for a new one.';
-  const requestId = `jr${Date.now()}`;
-  joinRequests.push({ id: requestId, name: name.trim() || 'New member', role, requestedOn: today });
-  set({ phase: 'waiting', pending: { requestId, name, role } });
+  if (!live) return OFFLINE;
+  const { error } = await supabase.rpc('request_join', { p_code: code, p_name: name.trim() || 'New member' });
+  if (error) return humanError(error);
+  await recheck();
   return null;
-}
-
-/** Sample only: the owner approved, the request becomes a member. Live, approval arrives by itself. */
-export function approvedForSample() {
-  const p = session.pending;
-  if (!p) return;
-  answerJoin(p.requestId, true);
-  const m = team.find((x) => x.id === p.requestId);
-  if (m) m.phone = session.phone;
-  set({ phase: 'in', memberId: p.requestId, pending: undefined });
 }
 
 export async function cancelJoin() {
@@ -499,38 +450,20 @@ export async function cancelJoin() {
   if (live) {
     stopPolling();
     if (p) await supabase.from('join_requests').update({ status: 'cancelled' }).eq('id', p.requestId);
-    set({ phase: 'new', pending: undefined });
-    return;
-  }
-  if (p) {
-    const i = joinRequests.findIndex((r) => r.id === p.requestId);
-    if (i >= 0) joinRequests.splice(i, 1);
   }
   set({ phase: 'new', pending: undefined });
 }
 
 /** A new studio starts empty, with you as its owner. Resolves to an error to show, or null. */
 export async function startStudio(o: { studio: string; name: string; city: string }): Promise<string | null> {
-  if (live) {
-    const { error } = await supabase.rpc('create_studio', { p_name: o.studio.trim(), p_display_name: o.name.trim(), p_city: o.city.trim() || null });
-    if (error) return humanError(error);
-    try {
-      await enter();
-    } catch (e) {
-      return humanError(e);
-    }
-    return null;
+  if (!live) return OFFLINE;
+  const { error } = await supabase.rpc('create_studio', { p_name: o.studio.trim(), p_display_name: o.name.trim(), p_city: o.city.trim() || null });
+  if (error) return humanError(error);
+  try {
+    await enter();
+  } catch (e) {
+    return humanError(e);
   }
-  bookings.length = 0;
-  packages.length = 0;
-  joinRequests.length = 0;
-  activity.length = 0;
-  crewPayments.length = 0;
-  team.splice(0, team.length, { id: 'me', name: o.name.trim(), role: 'owner', phone: session.phone, joined: today, away: [], usesApp: true });
-  STUDIO.name = o.studio.trim();
-  STUDIO.owner = o.name.trim().split(' ')[0];
-  STUDIO.city = o.city.trim();
-  set({ phase: 'in', memberId: 'me' });
   return null;
 }
 
@@ -542,5 +475,3 @@ export function signOut() {
   set({ phase: 'out', memberId: undefined, pending: undefined, email: undefined, guest: undefined, name: undefined, passwordFor: undefined });
 }
 
-/** See the app as another member without signing out (Profile → View as). */
-export const viewAs = (memberId: string) => set({ memberId });

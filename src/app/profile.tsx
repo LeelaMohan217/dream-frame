@@ -1,18 +1,19 @@
 import { useRouter } from 'expo-router';
-import { Building2, FileText, ListChecks, MessageCircle, Package, TrendingUp } from 'lucide-react-native';
+import { Building2, Package, TrendingUp } from 'lucide-react-native';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { STUDIO } from '@/components/sheets/money';
 import { Avatar, Label, List, ListRow, RowIcon, Segmented } from '@/components/ui/kit';
 import { ScreenHeader } from '@/components/ui/screen-header';
+import { SignOutButton } from '@/components/sign-out-button';
 import { Text } from '@/components/ui/text';
 import { UpdateRows } from '@/components/update';
 import { BackupRow } from '@/components/sheets/account';
 import { ReminderRows } from '@/components/reminder-settings';
 import { Font, Space } from '@/constants/theme';
-import { bookings, packages, team, today } from '@/data/sample';
-import { signOut, useMe, useSession, viewAs } from '@/data/session';
+import { bookings, packages, today } from '@/data/sample';
+import { useMe, useSession } from '@/data/session';
 import { useStudio } from '@/data/store';
 import { setAppearance, useAppearance, type Appearance } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
@@ -27,7 +28,6 @@ export default function ProfileScreen() {
   const appearance = useAppearance();
   const { member: me } = useMe();
   const { guest } = useSession();
-  const crew = team.filter((m) => m.role !== 'owner');
 
   const month = collected(bookings, ...monthRange(today));
   const overdue = sum(dues(bookings, today).filter((d) => d.kind === 'overdue'));
@@ -37,9 +37,9 @@ export default function ProfileScreen() {
       <ScreenHeader title="Profile" />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={[styles.me, { backgroundColor: theme.surface }]}>
-          <Avatar name={me?.name ?? 'Asha'} size={54} />
+          <Avatar name={me?.name ?? ''} size={54} />
           <View style={{ flex: 1 }}>
-            <Text style={styles.name}>{me?.name ?? 'Asha'}</Text>
+            <Text style={styles.name}>{me?.name ?? ''}</Text>
             <Text variant="caption" tone="textSecondary">
               Owner · {me?.phone}
             </Text>
@@ -61,10 +61,7 @@ export default function ProfileScreen() {
             onPress={() => router.push('/revenue')}
           />
           <ListRow left={<RowIcon icon={Building2} />} title="Studio details" right={<Value>{STUDIO.name}</Value>} />
-          <ListRow left={<RowIcon icon={Package} />} title="Packages" right={<Value>{String(packages.length)}</Value>} chevron onPress={() => router.push('/packages')} />
-          <ListRow left={<RowIcon icon={ListChecks} />} title="Shot list templates" right={<Value>6</Value>} />
-          <ListRow left={<RowIcon icon={MessageCircle} />} title="WhatsApp messages" right={<Value>Reminder, receipt</Value>} />
-          <ListRow last left={<RowIcon icon={FileText} />} title="Receipts & GST" right={<Value>Off</Value>} />
+          <ListRow last left={<RowIcon icon={Package} />} title="Packages" right={<Value>{String(packages.length)}</Value>} chevron onPress={() => router.push('/packages')} />
         </List>
 
         <Label>App</Label>
@@ -90,35 +87,9 @@ export default function ProfileScreen() {
 
         {/* An anonymous account can't be signed back into, so no sign-out. */}
         {!guest ? (
-          <List style={{ marginTop: Space.lg }}>
-            <ListRow last title={<Text tone="alert">Sign out</Text>} onPress={signOut} />
-          </List>
+          <SignOutButton />
         ) : null}
 
-        {crew.length ? (
-          <>
-            <Label right="Sample only">View as</Label>
-            <List>
-              {crew.map((m, i) => (
-                <ListRow
-                  key={m.id}
-                  last={i === crew.length - 1}
-                  left={<Avatar name={m.name} shade={team.indexOf(m)} size={30} />}
-                  title={m.name}
-                  subtitle={m.role === 'editor' ? 'Editor' : 'Shooter'}
-                  chevron
-                  onPress={() => {
-                    viewAs(m.id);
-                    router.dismissAll();
-                  }}
-                />
-              ))}
-            </List>
-            <Text variant="caption" tone="textTertiary" style={{ margin: 6 }}>
-              See the app as they do, until Supabase sign-in is wired up. Sign out to come back as the owner.
-            </Text>
-          </>
-        ) : null}
         <Text variant="caption" tone="textTertiary" style={{ textAlign: 'center', marginTop: Space.lg }}>
           {bookings.length} bookings · {STUDIO.upi}
         </Text>

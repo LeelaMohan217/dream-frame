@@ -5,13 +5,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AwaySheet } from '@/components/sheets/away';
 import { Avatar, Button, Label, List, ListRow, RowIcon, Segmented, Sheet } from '@/components/ui/kit';
+import { SignOutButton } from '@/components/sign-out-button';
 import { Text } from '@/components/ui/text';
 import { UpdateRows } from '@/components/update';
 import { BackupRow } from '@/components/sheets/account';
 import { ReminderRows } from '@/components/reminder-settings';
 import { Font, Space } from '@/constants/theme';
 import { STUDIO, team, today } from '@/data/sample';
-import { leaveStudio, signOut, useMe, useSession } from '@/data/session';
+import { leaveStudio, useMe, useSession } from '@/data/session';
 import { addAway, useStudio } from '@/data/store';
 import { setAppearance, useAppearance, type Appearance } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
@@ -84,10 +85,10 @@ export default function MeScreen() {
         </List>
 
         <List style={{ marginTop: Space.lg }}>
-          {/* An anonymous account can't be signed back into, so no sign-out. */}
-          {!guest ? <ListRow title={<Text tone="alert">Sign out</Text>} onPress={signOut} /> : null}
           <ListRow last title={<Text tone="alert">Leave {STUDIO.name}</Text>} onPress={() => setLeaving(true)} />
         </List>
+        {/* An anonymous account can't be signed back into, so no sign-out. */}
+        {!guest ? <SignOutButton /> : null}
       </ScrollView>
 
       <AwaySheet visible={away} onClose={() => setAway(false)} onSave={(from, to, reason) => addAway(me.id, from, to, reason)} />

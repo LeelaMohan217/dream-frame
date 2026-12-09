@@ -76,7 +76,7 @@ export default function WelcomeScreen() {
           <Option on={choice === 'start'} onPress={() => setChoice('start')} icon={<RowIcon icon={Building2} ink={choice === 'start'} />} title="Start a studio" subtitle="I run the bookings and the team">
             <List style={{ marginTop: Space.md, backgroundColor: theme.raised }}>
               {field('Studio name', studio, setStudio, 'Dream Frame Studio')}
-              {field('Your name', name, setName, 'Asha Rao')}
+              {field('Your name', name, setName, 'Your full name')}
               {field('City', city, setCity, 'Bengaluru', true)}
             </List>
           </Option>

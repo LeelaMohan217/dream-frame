@@ -6,8 +6,7 @@ import { Avatar, Button } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
 import { Font, Space } from '@/constants/theme';
 import { STUDIO } from '@/data/sample';
-import { approvedForSample, cancelJoin, signOut, useSession } from '@/data/session';
-import { live } from '@/lib/supabase';
+import { cancelJoin, signOut, useSession } from '@/data/session';
 import { useTheme } from '@/hooks/use-theme';
 
 /** After a valid code: wait here until the owner approves on their Team screen. */
@@ -38,14 +37,6 @@ export default function WaitingScreen() {
           </View>
         </View>
 
-        {/* Sample only: stands in for the owner tapping Approve on another phone. Live, approval is picked up by itself. */}
-        {!live ? (
-          <Pressable onPress={approvedForSample} style={[styles.sample, { borderColor: theme.textTertiary }]}>
-            <Text variant="caption" tone="textSecondary">
-              Sample: approve this request now
-            </Text>
-          </Pressable>
-        ) : null}
         <Button title="Use a different code" variant="outline" onPress={() => void cancelJoin()} />
         {!guest ? (
           <Pressable onPress={signOut} style={{ alignSelf: 'center', padding: Space.md }}>

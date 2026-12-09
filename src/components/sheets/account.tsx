@@ -5,9 +5,8 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Button, ListRow, Sheet } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
 import { Radius, Space, Type } from '@/constants/theme';
-import { sampleOpenLink, sendBackupLink, sendReset, sendSignInLink, setNewPassword, skipNewPassword, useSession } from '@/data/session';
+import { sendBackupLink, sendReset, sendSignInLink, setNewPassword, skipNewPassword, useSession } from '@/data/session';
 import { useTheme } from '@/hooks/use-theme';
-import { live } from '@/lib/supabase';
 
 export const looksLikeEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim());
 export const MIN_PASSWORD = 6;
@@ -124,18 +123,7 @@ export function EmailSheet({ mode, visible, onClose, initialEmail = '' }: { mode
             </View>
           </View>
           <View style={{ marginTop: Space.sm }}>{message}</View>
-          {live ? null : (
-            // The sample has no inbox: this stands in for opening the link.
-            <Button
-              title="Open the link (sample)"
-              onPress={() => {
-                sampleOpenLink(mode, email);
-                onClose();
-              }}
-              style={{ marginTop: Space.lg }}
-            />
-          )}
-          <Button title={busy ? 'Sending…' : 'Send it again'} variant="outline" disabled={busy} onPress={() => void send(true)} style={{ marginTop: live ? Space.lg : Space.sm }} />
+          <Button title={busy ? 'Sending…' : 'Send it again'} variant="outline" disabled={busy} onPress={() => void send(true)} style={{ marginTop: Space.lg }} />
           <TextLink title="Use a different email" onPress={() => setSent(false)} />
         </>
       ) : (
