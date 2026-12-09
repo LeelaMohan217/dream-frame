@@ -1,9 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { BookOpen, ChevronLeft, Receipt, Trash2, Users, Clapperboard, Image as ImageIcon, MessageCircle, Navigation, PenLine, Phone, Plus } from 'lucide-react-native';
+import { BookOpen, ChevronLeft, Receipt, Trash2, Users, Clapperboard, Image as ImageIcon, MessageCircle, Navigation, PenLine, Phone, Plus, UserRound } from 'lucide-react-native';
 import { useState } from 'react';
 
 import { ConfirmSheet, DeliverSheet } from '@/components/sheets/booking';
-import { ExpenseSheet, FeeSheet, PayCrewSheet } from '@/components/sheets/ledger';
+import { BookingDetailsSheet, ExpenseSheet, FeeSheet, PayCrewSheet } from '@/components/sheets/ledger';
 import { RecordPaymentSheet, ReminderSheet } from '@/components/sheets/money';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -58,6 +58,7 @@ export default function BookingScreen() {
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(confirm === '1');
   const [deleting, setDeleting] = useState(false);
+  const [details, setDetails] = useState(false);
   const [tab, setTab] = useState<Tab>(initialTab ?? 'overview');
 
   if (!b) {
@@ -149,8 +150,23 @@ export default function BookingScreen() {
       </ScrollView>
 
       <ConfirmSheet booking={b} visible={confirming} onClose={() => setConfirming(false)} />
-      <Sheet visible={editing} onClose={() => setEditing(false)} title="Edit booking" subtitle="Change a function's time, venue, run of show or crew.">
+      <BookingDetailsSheet booking={b} visible={details} onClose={() => setDetails(false)} />
+      <Sheet visible={editing} onClose={() => setEditing(false)} title="Edit booking" subtitle="Change the client, or a function's time, venue, run of show or crew.">
         <List style={{ marginTop: Space.md }}>
+          <ListRow
+            last
+            chevron
+            left={<UserRound size={16} strokeWidth={1.8} color={theme.textSecondary} />}
+            title={b.client}
+            subtitle={[b.clientContact?.phone, b.city].filter(Boolean).join(' · ') || 'Client name, phone and city'}
+            onPress={() => {
+              setEditing(false);
+              // iOS shows one sheet at a time: open the next once this one has gone.
+              setTimeout(() => setDetails(true), 350);
+            }}
+          />
+        </List>
+        <List style={{ marginTop: Space.sm }}>
           {b.functions.map((f) => (
             <ListRow
               key={f.id}

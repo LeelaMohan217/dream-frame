@@ -236,6 +236,34 @@ export function addPackage(p: Package) {
 // ------------------------------------------------------------ bookings & functions
 
 /** A new booking: its client, the booking with its quote, and its functions. `b.id` must be from newId(). */
+/** Change who the booking is for: the client's name and phone, and the city. */
+export function updateBookingDetails(bookingId: string, o: { client: string; phone: string; city: string }) {
+  const b = find(bookingId);
+  if (!b) return;
+  const name = o.client.trim();
+  const phone = o.phone.trim();
+  const city = o.city.trim();
+  if (!name) return;
+  const oldName = b.client;
+  b.client = name;
+  b.city = city;
+  // The contact is usually the client themself; keep a separately named one (a parent, a planner).
+  const contactName = !b.clientContact || b.clientContact.name === oldName ? name : b.clientContact.name;
+  b.clientContact = phone ? { name: contactName, role: b.clientContact?.role ?? 'Client', phone } : undefined;
+  bump();
+  void send('save the booking', async () => {
+    const event = await must<{ client_id: string | null }>(supabase.from('events').select('client_id').eq('id', bookingId).single());
+    let clientId = event.client_id;
+    if (clientId) {
+      await must(supabase.from('clients').update({ name, phone: phone || null, contact_name: contactName }).eq('id', clientId));
+    } else {
+      clientId = newId();
+      await must(supabase.from('clients').insert({ id: clientId, studio_id: STUDIO.id, name, phone: phone || null, contact_name: contactName }));
+    }
+    await must(supabase.from('events').update({ client_id: clientId, title: `${name} · ${b.type}`, city: city || null }).eq('id', bookingId));
+  });
+}
+
 export function addBooking(b: Booking) {
   bookings.push(b);
   bump();

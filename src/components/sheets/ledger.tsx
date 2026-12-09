@@ -6,7 +6,7 @@ import { Button, Chip, Label, Segmented, Sheet } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
 import { Font, Radius, Space, Type } from '@/constants/theme';
 import { bookings, crewPayments, memberName, team, today, type Booking, type ExpenseCategory } from '@/data/sample';
-import { addExpense, addMember, payCrew, setCrewFee, updateMember } from '@/data/store';
+import { addExpense, addMember, payCrew, setCrewFee, updateBookingDetails, updateMember } from '@/data/store';
 import { useTheme } from '@/hooks/use-theme';
 import { inr } from '@/lib/format';
 import { newId } from '@/lib/id';
@@ -303,6 +303,33 @@ export function MemberSheet({ memberId, visible, onClose }: { memberId?: string;
           />
         </>
       )}
+    </Sheet>
+  );
+}
+
+/** The client's name and phone, and the city: who the booking is for. */
+export function BookingDetailsSheet({ booking, visible, onClose }: { booking: Booking; visible: boolean; onClose: () => void }) {
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [city, setCity] = useState('');
+  useOnOpen(visible, () => {
+    setName(booking.client);
+    setPhone(booking.clientContact?.phone ?? '');
+    setCity(booking.city);
+  });
+
+  const valid = name.trim().length > 0;
+  const save = () => {
+    if (!valid) return;
+    updateBookingDetails(booking.id, { client: name, phone, city });
+    onClose();
+  };
+
+  return (
+    <Sheet visible={visible} onClose={onClose} title="Client details" footer={<Button title="Save" disabled={!valid} onPress={save} />}>
+      <Field label="Client name" value={name} onChange={setName} placeholder="Ananya & Rohan" />
+      <Field label="Phone" value={phone} onChange={setPhone} placeholder="98860 12345" phone />
+      <Field label="City" value={city} onChange={setCity} placeholder="Bengaluru" />
     </Sheet>
   );
 }
