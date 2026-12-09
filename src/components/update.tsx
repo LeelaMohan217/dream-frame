@@ -19,13 +19,17 @@ import { applyUpdate, checkForUpdate, versionLabel } from '@/lib/updates';
  *
  * Only on the tabs, so it never lands on someone half-way through a booking
  * or a call sheet. "Later" lasts until they leave the app; coming back asks
- * again. A phone that keeps the app in the background for days never
- * relaunches, so coming back also re-checks, at most every half hour.
+ * again. Like Roomly, it also looks for a new version while the app is open
+ * (every few minutes) and each time it comes back to the front, so a
+ * published update pops up without closing the app.
  *
  * Mounted once in the tabs layout. Off on web and in development.
  */
 const TABS = new Set(['/', '/schedule', '/bookings', '/team', '/me']);
-const RECHECK_MS = 30 * 60 * 1000;
+/** While the app is open, look for a new version this often. */
+const POLL_MS = 5 * 60 * 1000;
+/** Coming back to the app looks again, unless it looked this recently. */
+const RECHECK_MS = 60 * 1000;
 /** Lets the screen draw and settle before anything slides up. */
 const SHOW_AFTER_MS = 1200;
 
@@ -41,22 +45,33 @@ export function UpdatePrompt() {
     if (!Updates.isEnabled) return;
     // The launch check (checkAutomatically ON_LOAD) has just run.
     lastCheck.current = Date.now();
+    let busy = false;
+    const look = async () => {
+      if (busy) return;
+      busy = true;
+      lastCheck.current = Date.now();
+      try {
+        const result = await Updates.checkForUpdateAsync();
+        // Downloading flips isUpdatePending, which opens the sheet.
+        if (result.isAvailable) await Updates.fetchUpdateAsync();
+      } catch {
+        // Offline, or a fetch from launch still running: the next look tries again.
+      } finally {
+        busy = false;
+      }
+    };
     const sub = AppState.addEventListener('change', (state) => {
       if (state !== 'active') return;
       setDeferred(null);
-      if (Date.now() - lastCheck.current < RECHECK_MS) return;
-      lastCheck.current = Date.now();
-      void (async () => {
-        try {
-          const result = await Updates.checkForUpdateAsync();
-          // Downloading flips isUpdatePending, which opens the sheet.
-          if (result.isAvailable) await Updates.fetchUpdateAsync();
-        } catch {
-          // Offline, or a fetch from launch still running: the next return tries again.
-        }
-      })();
+      if (Date.now() - lastCheck.current >= RECHECK_MS) void look();
     });
-    return () => sub.remove();
+    const poll = setInterval(() => {
+      if (AppState.currentState === 'active') void look();
+    }, POLL_MS);
+    return () => {
+      sub.remove();
+      clearInterval(poll);
+    };
   }, []);
 
   const updateId = isUpdatePending ? (downloadedUpdate?.updateId ?? 'pending') : null;
