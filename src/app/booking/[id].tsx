@@ -1,14 +1,18 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { BookOpen, ChevronLeft, Clapperboard, Image as ImageIcon, MessageCircle, Navigation, PenLine, Phone, Plus } from 'lucide-react-native';
 import { useState } from 'react';
+
+import { ConfirmSheet, DeliverSheet } from '@/components/sheets/booking';
+import { RecordPaymentSheet, ReminderSheet } from '@/components/sheets/money';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AvatarStack, IconButton } from '@/components/ui/primitives';
-import { Bar, Button, Check, Chip, DateBlock, Flag, Label, List, ListRow, LiveTag, RowIcon, Segmented, Tag } from '@/components/ui/kit';
+import { Bar, Button, Check, Chip, DateBlock, Flag, Label, List, ListRow, LiveTag, RowIcon, Segmented, Sheet, Tag } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
 import { Font, Radius, Space, Type } from '@/constants/theme';
 import { booking as findBooking, memberName, today, type Booking, type Deliverable, type Fn, type Shot } from '@/data/sample';
+import { useStudio } from '@/data/store';
 import { useTheme } from '@/hooks/use-theme';
 import { call, directions, whatsapp } from '@/lib/contact';
 import { inr, time } from '@/lib/format';
@@ -40,10 +44,13 @@ function span(b: Booking) {
 }
 
 export default function BookingScreen() {
-  const { id, tab: initialTab } = useLocalSearchParams<{ id: string; tab?: Tab }>();
+  const { id, tab: initialTab, confirm } = useLocalSearchParams<{ id: string; tab?: Tab; confirm?: string }>();
+  useStudio();
   const b = findBooking(id);
   const theme = useTheme();
   const router = useRouter();
+  const [editing, setEditing] = useState(false);
+  const [confirming, setConfirming] = useState(confirm === '1');
   const [tab, setTab] = useState<Tab>(initialTab ?? 'overview');
 
   if (!b) {
@@ -89,8 +96,9 @@ export default function BookingScreen() {
               <Action icon={Phone} label="Call" onPress={phone ? () => call(phone) : undefined} />
               <Action icon={MessageCircle} label="WhatsApp" onPress={phone ? () => whatsapp(phone) : undefined} />
               <Action icon={Navigation} label="Directions" onPress={() => directions(`${place}, ${b.city}`)} />
-              <Action icon={PenLine} label="Edit" />
+              <Action icon={PenLine} label="Edit" onPress={() => setEditing(true)} />
             </View>
+            {b.status === 'inquiry' ? <Button title="Confirm booking" onPress={() => setConfirming(true)} style={{ marginBottom: 18 }} /> : null}
           </>
         )}
 
@@ -108,6 +116,33 @@ export default function BookingScreen() {
 
         {tab === 'overview' ? <Overview b={b} /> : tab === 'shots' ? <ShotLists b={b} /> : <Payments b={b} />}
       </ScrollView>
+
+      <ConfirmSheet booking={b} visible={confirming} onClose={() => setConfirming(false)} />
+      <Sheet visible={editing} onClose={() => setEditing(false)} title="Edit booking" subtitle="Change a function's time, venue, run of show or crew.">
+        <List style={{ marginTop: Space.md }}>
+          {b.functions.map((f) => (
+            <ListRow
+              key={f.id}
+              chevron
+              title={f.name}
+              subtitle={`${longDay(f.date)} · ${time(f.start)} – ${time(f.end)}`}
+              onPress={() => {
+                setEditing(false);
+                router.push({ pathname: '/function/[id]', params: { id: f.id, booking: b.id } });
+              }}
+            />
+          ))}
+          <ListRow
+            last
+            left={<Plus size={16} strokeWidth={1.8} color={theme.textSecondary} />}
+            title={<Text tone="textSecondary">Add a function</Text>}
+            onPress={() => {
+              setEditing(false);
+              router.push({ pathname: '/function/[id]', params: { id: 'new', booking: b.id } });
+            }}
+          />
+        </List>
+      </Sheet>
     </SafeAreaView>
   );
 }
@@ -129,6 +164,7 @@ function Action({ icon: Icon, label, onPress }: { icon: typeof Phone; label: str
 function Overview({ b }: { b: Booking }) {
   const theme = useTheme();
   const router = useRouter();
+  const [delivering, setDelivering] = useState<Deliverable>();
   const now = new Date();
   const nowMins = now.getHours() * 60 + now.getMinutes();
   const isDone = (f: Fn) => f.date < today || (f.date === today && minutes(f.end) <= nowMins);
@@ -183,6 +219,7 @@ function Overview({ b }: { b: Booking }) {
                 left={<RowIcon icon={ICON[d.kind]} />}
                 title={d.title}
                 subtitle={`${d.detail} · due ${shortDate(d.due)}`}
+                onPress={d.step === 'review' ? () => setDelivering(d) : undefined}
                 right={<Text variant="caption" tone="textSecondary" style={{ fontFamily: Font.medium }}>{STEP_LABEL(d)}</Text>}
               />
             ))}
@@ -212,6 +249,7 @@ function Overview({ b }: { b: Booking }) {
           </View>
         </>
       ) : null}
+      {delivering ? <DeliverSheet booking={b} deliverable={delivering} visible onClose={() => setDelivering(undefined)} /> : null}
     </>
   );
 }
@@ -300,10 +338,10 @@ function ShotLists({ b }: { b: Booking }) {
 
 function Payments({ b }: { b: Booking }) {
   const theme = useTheme();
-  const router = useRouter();
   const milestones = b.milestones ?? [];
   const pending = b.pricePaise - b.paidPaise;
   const next = milestones.find((m) => !m.paidOn);
+  const [sheet, setSheet] = useState<'record' | 'remind'>();
 
   return (
     <>
@@ -355,9 +393,9 @@ function Payments({ b }: { b: Booking }) {
             icon={MessageCircle}
             variant="outline"
             style={{ flex: 1 }}
-            onPress={() => router.push({ pathname: '/remind/[id]', params: { id: b.id } })}
+            onPress={() => setSheet('remind')}
           />
-          <Button title="Record payment" icon={Plus} style={{ flex: 1 }} onPress={() => router.push({ pathname: '/record/[id]', params: { id: b.id } })} />
+          <Button title="Record payment" icon={Plus} style={{ flex: 1 }} onPress={() => setSheet('record')} />
         </View>
       ) : null}
 
@@ -382,6 +420,8 @@ function Payments({ b }: { b: Booking }) {
       <Text variant="caption" tone="textTertiary" style={{ textAlign: 'center', marginTop: Space.lg }}>
         Only you can see this tab.
       </Text>
+      <RecordPaymentSheet booking={b} visible={sheet === 'record'} onClose={() => setSheet(undefined)} />
+      <ReminderSheet booking={b} visible={sheet === 'remind'} onClose={() => setSheet(undefined)} />
     </>
   );
 }

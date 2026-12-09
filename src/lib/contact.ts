@@ -11,3 +11,6 @@ export function directions(place: string) {
   const q = encodeURIComponent(place);
   return Linking.openURL(Platform.OS === 'ios' ? `maps://?q=${q}` : `https://www.google.com/maps/search/?api=1&query=${q}`);
 }
+
+/** WhatsApp with a message and no recipient: the person picks the chat. */
+export const whatsappShare = (text: string) => Linking.openURL(`https://wa.me/?text=${encodeURIComponent(text)}`);

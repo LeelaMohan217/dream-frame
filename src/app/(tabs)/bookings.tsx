@@ -1,6 +1,8 @@
 import { useRouter } from 'expo-router';
 import { Search } from 'lucide-react-native';
 import { useState } from 'react';
+
+import { DeliverSheet } from '@/components/sheets/booking';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -8,7 +10,8 @@ import { AvatarStack } from '@/components/ui/primitives';
 import { Bar, Button, DateBlock, Flag, Label, Steps, Tag } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
 import { Font, Radius, Space, Type } from '@/constants/theme';
-import { bookings, memberName, today, type Booking, type DeliverableStep } from '@/data/sample';
+import { bookings, memberName, today, type Booking, type Deliverable, type DeliverableStep } from '@/data/sample';
+import { useStudio } from '@/data/store';
 import { useTheme } from '@/hooks/use-theme';
 import { daysBetween, inrShort, relativeDay } from '@/lib/format';
 import { tapped } from '@/lib/haptics';
@@ -36,6 +39,7 @@ function problem(b: Booking): string | undefined {
 }
 
 export default function BookingsScreen() {
+  useStudio();
   const theme = useTheme();
   const router = useRouter();
   const [filter, setFilter] = useState<Filter>('all');
@@ -200,6 +204,7 @@ function BookingRow({ b, onPress }: { b: Booking; onPress: () => void }) {
 /** The Editing filter: one card per deliverable, with where it is. */
 function EditingPipeline({ list, onOpen }: { list: Booking[]; onOpen: (b: Booking) => void }) {
   const theme = useTheme();
+  const [delivering, setDelivering] = useState<{ b: Booking; d: Deliverable }>();
   // Functions shot but not yet handed to an editor wait at the end.
   const waiting = bookings.flatMap((b) =>
     b.functions.filter((f) => f.wrap && !f.wrap.editor).map((f) => ({ b, f }))
@@ -233,7 +238,7 @@ function EditingPipeline({ list, onOpen }: { list: Booking[]; onOpen: (b: Bookin
                     {d.step === 'review' ? `${memberName(d.editor ?? '').split(' ')[0]} sent it for review` : d.progress ? `${d.progress.done} of ${d.progress.total} done` : 'Not started'}
                   </Text>
                 </View>
-                <Button title={d.step === 'review' ? 'Mark delivered' : d.editor ? 'Open' : 'Assign editor'} size="sm" variant={d.step === 'review' ? 'ink' : 'outline'} onPress={() => onOpen(b)} />
+                <Button title={d.step === 'review' ? 'Mark delivered' : d.editor ? 'Open' : 'Assign editor'} size="sm" variant={d.step === 'review' ? 'ink' : 'outline'} onPress={() => (d.step === 'review' ? setDelivering({ b, d }) : onOpen(b))} />
               </View>
             </Pressable>
           );
@@ -268,6 +273,7 @@ function EditingPipeline({ list, onOpen }: { list: Booking[]; onOpen: (b: Bookin
           </View>
         </>
       ) : null}
+      {delivering ? <DeliverSheet booking={delivering.b} deliverable={delivering.d} visible onClose={() => setDelivering(undefined)} /> : null}
     </>
   );
 }

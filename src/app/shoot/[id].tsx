@@ -2,6 +2,8 @@ import * as Clipboard from 'expo-clipboard';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Check as CheckIcon, ChevronLeft, Copy, ListChecks, Navigation, Phone, Share2 } from 'lucide-react-native';
 import { useState } from 'react';
+
+import { CrewSheet } from '@/components/sheets/booking';
 import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,6 +12,7 @@ import { Avatar, Button, Check, InkCard, Label, List, ListRow, LiveTag, RoundIco
 import { Text } from '@/components/ui/text';
 import { Font, Radius, Space } from '@/constants/theme';
 import { findFunction, member, memberName, team, today, type Fn } from '@/data/sample';
+import { useStudio } from '@/data/store';
 import { useTheme } from '@/hooks/use-theme';
 import { call, directions } from '@/lib/contact';
 import { shootCountdown, time } from '@/lib/format';
@@ -39,7 +42,9 @@ function asText(client: string, fn: Fn) {
 
 export default function CallSheetScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  useStudio();
   const found = findFunction(id);
+  const [crewing, setCrewing] = useState(false);
   const theme = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -178,9 +183,14 @@ export default function CallSheetScreen() {
           </List>
         ) : (
           <List>
-            <ListRow last title="No crew yet" subtitle="Assign people so they get this call sheet" subtitleTone="alert" right={<Button title="Assign" size="sm" onPress={() => router.push({ pathname: '/crew/[id]', params: { id: fn.id } })} />} />
+            <ListRow last title="No crew yet" subtitle="Assign people so they get this call sheet" subtitleTone="alert" right={<Button title="Assign" size="sm" onPress={() => setCrewing(true)} />} />
           </List>
         )}
+
+        <View style={styles.editRow}>
+          {fn.crew.length ? <Button title="Change crew" size="sm" variant="outline" onPress={() => setCrewing(true)} /> : null}
+          <Button title="Edit details" size="sm" variant="outline" onPress={() => router.push({ pathname: '/function/[id]', params: { id: fn.id, booking: b.id } })} />
+        </View>
 
         {fn.contacts?.length ? (
           <>
@@ -242,6 +252,7 @@ export default function CallSheetScreen() {
         )}
       </View>
 
+      <CrewSheet booking={b} fn={fn} visible={crewing} onClose={() => setCrewing(false)} />
       <WrapUp
         visible={wrapping}
         fn={fn}
@@ -349,6 +360,7 @@ const styles = StyleSheet.create({
   heroTitle: { fontFamily: Font.medium, fontSize: 24, lineHeight: 28, letterSpacing: -0.7 },
   hgrid: { flexDirection: 'row', marginTop: Space.lg, paddingTop: Space.md, borderTopWidth: StyleSheet.hairlineWidth },
   wrapped: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: Radius.md, padding: Space.md, marginTop: Space.sm },
+  editRow: { flexDirection: 'row', gap: 6, marginTop: Space.sm },
   venueBtns: { flexDirection: 'row', gap: 6, paddingBottom: Space.md },
   ros: { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingVertical: 10 },
   rosDot: { width: 7, height: 7, borderRadius: 4 },

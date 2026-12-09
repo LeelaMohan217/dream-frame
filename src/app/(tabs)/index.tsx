@@ -15,11 +15,13 @@ import { Text } from '@/components/ui/text';
 import { Font, Radius, Space } from '@/constants/theme';
 import { activity, bookings, joinRequests, memberName, today } from '@/data/sample';
 import { actionItems } from '@/lib/attention';
+import { useStudio } from '@/data/store';
 import { useTheme } from '@/hooks/use-theme';
 import { call, directions } from '@/lib/contact';
 import { longDate, shootCountdown, time } from '@/lib/format';
 
 export default function HomeScreen() {
+  useStudio();
   const theme = useTheme();
   const router = useRouter();
 

@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { ChevronLeft, ChevronRight, Clock4, MapPin } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -9,6 +9,7 @@ import { Button, Flag, Label, LiveTag, Segmented, Tag } from '@/components/ui/ki
 import { Text } from '@/components/ui/text';
 import { Font, Radius, Space } from '@/constants/theme';
 import { bookings, memberName, today } from '@/data/sample';
+import { useStudio } from '@/data/store';
 import { useTheme } from '@/hooks/use-theme';
 import { inr, time } from '@/lib/format';
 import { tapped } from '@/lib/haptics';
@@ -35,14 +36,15 @@ function dueOn(iso: string) {
 }
 
 export default function CalendarScreen() {
+  useStudio();
   const theme = useTheme();
   const router = useRouter();
   const [mode, setMode] = useState<Mode>('week');
   const [selected, setSelected] = useState(today);
   const [month, setMonth] = useState(today);
 
-  const shoots = useMemo(() => allShoots(bookings), []);
-  const clashList = useMemo(() => clashes(shoots), [shoots]);
+  const shoots = allShoots(bookings);
+  const clashList = clashes(shoots);
   const dayShoots = shootsOn(shoots, selected);
   const week = weekOf(selected);
   const due = dueOn(selected);

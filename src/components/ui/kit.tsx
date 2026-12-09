@@ -182,18 +182,21 @@ export function Button({
   disabled,
   size = 'lg',
   style,
+  fg: fgOverride,
 }: {
+  /** Text colour, for buttons placed on a black card. */
+  fg?: string;
   title: string;
   icon?: LucideIcon;
   onPress?: () => void;
   variant?: 'ink' | 'outline';
   disabled?: boolean;
   size?: 'lg' | 'sm';
-  style?: ViewStyle;
+  style?: ViewStyle | ViewStyle[];
 }) {
   const theme = useTheme();
   const ink = variant === 'ink';
-  const fg = ink ? theme.onInk : theme.text;
+  const fg = fgOverride ?? (ink ? theme.onInk : theme.text);
   return (
     <Pressable
       accessibilityRole="button"
@@ -257,7 +260,7 @@ export function Avatar({ name, shade = 0, size = 36 }: { name: string; shade?: n
   const theme = useTheme();
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: SHADES(theme)[shade % 4], alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color: '#fff', fontFamily: Font.medium, fontSize: size * 0.37 }}>{name.trim()[0]?.toUpperCase()}</Text>
+      <Text style={{ color: shade % 4 === 0 ? theme.onInk : '#fff', fontFamily: Font.medium, fontSize: size * 0.37 }}>{name.trim()[0]?.toUpperCase()}</Text>
     </View>
   );
 }

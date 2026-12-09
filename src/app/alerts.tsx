@@ -11,6 +11,7 @@ import { ScreenHeader } from '@/components/ui/screen-header';
 import { Text } from '@/components/ui/text';
 import { Space } from '@/constants/theme';
 import { activity as sampleActivity, bookings, joinRequests, memberName, today, type Activity } from '@/data/sample';
+import { useStudio } from '@/data/store';
 import { useTheme } from '@/hooks/use-theme';
 import { actionItems } from '@/lib/attention';
 import { relativeDay, time } from '@/lib/format';
@@ -33,6 +34,7 @@ function groupByDay(items: Activity[]) {
 }
 
 export default function AlertsScreen() {
+  useStudio();
   const theme = useTheme();
   const [filter, setFilter] = useState<Filter>('all');
   const [activity, setActivity] = useState(sampleActivity);

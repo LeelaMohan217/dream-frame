@@ -1,6 +1,8 @@
 import { eq, report, suite } from './harness.ts';
 import { daysBetween, inrShort, shootCountdown, time } from '../src/lib/format.ts';
 import { reminderText, waNumber, whatsappUrl } from '../src/lib/whatsapp.ts';
+import { collected, dues, fyLabel, monthRange, sum } from '../src/lib/ledger.ts';
+import type { Booking } from '../src/data/sample.ts';
 import { addMonths, clashes, freeGaps, monthGrid, weekOf, weekStart } from '../src/lib/schedule.ts';
 
 suite('time');
@@ -48,5 +50,25 @@ eq('adds 91 to a 10-digit number', waNumber('98860 24680'), '919886024680');
 eq('keeps a number that has it', waNumber('+91 98860 24680'), '919886024680');
 eq('overdue tone', reminderText({ name: 'Ananya', amount: '₹75,000', due: '3 Dec', tone: 'overdue', what: 'the gala', upi: 'x@upi', from: 'Asha' }).startsWith('Hi Ananya, the payment of ₹75,000 for the gala was due on 3 Dec'), true);
 eq('encodes the message', whatsappUrl('+91 98860 24680', 'Hi Riya, ₹2,00,000 due'), 'https://wa.me/919886024680?text=Hi%20Riya%2C%20%E2%82%B92%2C00%2C000%20due');
+
+suite('ledger');
+const bk = (id: string, status: Booking['status'], milestones: Booking['milestones']) => ({ id, status, milestones }) as Booking;
+const books = [
+  bk('a', 'booked', [
+    { id: '1', label: 'Advance', amountPaise: 50_000_00, paidOn: '2026-12-02' },
+    { id: '2', label: 'Wedding day', amountPaise: 2_00_000_00, due: '2026-12-12' },
+    { id: '3', label: 'On delivery', amountPaise: 1_00_000_00 },
+  ]),
+  bk('b', 'delivered', [{ id: '1', label: 'Balance', amountPaise: 75_000_00, due: '2026-12-03' }]),
+  bk('c', 'inquiry', [{ id: '1', label: 'Advance', amountPaise: 9_00 , due: '2026-12-01' }]),
+];
+const d = dues(books, '2026-12-08');
+eq('overdue first, then dated, then delivery', d.map((x) => x.kind), ['overdue', 'upcoming', 'delivery']);
+eq('inquiries owe nothing yet', d.length, 3);
+eq('total due', sum(d), 3_75_000_00);
+eq('collected in December', collected(books, ...monthRange('2026-12-08')), { paise: 50_000_00, count: 1 });
+eq('month range in a leap February', monthRange('2028-02-10'), ['2028-02-01', '2028-02-29']);
+eq('FY from December', fyLabel('2026-12-08'), '26–27');
+eq('FY from March', fyLabel('2027-03-31'), '26–27');
 
 process.exit(report() ? 1 : 0);
