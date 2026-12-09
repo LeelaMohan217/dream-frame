@@ -97,7 +97,7 @@ export function ExpenseSheet({ booking, visible, onClose }: { booking: Booking; 
   };
 
   return (
-    <Sheet visible={visible} onClose={onClose} title="Add expense" subtitle={`Spent from ${booking.client}'s money`}>
+    <Sheet visible={visible} onClose={onClose} title="Add expense" subtitle={`Spent from ${booking.client}'s money`} footer={<Button title={paise ? `Add ${inr(paise)}` : 'Add expense'} disabled={!paise} onPress={save} />}>
       <Amount value={amount} onChange={setAmount} bad={!!amount && !paise} hint={amount && !paise ? 'Enter an amount in rupees' : undefined} />
       <Label>What for</Label>
       <View style={styles.chips}>
@@ -112,7 +112,6 @@ export function ExpenseSheet({ booking, visible, onClose }: { booking: Booking; 
         <Chip label="Yesterday" on={daysAgo === 1} onPress={() => setDaysAgo(1)} />
         <Chip label="2 days ago" on={daysAgo === 2} onPress={() => setDaysAgo(2)} />
       </View>
-      <Button title={paise ? `Add ${inr(paise)}` : 'Add expense'} disabled={!paise} onPress={save} style={{ marginTop: Space.lg }} />
     </Sheet>
   );
 }
@@ -134,9 +133,8 @@ export function FeeSheet({ booking, memberId, visible, onClose }: { booking: Boo
   };
 
   return (
-    <Sheet visible={visible} onClose={onClose} title={`${memberName(memberId)}'s fee`} subtitle={`What they earn for ${booking.client}, all functions together`}>
+    <Sheet visible={visible} onClose={onClose} title={`${memberName(memberId)}'s fee`} subtitle={`What they earn for ${booking.client}, all functions together`} footer={<Button title={clearing ? 'Remove fee' : paise ? `Save ${inr(paise)}` : 'Save fee'} disabled={!paise && !clearing} onPress={save} />}>
       <Amount value={amount} onChange={setAmount} bad={!!amount && !paise} hint={amount && !paise ? 'Enter an amount in rupees' : undefined} />
-      <Button title={clearing ? 'Remove fee' : paise ? `Save ${inr(paise)}` : 'Save fee'} disabled={!paise && !clearing} onPress={save} style={{ marginTop: Space.lg }} />
     </Sheet>
   );
 }
@@ -191,7 +189,7 @@ export function PayCrewSheet({ memberId, bookingId, visible, onClose }: { member
   };
 
   return (
-    <Sheet visible={visible} onClose={onClose} title="Pay team member" subtitle={booking ? `For ${booking.client}` : who ? memberName(who) : undefined}>
+    <Sheet visible={visible} onClose={onClose} title="Pay team member" subtitle={booking ? `For ${booking.client}` : who ? memberName(who) : undefined} footer={<Button title={paise && who ? `Pay ${memberName(who).split(' ')[0]} ${inr(paise)}` : 'Record payment'} disabled={!paise || !who} onPress={save} />}>
       {booking && people.length === 0 ? (
         <Text variant="caption" tone="textSecondary" style={{ marginTop: Space.md }}>
           Set a fee for someone on this booking first.
@@ -254,7 +252,6 @@ export function PayCrewSheet({ memberId, bookingId, visible, onClose }: { member
         ))}
       </View>
       <Field label="Note" value={note} onChange={setNote} placeholder="Optional" />
-      <Button title={paise && who ? `Pay ${memberName(who).split(' ')[0]} ${inr(paise)}` : 'Record payment'} disabled={!paise || !who} onPress={save} style={{ marginTop: Space.lg }} />
     </Sheet>
   );
 }
@@ -289,7 +286,7 @@ export function MemberSheet({ memberId, visible, onClose }: { memberId?: string;
       visible={visible}
       onClose={onClose}
       title={existing ? 'Edit details' : 'Add without the app'}
-      subtitle={existing ? undefined : 'For crew who won’t install Dream Frame. You can still assign and pay them, and invite them later.'}>
+      subtitle={existing ? undefined : 'For crew who won’t install Dream Frame. You can still assign and pay them, and invite them later.'} footer={<Button title={existing ? 'Save' : 'Add to team'} disabled={!valid} onPress={save} />}>
       <Field label="Name" value={name} onChange={setName} placeholder="Ravi Kumar" />
       <Field label="Phone" value={phone} onChange={setPhone} placeholder="98860 12345" phone />
       {existing ? null : (
@@ -306,7 +303,6 @@ export function MemberSheet({ memberId, visible, onClose }: { memberId?: string;
           />
         </>
       )}
-      <Button title={existing ? 'Save' : 'Add to team'} disabled={!valid} onPress={save} style={{ marginTop: Space.lg }} />
     </Sheet>
   );
 }

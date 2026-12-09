@@ -95,7 +95,7 @@ export function CrewSheet({ booking, fn, visible, onClose }: { booking: Booking;
   );
 
   return (
-    <Sheet visible={visible} onClose={onClose} title={booking.client} subtitle={`${fn.name} · ${longDay(fn.date)} · ${time(fn.start)} – ${time(fn.end)} · ${booking.city}`}>
+    <Sheet visible={visible} onClose={onClose} title={booking.client} subtitle={`${fn.name} · ${longDay(fn.date)} · ${time(fn.start)} – ${time(fn.end)} · ${booking.city}`} footer={<Button title={ids.length ? `Assign ${ids.length} · notify them` : 'Pick at least one person'} disabled={!ids.length} onPress={save} />}>
       <Label>Free that day</Label>
       {free.length ? <List>{free.map((m, i) => row(m, i, free))}</List> : <Text tone="textSecondary">No one is free. Check Not free below.</Text>}
       {notFree.length ? (
@@ -110,7 +110,6 @@ export function CrewSheet({ booking, fn, visible, onClose }: { booking: Booking;
           <List>{editors.map((m, i) => row(m, i, editors))}</List>
         </>
       ) : null}
-      <Button title={ids.length ? `Assign ${ids.length} · notify them` : 'Pick at least one person'} disabled={!ids.length} onPress={save} style={{ marginTop: Space.lg }} />
     </Sheet>
   );
 }
@@ -159,7 +158,7 @@ export function ConfirmSheet({ booking, visible, onClose }: { booking: Booking; 
   };
 
   return (
-    <Sheet visible={visible} onClose={onClose} title="Confirm booking" subtitle={`${booking.client} · ${booking.type} · ${longDay(fn.date)} · ${time(fn.start)} – ${time(fn.end)}`}>
+    <Sheet visible={visible} onClose={onClose} title="Confirm booking" subtitle={`${booking.client} · ${booking.type} · ${longDay(fn.date)} · ${time(fn.start)} – ${time(fn.end)}`} footer={<Button title={price ? 'Confirm booking' : 'Enter the price to confirm'} onPress={confirm} disabled={!price} />}>
       <Label>Package</Label>
       <View style={styles.chips}>
         {fits.map((p) => (
@@ -231,7 +230,6 @@ export function ConfirmSheet({ booking, visible, onClose }: { booking: Booking; 
       <Text variant="caption" tone="textTertiary" style={{ marginTop: 8, marginHorizontal: 4 }}>
         Crew can be assigned after confirming. Until then the date shows as tentative on the calendar.
       </Text>
-      <Button title={price ? 'Confirm booking' : 'Enter the price to confirm'} onPress={confirm} disabled={!price} style={{ marginTop: Space.lg }} />
     </Sheet>
   );
 }
@@ -261,7 +259,7 @@ export function DeliverSheet({ booking, deliverable, visible, onClose }: { booki
       visible={visible}
       onClose={onClose}
       title={`Deliver ${deliverable.title.toLowerCase()}`}
-      subtitle={`${booking.client} · ${deliverable.detail}${deliverable.editor ? ` · edited by ${memberName(deliverable.editor).split(' ')[0]}` : ''}`}>
+      subtitle={`${booking.client} · ${deliverable.detail}${deliverable.editor ? ` · edited by ${memberName(deliverable.editor).split(' ')[0]}` : ''}`} footer={<Button title="Mark delivered" disabled={send && !link.trim()} onPress={deliver} />}>
       <View style={[styles.link, { backgroundColor: theme.surface, borderColor: theme.border }]}>
         <LinkIcon size={16} strokeWidth={1.7} color={theme.textSecondary} />
         <TextInput
@@ -291,7 +289,6 @@ export function DeliverSheet({ booking, deliverable, visible, onClose }: { booki
           Only you see the balance line. Editors see “Delivered” and nothing about money.
         </Text>
       ) : null}
-      <Button title="Mark delivered" disabled={send && !link.trim()} onPress={deliver} style={{ marginTop: Space.lg }} />
     </Sheet>
   );
 }

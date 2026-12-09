@@ -383,7 +383,22 @@ export function Steps({ steps, at }: { steps: string[]; at: number }) {
 }
 
 /** A bottom sheet over a dimmed screen. Tap outside to close. */
-export function Sheet({ visible, onClose, title, subtitle, children }: { visible: boolean; onClose: () => void; title?: string; subtitle?: string; children: ReactNode }) {
+export function Sheet({
+  visible,
+  onClose,
+  title,
+  subtitle,
+  footer,
+  children,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  title?: string;
+  subtitle?: string;
+  /** The sheet's main button: kept below the scrolling part, so it stays in view above the keyboard. */
+  footer?: ReactNode;
+  children: ReactNode;
+}) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
@@ -434,6 +449,7 @@ export function Sheet({ visible, onClose, title, subtitle, children }: { visible
               {children}
             </View>
           </ScrollView>
+          {footer ? <View style={{ paddingTop: keyboard ? Space.md : Space.lg }}>{footer}</View> : null}
         </View>
       </View>
     </Modal>

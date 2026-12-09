@@ -100,7 +100,17 @@ export default function JobScreen() {
         )}
       </View>
 
-      <Sheet visible={updating} onClose={() => setUpdating(false)} title="Update progress" subtitle={`How many of the ${p?.total ?? 0} are finished?`}>
+      <Sheet visible={updating} onClose={() => setUpdating(false)} title="Update progress"
+        subtitle={`How many of the ${p?.total ?? 0} are finished?`}
+        footer={
+          <Button
+            title="Save"
+            onPress={() => {
+              setProgress(b.id, d.id, Number(count || 0));
+              setUpdating(false);
+            }}
+          />
+        }>
         <List style={{ marginTop: Space.md }}>
           <ListRow
             last
@@ -116,14 +126,6 @@ export default function JobScreen() {
             }
           />
         </List>
-        <Button
-          title="Save"
-          style={{ marginTop: Space.lg }}
-          onPress={() => {
-            setProgress(b.id, d.id, Number(count || 0));
-            setUpdating(false);
-          }}
-        />
       </Sheet>
     </SafeAreaView>
   );

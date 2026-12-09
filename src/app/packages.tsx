@@ -114,7 +114,7 @@ function NewPackageSheet({ visible, onClose }: { visible: boolean; onClose: () =
     onClose();
   };
   return (
-    <Sheet visible={visible} onClose={onClose} title="New package">
+    <Sheet visible={visible} onClose={onClose} title="New package" footer={<Button title="Add package" disabled={!ok} onPress={save} />}>
       <List style={{ marginTop: Space.md }}>
         <ListRow title={input(name, setName, 'Name, e.g. Wedding · Full')} />
         <ListRow title={input(price, (t) => setPrice(t.replace(/[^\d]/g, '')), 'Price in ₹', true)} />
@@ -126,7 +126,6 @@ function NewPackageSheet({ visible, onClose }: { visible: boolean; onClose: () =
           <Chip key={x.label} label={x.label} on={split === i} onPress={() => setSplit(i)} />
         ))}
       </View>
-      <Button title="Add package" disabled={!ok} onPress={save} style={{ marginTop: Space.lg }} />
     </Sheet>
   );
 }

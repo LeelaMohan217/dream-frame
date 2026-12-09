@@ -23,7 +23,18 @@ export function AwaySheet({ visible, onClose, onSave }: { visible: boolean; onCl
     </Pressable>
   );
   return (
-    <Sheet visible={visible} onClose={onClose} title="Days away" subtitle="Shows on the Team grid; you'll be warned before anyone assigns a shoot then.">
+    <Sheet visible={visible} onClose={onClose} title="Days away"
+      subtitle="Shows on the Team grid; you'll be warned before anyone assigns a shoot then."
+      footer={
+        <Button
+          title="Save"
+          onPress={() => {
+            onSave(from, addDays(from, days - 1), reason.trim() || 'Day off');
+            setReason('');
+            onClose();
+          }}
+        />
+      }>
       <List style={{ marginTop: Space.md }}>
         <ListRow
           title={<Text tone="textSecondary">From</Text>}
@@ -46,15 +57,6 @@ export function AwaySheet({ visible, onClose, onSave }: { visible: boolean; onCl
           }
         />
       </List>
-      <Button
-        title="Save"
-        style={{ marginTop: Space.lg }}
-        onPress={() => {
-          onSave(from, addDays(from, days - 1), reason.trim() || 'Day off');
-          setReason('');
-          onClose();
-        }}
-      />
     </Sheet>
   );
 }

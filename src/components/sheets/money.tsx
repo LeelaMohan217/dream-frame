@@ -69,7 +69,7 @@ export function RecordPaymentSheet({ booking, visible, onClose }: { booking: Boo
   };
 
   return (
-    <Sheet visible={visible} onClose={onClose}>
+    <Sheet visible={visible} onClose={onClose} footer={<Button title={valid ? `Record ${inr(paise)}` : 'Record payment'} disabled={!valid} onPress={save} />}>
       <Text variant="headline" style={{ textAlign: 'center' }}>
         Record payment
       </Text>
@@ -117,7 +117,6 @@ export function RecordPaymentSheet({ booking, visible, onClose }: { booking: Boo
         <ListRow title={<Text tone="textSecondary">Date</Text>} right={<Text variant="headline" style={{ fontSize: 14 }}>Today, {longDay(today).split(', ')[1] ?? longDay(today)}</Text>} />
         <ListRow last title={<Text>Send receipt on WhatsApp</Text>} right={<Toggle value={receipt} onChange={setReceipt} />} />
       </List>
-      <Button title={valid ? `Record ${inr(paise)}` : 'Record payment'} disabled={!valid} onPress={save} style={{ marginTop: Space.lg }} />
     </Sheet>
   );
 }
