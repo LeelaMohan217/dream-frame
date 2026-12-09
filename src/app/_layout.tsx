@@ -7,9 +7,9 @@ import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { appearanceReady, useColorScheme } from '@/hooks/use-color-scheme';
 import { useMe, useSession } from '@/data/session';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -21,9 +21,14 @@ export default function RootLayout() {
   const session = useSession();
   const { owner, role } = useMe();
   const [loaded, error] = useFonts({ Geist_400Regular, Geist_500Medium, Geist_600SemiBold });
+  const [themed, setThemed] = useState(false);
+  useEffect(() => {
+    void appearanceReady.then(() => setThemed(true));
+  }, []);
 
-  // The splash stays up while a saved sign-in is checked and its studio loads.
-  const ready = (loaded || !!error) && session.phase !== 'loading';
+  // The splash stays up while the saved appearance is read, and while a saved
+  // sign-in is checked and its studio loads.
+  const ready = (loaded || !!error) && themed && session.phase !== 'loading';
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
