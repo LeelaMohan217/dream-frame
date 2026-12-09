@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
 import { Font, Space } from '@/constants/theme';
-import { sendCode, setPhone, useSession } from '@/data/session';
+import { anonymous, getStarted, sendCode, setPhone, useSession } from '@/data/session';
 import { useTheme } from '@/hooks/use-theme';
 
 /** "98450 00000" as it's typed. */
@@ -22,6 +22,15 @@ export default function SignInScreen() {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const ok = digits.length === 10 && /^[6-9]/.test(digits);
+
+  const start = async () => {
+    if (busy) return;
+    setBusy(true);
+    setProblem(null);
+    const err = await getStarted();
+    setBusy(false);
+    setProblem(err);
+  };
 
   const send = async () => {
     if (busy) return;
@@ -47,6 +56,16 @@ export default function SignInScreen() {
           </Text>
         </View>
 
+        {anonymous ? (
+          // No sign-in for now: only reached when the first launch had no internet.
+          <>
+            <Button title={busy ? 'Starting…' : 'Get started'} disabled={busy} onPress={start} />
+            <Text variant="caption" tone={problem ? 'alert' : 'textSecondary'} style={{ textAlign: 'center', marginTop: Space.md, marginBottom: Space.lg }}>
+              {problem ?? 'Needs an internet connection the first time.'}
+            </Text>
+          </>
+        ) : (
+        <>
         <View style={[styles.field, { backgroundColor: theme.raised, borderColor: ok ? theme.ink : theme.border }]}>
           <Text style={styles.prefix}>+91</Text>
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
@@ -69,6 +88,8 @@ export default function SignInScreen() {
         <Text variant="caption" tone={problem ? 'alert' : 'textSecondary'} style={{ textAlign: 'center', marginTop: Space.md, marginBottom: Space.lg }}>
           {problem ?? 'We’ll text you a 6-digit code.'}
         </Text>
+        </>
+        )}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

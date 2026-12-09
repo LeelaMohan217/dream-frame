@@ -6,7 +6,7 @@ import { Avatar, Button } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
 import { Font, Space } from '@/constants/theme';
 import { STUDIO } from '@/data/sample';
-import { approvedForSample, cancelJoin, signOut, useSession } from '@/data/session';
+import { anonymous, approvedForSample, cancelJoin, signOut, useSession } from '@/data/session';
 import { live } from '@/lib/supabase';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -47,11 +47,13 @@ export default function WaitingScreen() {
           </Pressable>
         ) : null}
         <Button title="Use a different code" variant="outline" onPress={() => void cancelJoin()} />
-        <Pressable onPress={signOut} style={{ alignSelf: 'center', padding: Space.md }}>
-          <Text variant="caption" tone="textSecondary">
-            Sign out
-          </Text>
-        </Pressable>
+        {!anonymous ? (
+          <Pressable onPress={signOut} style={{ alignSelf: 'center', padding: Space.md }}>
+            <Text variant="caption" tone="textSecondary">
+              Sign out
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
     </SafeAreaView>
   );

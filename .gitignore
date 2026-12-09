@@ -68,3 +68,7 @@ coverage/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Installable builds downloaded from EAS
+builds/
+*.apk

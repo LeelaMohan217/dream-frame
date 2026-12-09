@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, List, ListRow, RowIcon } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
 import { Font, Space, Type } from '@/constants/theme';
-import { requestJoin, signOut, startStudio } from '@/data/session';
+import { anonymous, requestJoin, signOut, startStudio } from '@/data/session';
 import { useTheme } from '@/hooks/use-theme';
 import { tapped } from '@/lib/haptics';
 
@@ -96,11 +96,13 @@ export default function WelcomeScreen() {
           ) : (
             <Button title={busy ? 'Sending…' : 'Ask to join'} disabled={!canJoin || busy} onPress={() => go(() => requestJoin(code, name))} />
           )}
-          <Pressable onPress={signOut} style={{ alignSelf: 'center', padding: Space.md }}>
-            <Text variant="caption" tone="textSecondary">
-              Use a different number
-            </Text>
-          </Pressable>
+          {!anonymous ? (
+            <Pressable onPress={signOut} style={{ alignSelf: 'center', padding: Space.md }}>
+              <Text variant="caption" tone="textSecondary">
+                Use a different number
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

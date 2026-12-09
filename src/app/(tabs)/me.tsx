@@ -1,6 +1,6 @@
 import { CalendarPlus, Plane, Plus } from 'lucide-react-native';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AwaySheet } from '@/components/sheets/away';
@@ -8,8 +8,8 @@ import { Avatar, Button, Label, List, ListRow, RowIcon, Segmented, Sheet, Toggle
 import { Text } from '@/components/ui/text';
 import { Font, Space } from '@/constants/theme';
 import { STUDIO, team, today } from '@/data/sample';
-import { signOut, useMe } from '@/data/session';
-import { addAway, removeMember, useStudio } from '@/data/store';
+import { anonymous, leaveStudio, signOut, useMe } from '@/data/session';
+import { addAway, useStudio } from '@/data/store';
 import { setAppearance, useAppearance, type Appearance } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -89,7 +89,8 @@ export default function MeScreen() {
         </List>
 
         <List style={{ marginTop: Space.lg }}>
-          <ListRow title={<Text tone="alert">Sign out</Text>} onPress={signOut} />
+          {/* An anonymous account can't be signed back into, so no sign-out. */}
+          {!anonymous ? <ListRow title={<Text tone="alert">Sign out</Text>} onPress={signOut} /> : null}
           <ListRow last title={<Text tone="alert">Leave {STUDIO.name}</Text>} onPress={() => setLeaving(true)} />
         </List>
       </ScrollView>
@@ -103,8 +104,7 @@ export default function MeScreen() {
             style={{ flex: 1 }}
             onPress={() => {
               setLeaving(false);
-              signOut();
-              removeMember(me.id);
+              void leaveStudio().then((err) => err && Alert.alert(`Couldn't leave ${STUDIO.name}`, err));
             }}
           />
         </View>

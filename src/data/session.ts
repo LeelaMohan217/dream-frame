@@ -4,7 +4,7 @@ import { AppState } from 'react-native';
 
 import { clearStudio, emptyMirror, fetchStudio, restoreCache, type Me } from '@/data/remote';
 import { activity, bookings, STUDIO, joinRequests, packages, team, today, type Role } from '@/data/sample';
-import { answerJoin, bump, refresh, setFetcher } from '@/data/store';
+import { answerJoin, bump, refresh, removeMember, setFetcher } from '@/data/store';
 import { INVITE_CODES, sameNumber, scoped } from '@/lib/access';
 import { humanError } from '@/lib/errors';
 import { live, supabase } from '@/lib/supabase';
@@ -59,6 +59,13 @@ export function useMe() {
 
 export const setPhone = (phone: string) => set({ phone });
 
+/**
+ * How a live app signs in. "anonymous": no sign-in screen, each phone gets its
+ * own account on first launch (Supabase "anonymous sign-ins"); losing the
+ * app's data loses that account. "phone": SMS codes. Set EXPO_PUBLIC_SIGN_IN.
+ */
+export const anonymous = live && process.env.EXPO_PUBLIC_SIGN_IN === 'anonymous';
+
 /** "+91 98450 00000" -> "+919845000000", as Supabase Auth wants it. */
 const e164 = (phone: string) => `+${phone.replace(/\D/g, '')}`;
 
@@ -81,7 +88,16 @@ function stopPolling() {
  */
 async function enter(): Promise<void> {
   const { data: auth } = await supabase.auth.getSession();
-  const user = auth.session?.user;
+  let user = auth.session?.user;
+  if (!user && anonymous) {
+    // First launch on this phone: make its account.
+    const { data, error } = await supabase.auth.signInAnonymously();
+    if (error) {
+      set({ phase: 'out' }); // offline: the start screen offers to try again
+      throw error;
+    }
+    user = data.user ?? undefined;
+  }
   if (!user) {
     await leave();
     return;
@@ -169,6 +185,33 @@ async function leave() {
   await clearStudio();
   await AsyncStorage.removeItem(ME).catch(() => {});
   set({ phase: 'out', memberId: undefined, pending: undefined });
+}
+
+/** Anonymous mode, after a failed first launch (no internet): try again. */
+export async function getStarted(): Promise<string | null> {
+  try {
+    await enter();
+    return null;
+  } catch (e) {
+    return humanError(e);
+  }
+}
+
+/**
+ * A shooter or editor leaves the studio. Live, they stay signed in and land
+ * on Welcome, free to join another team with a new code.
+ */
+export async function leaveStudio(): Promise<string | null> {
+  if (!live) {
+    const id = session.memberId;
+    signOut();
+    if (id) removeMember(id);
+    return null;
+  }
+  const { error } = await supabase.rpc('leave_studio');
+  if (error) return humanError(error);
+  await recheck();
+  return null;
 }
 
 if (live) {

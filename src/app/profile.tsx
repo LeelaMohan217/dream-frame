@@ -10,7 +10,7 @@ import { ScreenHeader } from '@/components/ui/screen-header';
 import { Text } from '@/components/ui/text';
 import { Font, Space } from '@/constants/theme';
 import { bookings, packages, team, today } from '@/data/sample';
-import { signOut, useMe, viewAs } from '@/data/session';
+import { anonymous, signOut, useMe, viewAs } from '@/data/session';
 import { useStudio } from '@/data/store';
 import { setAppearance, useAppearance, type Appearance } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
@@ -85,9 +85,12 @@ export default function ProfileScreen() {
           <ListRow last left={<RowIcon icon={CalendarPlus} />} title="Add shoots to phone calendar" right={<Toggle value={calendar} onChange={setCalendar} />} />
         </List>
 
-        <List style={{ marginTop: Space.lg }}>
-          <ListRow last title={<Text tone="alert">Sign out</Text>} onPress={signOut} />
-        </List>
+        {/* An anonymous account can't be signed back into, so no sign-out. */}
+        {!anonymous ? (
+          <List style={{ marginTop: Space.lg }}>
+            <ListRow last title={<Text tone="alert">Sign out</Text>} onPress={signOut} />
+          </List>
+        ) : null}
 
         {crew.length ? (
           <>

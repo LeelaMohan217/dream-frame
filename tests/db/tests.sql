@@ -340,6 +340,13 @@ select t.ok('removal clears upcoming crew spots',
 select mark_alerts_read();
 select t.ok('owner can mark alerts read', (select alerts_read_at > now() - interval '1 minute' from members where id = current_member()));
 
+-- The editor leaves on their own; the owner cannot.
+select t.fails('the owner cannot leave', $$select leave_studio()$$, 'owner cannot leave');
+select t.as_user('00000000-0000-0000-0000-00000000000c');
+select leave_studio();
+select t.ok('a member who leaves is off the team', current_member() is null);
+select t.fails('leaving twice is refused', $$select leave_studio()$$, 'not on a studio team');
+
 select t.as_user('00000000-0000-0000-0000-00000000000b');
 select t.ok('removed member sees nothing', (select count(*) from events) = 0 and current_member() is null);
 

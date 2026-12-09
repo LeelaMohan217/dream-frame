@@ -47,6 +47,13 @@
     },
     "runtimeVersion": {
       "policy": "appVersion"
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "e8c3ad91-a5e4-4901-85a9-d9defb0b4443"
+      }
+    },
+    "owner": "mohan.nethala"
   }
 }
