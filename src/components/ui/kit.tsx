@@ -446,7 +446,8 @@ export function RowIcon({ icon: Icon, ink }: { icon: LucideIcon; ink?: boolean }
 
 const styles = StyleSheet.create({
   label: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: Space.lg, marginBottom: Space.sm, marginHorizontal: 4 },
-  labelText: { fontSize: 11, letterSpacing: 0.6, fontFamily: Font.regular },
+  // paddingRight: Android measures letter-spaced text a little short and clips the last letter ("TODA").
+  labelText: { fontSize: 11, letterSpacing: 0.6, fontFamily: Font.regular, paddingRight: 6, flexShrink: 1 },
   list: { borderRadius: 20, paddingHorizontal: 14 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   seg: { flexDirection: 'row', borderRadius: Radius.pill, padding: 3, gap: 2 },

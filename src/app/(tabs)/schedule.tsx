@@ -20,6 +20,7 @@ type Mode = 'week' | 'month';
 
 const parse = (iso: string) => new Date(`${iso}T00:00:00`);
 const dayNum = (iso: string) => String(parse(iso).getDate());
+const monthShort = (iso: string) => parse(iso).toLocaleDateString('en-IN', { month: 'short' });
 const weekdayLetter = (iso: string) => parse(iso).toLocaleDateString('en-IN', { weekday: 'short' }).slice(0, 3);
 const monthYear = (iso: string) => parse(iso).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
 const dayTitle = (iso: string) =>
@@ -67,6 +68,7 @@ export default function CalendarScreen() {
 
   // Later this week: the days after the selected one, shoots only.
   const later = week.filter((d) => d > selected).flatMap((d) => shootsOn(shoots, d));
+  const afterWeek = shoots.filter((s) => s.fn.date > week[week.length - 1]).sort((a, b) => (a.fn.date + a.fn.start).localeCompare(b.fn.date + b.fn.start)).slice(0, 3);
 
   const open = (s: Shoot) => router.push(s.tentative ? `/booking/${s.booking.id}` : `/shoot/${s.fn.id}`);
 
@@ -177,6 +179,36 @@ export default function CalendarScreen() {
                     )}
                   </View>
                   {s.fn.crew.length ? <AvatarStack names={s.fn.crew.map(memberName)} size={22} /> : null}
+                </Pressable>
+              ))}
+            </View>
+          </>
+        ) : null}
+
+        {/* Past this week: the next few shoots, so a quiet week never looks like an empty diary. Tapping one jumps to its week. */}
+        {mode === 'week' && afterWeek.length ? (
+          <>
+            <Label>Coming up</Label>
+            <View style={{ gap: Space.sm }}>
+              {afterWeek.map((s) => (
+                <Pressable key={s.fn.id} onPress={() => select(s.fn.date)} style={[styles.laterRow, { backgroundColor: theme.surface }]}>
+                  <View style={{ width: 52 }}>
+                    <Text variant="headline" style={{ fontSize: 14 }}>
+                      {dayNum(s.fn.date)} {monthShort(s.fn.date)}
+                    </Text>
+                    <Text variant="caption" tone="textTertiary" style={{ fontSize: 11.5 }}>
+                      {weekdayLetter(s.fn.date)}
+                    </Text>
+                  </View>
+                  <View style={{ width: StyleSheet.hairlineWidth, alignSelf: 'stretch', backgroundColor: theme.border }} />
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text variant="headline" numberOfLines={1}>
+                      {s.booking.client} <Text tone="textTertiary">· {s.fn.name}</Text>
+                    </Text>
+                    <Text variant="caption" tone="textSecondary" numberOfLines={1}>
+                      {s.tentative ? 'Inquiry · not confirmed' : `${time(s.fn.start)} · ${s.fn.venue}`}
+                    </Text>
+                  </View>
                 </Pressable>
               ))}
             </View>
