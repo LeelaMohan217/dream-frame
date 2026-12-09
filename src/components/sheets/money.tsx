@@ -22,6 +22,14 @@ export { STUDIO };
 /** Rupees typed by a person → integer paise. Commas and spaces are ignored. */
 export const toPaise = (text: string) => Math.round(Number(text.replace(/[^\d.]/g, '') || 0) * 100);
 
+/** "64649" → "64,649" while typing, Indian grouping; a decimal part is kept as typed. */
+export function grouped(text: string): string {
+  if (!text) return '';
+  const [whole, ...rest] = text.split('.');
+  const n = whole ? new Intl.NumberFormat('en-IN').format(Number(whole)) : '';
+  return rest.length ? `${n}.${rest.join('').slice(0, 2)}` : n;
+}
+
 /**
  * Record payment. The amount starts at the next unpaid milestone; change it
  * for a part payment. Paise in, paise out: rupees exist only in the text box.
@@ -68,8 +76,8 @@ export function RecordPaymentSheet({ booking, visible, onClose }: { booking: Boo
       <View style={styles.amountRow}>
         <Text style={[styles.amount, { color: theme.text }]}>₹</Text>
         <TextInput
-          value={amount}
-          onChangeText={setAmount}
+          value={grouped(amount)}
+          onChangeText={(t) => setAmount(t.replace(/[^\d.]/g, ''))}
           keyboardType="number-pad"
           selectTextOnFocus
           style={[styles.amount, { color: theme.text, minWidth: 60, outlineStyle: 'none' } as object]}

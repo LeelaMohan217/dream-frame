@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
+import { grouped } from '@/components/sheets/money';
 import { Button, Chip, Label, Segmented, Sheet } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
 import { Font, Radius, Space, Type } from '@/constants/theme';
@@ -38,8 +39,8 @@ function Amount({ value, onChange, hint, bad }: { value: string; onChange: (s: s
       <View style={styles.amountRow}>
         <Text style={[styles.amount, { color: theme.text }]}>₹</Text>
         <TextInput
-          value={value}
-          onChangeText={onChange}
+          value={grouped(value)}
+          onChangeText={(t) => onChange(t.replace(/[^\d.]/g, ''))}
           keyboardType="decimal-pad"
           placeholder="0"
           placeholderTextColor={theme.textTertiary}

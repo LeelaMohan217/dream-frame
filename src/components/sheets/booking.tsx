@@ -2,13 +2,14 @@ import { Link as LinkIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
-import { toPaise, STUDIO } from '@/components/sheets/money';
+import { STUDIO, grouped, toPaise } from '@/components/sheets/money';
 import { Button, Check, Chip, Label, List, ListRow, Sheet, Toggle } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
 import { Font, Radius, Space, Type } from '@/constants/theme';
 import { bookings, memberName, packages, team, today, type Booking, type Deliverable, type Fn, type Milestone } from '@/data/sample';
 import { assignCrew, confirmBooking, markDelivered } from '@/data/store';
 import { useTheme } from '@/hooks/use-theme';
+import { splitAmounts } from '@/lib/ledger';
 import { whatsapp } from '@/lib/contact';
 import { daysBetween, inr, time } from '@/lib/format';
 import { allShoots, dayState, isAway, minutes } from '@/lib/schedule';
@@ -133,7 +134,9 @@ export function ConfirmSheet({ booking, visible, onClose }: { booking: Booking; 
     setPriceText(suggested ? String(suggested / 100) : '');
   }
   const price = toPaise(priceText);
-  const advanceDefault = Math.round((price * split[0].pct) / 100);
+  // Whole rupees, the last part taking the remainder: what the database will save.
+  const amounts = splitAmounts(price, split);
+  const advanceDefault = amounts[0];
   const [advance, setAdvance] = useState(String(advanceDefault / 100));
   const [method, setMethod] = useState<NonNullable<Milestone['method']>>('UPI');
   const [notify, setNotify] = useState(true);
@@ -178,7 +181,7 @@ export function ConfirmSheet({ booking, visible, onClose }: { booking: Booking; 
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text style={styles.big}>₹</Text>
           <TextInput
-            value={priceText}
+            value={grouped(priceText)}
             onChangeText={(t) => setPriceText(t.replace(/[^\d.]/g, ''))}
             keyboardType="number-pad"
             placeholder="0"
@@ -202,9 +205,9 @@ export function ConfirmSheet({ booking, visible, onClose }: { booking: Booking; 
           ))}
         </View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          {split.map((s) => (
+          {split.map((s, i) => (
             <Text key={s.label} variant="micro" tone="textSecondary" style={{ fontFamily: Font.regular }}>
-              {s.label} {inr(Math.round((price * s.pct) / 100))}
+              {s.label} {inr(amounts[i])}
             </Text>
           ))}
         </View>
@@ -215,8 +218,8 @@ export function ConfirmSheet({ booking, visible, onClose }: { booking: Booking; 
           title={<Text tone="textSecondary">Amount (₹)</Text>}
           right={
             <TextInput
-              value={advance}
-              onChangeText={setAdvance}
+              value={grouped(advance)}
+              onChangeText={(t) => setAdvance(t.replace(/[^\d.]/g, ''))}
               keyboardType="number-pad"
               style={[Type.headline, { color: theme.text, textAlign: 'right', minWidth: 100, padding: 0, outlineStyle: 'none' } as object]}
             />

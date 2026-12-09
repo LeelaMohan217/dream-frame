@@ -22,6 +22,7 @@ import {
 } from '@/data/sample';
 import { humanError } from '@/lib/errors';
 import { isUuid, newId } from '@/lib/id';
+import { splitAmounts } from '@/lib/ledger';
 import { live, supabase } from '@/lib/supabase';
 
 /**
@@ -200,8 +201,9 @@ export function confirmBooking(bookingId: string, o: { pricePaise: number; split
   b.status = 'booked';
   b.pricePaise = o.pricePaise;
   b.paidPaise = o.advancePaise;
+  const amounts = splitAmounts(o.pricePaise, o.split);
   b.milestones = o.split.map((s, i) => {
-    const amountPaise = Math.round((o.pricePaise * s.pct) / 100 / 100) * 100;
+    const amountPaise = amounts[i];
     return i === 0
       ? { id: `m${i}`, label: s.label, amountPaise, paidOn: today, method: o.method }
       : { id: `m${i}`, label: s.label, amountPaise, dueText: s.label === 'Delivery' ? 'With the photos' : undefined };

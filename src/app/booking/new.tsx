@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DatePicker } from '@/components/sheets/date-picker';
-import { toPaise } from '@/components/sheets/money';
+import { grouped, toPaise } from '@/components/sheets/money';
 import { Chip, Label, List, ListRow, Segmented } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
 import { Space, Type } from '@/constants/theme';
@@ -179,7 +179,7 @@ export default function NewBookingScreen() {
           </List>
 
           <List style={{ marginTop: Space.md }}>
-            <Row label="Quote (₹)" value={quote} onChange={setQuote} placeholder="3,80,000" keyboardType="number-pad" />
+            <Row label="Quote (₹)" value={grouped(quote)} onChange={(t) => setQuote(t.replace(/[^\d.]/g, ''))} placeholder="3,80,000" keyboardType="number-pad" />
             <Row label="Notes" value={notes} onChange={setNotes} placeholder="Found us on Instagram" last />
           </List>
           <Text variant="caption" tone="textTertiary" style={{ margin: 6 }}>

@@ -1,7 +1,7 @@
 import { eq, report, suite } from './harness.ts';
 import { daysBetween, inrShort, shootCountdown, time } from '../src/lib/format.ts';
 import { reminderText, waNumber, whatsappUrl } from '../src/lib/whatsapp.ts';
-import { collected, dues, fyLabel, monthRange, sum } from '../src/lib/ledger.ts';
+import { collected, dues, fyLabel, monthRange, splitAmounts, sum } from '../src/lib/ledger.ts';
 import type { Booking } from '../src/data/sample.ts';
 import { scoped, sameNumber } from '../src/lib/access.ts';
 import { addMonths, clashes, freeGaps, monthGrid, weekOf, weekStart } from '../src/lib/schedule.ts';
@@ -71,6 +71,13 @@ eq('collected in December', collected(books, ...monthRange('2026-12-08')), { pai
 eq('month range in a leap February', monthRange('2028-02-10'), ['2028-02-01', '2028-02-29']);
 eq('FY from December', fyLabel('2026-12-08'), '26–27');
 eq('FY from March', fyLabel('2027-03-31'), '26–27');
+
+suite('split');
+const half = [{ pct: 50 }, { pct: 50 }];
+eq('an odd price still adds up', splitAmounts(64_649_00, half), [32_325_00, 32_324_00]);
+eq('three parts add up', splitAmounts(4_50_000_00, [{ pct: 33 }, { pct: 45 }, { pct: 22 }]).reduce((t, x) => t + x, 0), 4_50_000_00);
+eq('whole rupees only', splitAmounts(99_99, half).every((x) => x % 100 === 0 || x === 99_99 - 50_00), true);
+eq('one part is the whole price', splitAmounts(30_000_00, [{ pct: 100 }]), [30_000_00]);
 
 suite('access');
 // A small studio of its own: the app no longer ships sample bookings.

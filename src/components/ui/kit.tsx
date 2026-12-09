@@ -1,10 +1,11 @@
 import type { LucideIcon } from 'lucide-react-native';
-import type { ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { Modal, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/ui/text';
 import { Font, Radius, Space } from '@/constants/theme';
+import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { useTheme } from '@/hooks/use-theme';
 import { tapped } from '@/lib/haptics';
 
@@ -385,20 +386,53 @@ export function Steps({ steps, at }: { steps: string[]; at: number }) {
 export function Sheet({ visible, onClose, title, subtitle, children }: { visible: boolean; onClose: () => void; title?: string; subtitle?: string; children: ReactNode }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const window = useWindowDimensions();
+  // The sheet rides on top of the keyboard, and shrinks (scrolling inside) to
+  // fit the space left above it, so whatever is being typed stays in view.
+  const keyboard = useKeyboardHeight();
+  const scroll = useRef<ScrollView>(null);
+  const content = useRef<View>(null);
+
+  useEffect(() => {
+    if (!keyboard) return;
+    // Bring the field being typed into view once the sheet has moved up.
+    const t = setTimeout(() => {
+      const field = TextInput.State.currentlyFocusedInput();
+      if (!field || !content.current) return;
+      field.measureLayout(
+        content.current,
+        (_x, y) => scroll.current?.scrollTo({ y: Math.max(0, y - 90), animated: true }),
+        () => {},
+      );
+    }, 60);
+    return () => clearTimeout(t);
+  }, [keyboard]);
+
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Pressable accessibilityLabel="Close" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(20,20,20,0.38)' }]} />
-        <View style={[styles.sheet, { backgroundColor: theme.background, paddingBottom: Math.max(insets.bottom, 16) + 14 }]}>
+        <View
+          style={[
+            styles.sheet,
+            {
+              backgroundColor: theme.background,
+              marginBottom: keyboard,
+              paddingBottom: keyboard ? 12 : Math.max(insets.bottom, 16) + 14,
+              maxHeight: keyboard ? window.height - keyboard - insets.top - 12 : '92%',
+            },
+          ]}>
           <View style={[styles.grab, { backgroundColor: theme.track }]} />
-          <ScrollView bounces={false} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-            {title ? <Text style={styles.sheetTitle}>{title}</Text> : null}
-            {subtitle ? (
-              <Text variant="caption" tone="textSecondary" style={{ marginTop: 2 }}>
-                {subtitle}
-              </Text>
-            ) : null}
-            {children}
+          <ScrollView ref={scroll} bounces={false} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+            <View ref={content}>
+              {title ? <Text style={styles.sheetTitle}>{title}</Text> : null}
+              {subtitle ? (
+                <Text variant="caption" tone="textSecondary" style={{ marginTop: 2 }}>
+                  {subtitle}
+                </Text>
+              ) : null}
+              {children}
+            </View>
           </ScrollView>
         </View>
       </View>
@@ -462,7 +496,7 @@ const styles = StyleSheet.create({
   dateBlock: { width: 46, height: 50, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   tag: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radius.pill, alignSelf: 'flex-start' },
   stat: { flex: 1, borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: 11 },
-  sheet: { borderTopLeftRadius: 30, borderTopRightRadius: 30, paddingHorizontal: Space.xl, paddingTop: 10, maxHeight: '92%' },
+  sheet: { borderTopLeftRadius: 30, borderTopRightRadius: 30, paddingHorizontal: Space.xl, paddingTop: 10 },
   grab: { width: 38, height: 5, borderRadius: 3, alignSelf: 'center', marginBottom: 14 },
   sheetTitle: { fontFamily: Font.medium, fontSize: 21, letterSpacing: -0.5, lineHeight: 26 },
   round: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },

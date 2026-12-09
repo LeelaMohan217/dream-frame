@@ -94,3 +94,17 @@ export function outgoings(bookings: Booking[], pays: CrewPayment[], from: string
   const team = pays.filter((p) => p.paidOn >= from && p.paidOn <= to).reduce((t, p) => t + p.amountPaise, 0);
   return { spent, team };
 }
+
+/**
+ * A price split into milestone amounts, exactly as `confirm_booking` saves
+ * them: each part rounds to whole rupees and the last takes the remainder,
+ * so the parts always add up to the price.
+ */
+export function splitAmounts(pricePaise: number, split: { pct: number }[]): number[] {
+  let left = pricePaise;
+  return split.map((s, i) => {
+    const amount = i === split.length - 1 ? left : Math.round((pricePaise * s.pct) / 100 / 100) * 100;
+    left -= amount;
+    return amount;
+  });
+}
