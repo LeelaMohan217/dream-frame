@@ -90,6 +90,9 @@ const iso = (offset: number) => {
 
 export const today = iso(0);
 
+/** The studio's own details. Changes when a new studio is created. */
+export const STUDIO = { name: 'Dream Frame', owner: 'Asha', city: 'Bengaluru', upi: 'dreamframe@okaxis' };
+
 export const team: Member[] = [
   { id: 'asha', name: 'Asha Rao', role: 'owner', phone: '+91 98450 00000', joined: '2023-04-01', away: [] },
   { id: 'kiran', name: 'Kiran Das', role: 'shooter', phone: '+91 99000 11111', joined: '2025-03-10', away: [{ from: iso(2), to: iso(3), reason: 'Family function' }] },

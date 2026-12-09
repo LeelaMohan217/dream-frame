@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import { bookings, joinRequests, team, today, type Booking, type Fn, type Milestone, type Role } from '@/data/sample';
+import { bookings, joinRequests, packages, team, today, type Booking, type Fn, type Milestone, type Package, type Role } from '@/data/sample';
 
 /**
  * Until Supabase is wired up, the sample data is the database: actions change
@@ -137,5 +137,60 @@ export function removeMember(memberId: string) {
 
 export function addAway(memberId: string, from: string, to: string, reason: string) {
   team.find((x) => x.id === memberId)?.away.push({ from, to, reason });
+  bump();
+}
+
+/** Tick or untick a shot. Whoever ticks it is recorded, with the time. */
+export function toggleShot(fnId: string, shotId: string, by: string, at: string) {
+  const s = fnById(fnId)?.shots?.find((x) => x.id === shotId);
+  if (!s) return;
+  if (s.doneBy) {
+    s.doneBy = undefined;
+    s.doneAt = undefined;
+  } else {
+    s.doneBy = by;
+    s.doneAt = at;
+  }
+  bump();
+}
+
+export function addShot(fnId: string, title: string) {
+  const fn = fnById(fnId);
+  if (!fn) return;
+  (fn.shots ??= []).push({ id: `n${Date.now()}`, title });
+  bump();
+}
+
+/** The cards from a wrapped shoot are safely copied; they can be formatted now. */
+export function markBackedUp(fnId: string) {
+  const w = fnById(fnId)?.wrap;
+  if (w) w.backedUp = true;
+  bump();
+}
+
+/** An editor picks up a shot function; the booking's first unstarted deliverable becomes their job. */
+export function takeEditing(fnId: string, editor: string) {
+  const b = bookings.find((x) => x.functions.some((f) => f.id === fnId));
+  const fn = b?.functions.find((f) => f.id === fnId);
+  if (!b || !fn?.wrap) return;
+  fn.wrap.editor = editor;
+  const d = b.deliverables?.find((x) => x.step === 'not_started' && !x.editor);
+  if (d) {
+    d.editor = editor;
+    d.step = 'editing';
+    d.progress ??= { done: 0, total: Number(d.detail.match(/\d+/)?.[0] ?? 0) || 100 };
+  }
+  bump();
+}
+
+export function setProgress(bookingId: string, deliverableId: string, done: number) {
+  const d = find(bookingId)?.deliverables?.find((x) => x.id === deliverableId);
+  if (!d?.progress) return;
+  d.progress.done = Math.max(0, Math.min(d.progress.total, done));
+  bump();
+}
+
+export function addPackage(p: Package) {
+  packages.push(p);
   bump();
 }

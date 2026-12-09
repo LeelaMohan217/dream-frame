@@ -16,12 +16,25 @@ import { Font, Radius, Space } from '@/constants/theme';
 import { activity, bookings, joinRequests, memberName, today } from '@/data/sample';
 import { actionItems } from '@/lib/attention';
 import { useStudio } from '@/data/store';
+import { useMe } from '@/data/session';
+import { EditorHome } from '@/components/home/editor-home';
+import { SetupCard } from '@/components/home/setup-card';
+import { ShooterHome } from '@/components/home/shooter-home';
 import { useTheme } from '@/hooks/use-theme';
 import { call, directions } from '@/lib/contact';
 import { longDate, shootCountdown, time } from '@/lib/format';
 
+/** Each role gets its own Home: the owner runs the studio, crew see their work. */
 export default function HomeScreen() {
   useStudio();
+  const { member, role, visible } = useMe();
+  if (!member) return null;
+  if (role === 'shooter') return <ShooterHome me={member} visible={visible} />;
+  if (role === 'editor') return <EditorHome me={member} visible={visible} />;
+  return <OwnerHome name={member.name} />;
+}
+
+function OwnerHome({ name }: { name: string }) {
   const theme = useTheme();
   const router = useRouter();
 
@@ -61,11 +74,11 @@ export default function HomeScreen() {
             <Text variant="caption" tone="textSecondary">
               {longDate(today)}
             </Text>
-            <Text variant="largeTitle">Welcome, Asha</Text>
+            <Text variant="largeTitle">Welcome, {name.split(' ')[0]}</Text>
           </View>
           <IconButton icon={Bell} label="Alerts" dot={hasUnread} onPress={() => router.push('/alerts')} />
           <Pressable accessibilityRole="button" accessibilityLabel="Profile" onPress={() => router.push('/profile')}>
-            <Avatar name="Asha" size={40} />
+            <Avatar name={name} size={40} />
           </Pressable>
         </View>
 
@@ -120,9 +133,11 @@ export default function HomeScreen() {
           </>
         ) : null}
 
+        <SetupCard />
+
         {/* Upcoming bookings */}
-        <SectionHeader title="Upcoming" action="See all" onAction={() => router.push('/bookings')} />
-        <ScrollView
+        {upcoming.length ? <SectionHeader title="Upcoming" action="See all" onAction={() => router.push('/bookings')} /> : null}
+        {upcoming.length ? <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           style={styles.bleed}
@@ -130,7 +145,7 @@ export default function HomeScreen() {
           {upcoming.map((b) => (
             <BookingCard key={b.id} booking={b} onPress={() => router.push(`/booking/${b.id}`)} />
           ))}
-        </ScrollView>
+        </ScrollView> : null}
 
         {/* Needs attention: the first few of what Alerts lists in full. */}
         {attention.length ? (

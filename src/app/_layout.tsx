@@ -10,6 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useMe, useSession } from '@/data/session';
 import { useTheme } from '@/hooks/use-theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -17,6 +18,8 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const scheme = useColorScheme();
   const theme = useTheme();
+  const session = useSession();
+  const { owner, role } = useMe();
   const [loaded, error] = useFonts({ Geist_400Regular, Geist_500Medium, Geist_600SemiBold });
 
   useEffect(() => {
@@ -31,10 +34,42 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={{ ...base, colors: { ...base.colors, background: theme.background } }}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      {/*
+        Which screens exist depends on who is signed in. When a guard turns
+        false the screen is removed and the first screen still allowed shows,
+        so each group lists its landing screen first. This is navigation only:
+        the database's RLS is what keeps data from the wrong people.
+      */}
       <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="alerts" />
-        <Stack.Screen name="review" />
+        <Stack.Protected guard={session.phase === 'in'}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="shoot/[id]" />
+          <Stack.Screen name="booking/[id]" />
+          <Stack.Screen name="search" />
+          <Stack.Protected guard={owner}>
+            <Stack.Screen name="alerts" />
+            <Stack.Screen name="booking/new" />
+            <Stack.Screen name="function/[id]" />
+            <Stack.Screen name="member/[id]" />
+            <Stack.Screen name="profile" />
+            <Stack.Screen name="revenue" />
+            <Stack.Screen name="due" />
+            <Stack.Screen name="packages" />
+          </Stack.Protected>
+          <Stack.Protected guard={role === 'editor'}>
+            <Stack.Screen name="job/[id]" />
+          </Stack.Protected>
+        </Stack.Protected>
+        <Stack.Protected guard={session.phase === 'out'}>
+          <Stack.Screen name="sign-in" />
+          <Stack.Screen name="code" />
+        </Stack.Protected>
+        <Stack.Protected guard={session.phase === 'new'}>
+          <Stack.Screen name="welcome" />
+        </Stack.Protected>
+        <Stack.Protected guard={session.phase === 'waiting'}>
+          <Stack.Screen name="waiting" />
+        </Stack.Protected>
       </Stack>
     </ThemeProvider>
   );

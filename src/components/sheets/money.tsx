@@ -5,7 +5,7 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import { Button, Chip, Label, List, ListRow, Sheet, Toggle } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
 import { Font, Space, Type } from '@/constants/theme';
-import { today, type Booking, type Milestone } from '@/data/sample';
+import { STUDIO, today, type Booking, type Milestone } from '@/data/sample';
 import { recordPayment } from '@/data/store';
 import { useTheme } from '@/hooks/use-theme';
 import { whatsapp } from '@/lib/contact';
@@ -17,7 +17,7 @@ const parse = (iso: string) => new Date(`${iso}T00:00:00`);
 const longDay = (iso: string) => parse(iso).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
 
 /** Studio details used in messages, until Profile → Studio details stores them. */
-export const STUDIO = { name: 'Dream Frame', owner: 'Asha', upi: 'dreamframe@okaxis' };
+export { STUDIO };
 
 /** Rupees typed by a person → integer paise. Commas and spaces are ignored. */
 export const toPaise = (text: string) => Math.round(Number(text.replace(/[^\d.]/g, '') || 0) * 100);

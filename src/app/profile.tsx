@@ -9,14 +9,13 @@ import { Avatar, Label, List, ListRow, RowIcon, Segmented, Toggle } from '@/comp
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Text } from '@/components/ui/text';
 import { Font, Space } from '@/constants/theme';
-import { bookings, member, packages, today } from '@/data/sample';
+import { bookings, packages, team, today } from '@/data/sample';
+import { signOut, useMe, viewAs } from '@/data/session';
 import { useStudio } from '@/data/store';
 import { setAppearance, useAppearance, type Appearance } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 import { inr, inrShort, monthName } from '@/lib/format';
 import { collected, dues, monthRange, sum } from '@/lib/ledger';
-
-const ME = 'asha';
 
 /** Opened from the avatar on Home. The Studio section is the owner's alone. */
 export default function ProfileScreen() {
@@ -25,7 +24,8 @@ export default function ProfileScreen() {
   const router = useRouter();
   const appearance = useAppearance();
   const [calendar, setCalendar] = useState(true);
-  const me = member(ME);
+  const { member: me } = useMe();
+  const crew = team.filter((m) => m.role !== 'owner');
 
   const month = collected(bookings, ...monthRange(today));
   const overdue = sum(dues(bookings, today).filter((d) => d.kind === 'overdue'));
@@ -86,8 +86,33 @@ export default function ProfileScreen() {
         </List>
 
         <List style={{ marginTop: Space.lg }}>
-          <ListRow last title={<Text tone="alert">Sign out</Text>} />
+          <ListRow last title={<Text tone="alert">Sign out</Text>} onPress={signOut} />
         </List>
+
+        {crew.length ? (
+          <>
+            <Label right="Sample only">View as</Label>
+            <List>
+              {crew.map((m, i) => (
+                <ListRow
+                  key={m.id}
+                  last={i === crew.length - 1}
+                  left={<Avatar name={m.name} shade={team.indexOf(m)} size={30} />}
+                  title={m.name}
+                  subtitle={m.role === 'editor' ? 'Editor' : 'Shooter'}
+                  chevron
+                  onPress={() => {
+                    viewAs(m.id);
+                    router.dismissAll();
+                  }}
+                />
+              ))}
+            </List>
+            <Text variant="caption" tone="textTertiary" style={{ margin: 6 }}>
+              See the app as they do, until Supabase sign-in is wired up. Sign out to come back as the owner.
+            </Text>
+          </>
+        ) : null}
         <Text variant="caption" tone="textTertiary" style={{ textAlign: 'center', marginTop: Space.lg }}>
           {bookings.length} bookings · {STUDIO.upi}
         </Text>

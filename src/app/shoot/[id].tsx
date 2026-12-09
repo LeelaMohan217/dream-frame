@@ -13,6 +13,7 @@ import { Text } from '@/components/ui/text';
 import { Font, Radius, Space } from '@/constants/theme';
 import { findFunction, member, memberName, team, today, type Fn } from '@/data/sample';
 import { useStudio } from '@/data/store';
+import { useMe } from '@/data/session';
 import { useTheme } from '@/hooks/use-theme';
 import { call, directions } from '@/lib/contact';
 import { shootCountdown, time } from '@/lib/format';
@@ -43,7 +44,12 @@ function asText(client: string, fn: Fn) {
 export default function CallSheetScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   useStudio();
-  const found = findFunction(id);
+  const { owner, visible } = useMe();
+  // Shooters open only the shoots they're crewed on (their scoped bookings).
+  const found = owner ? findFunction(id) : (() => {
+    const b = visible.find((x) => x.functions.some((f) => f.id === id));
+    return b ? { booking: b, fn: b.functions.find((f) => f.id === id)! } : undefined;
+  })();
   const [crewing, setCrewing] = useState(false);
   const theme = useTheme();
   const router = useRouter();
@@ -183,14 +189,14 @@ export default function CallSheetScreen() {
           </List>
         ) : (
           <List>
-            <ListRow last title="No crew yet" subtitle="Assign people so they get this call sheet" subtitleTone="alert" right={<Button title="Assign" size="sm" onPress={() => setCrewing(true)} />} />
+            <ListRow last title="No crew yet" subtitle="Assign people so they get this call sheet" subtitleTone="alert" right={owner ? <Button title="Assign" size="sm" onPress={() => setCrewing(true)} /> : undefined} />
           </List>
         )}
 
-        <View style={styles.editRow}>
+        {owner ? <View style={styles.editRow}>
           {fn.crew.length ? <Button title="Change crew" size="sm" variant="outline" onPress={() => setCrewing(true)} /> : null}
           <Button title="Edit details" size="sm" variant="outline" onPress={() => router.push({ pathname: '/function/[id]', params: { id: fn.id, booking: b.id } })} />
-        </View>
+        </View> : null}
 
         {fn.contacts?.length ? (
           <>

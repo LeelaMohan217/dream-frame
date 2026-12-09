@@ -11,8 +11,9 @@ import { AvatarStack, IconButton } from '@/components/ui/primitives';
 import { Bar, Button, Check, Chip, DateBlock, Flag, Label, List, ListRow, LiveTag, RowIcon, Segmented, Sheet, Tag } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
 import { Font, Radius, Space, Type } from '@/constants/theme';
-import { booking as findBooking, memberName, today, type Booking, type Deliverable, type Fn, type Shot } from '@/data/sample';
-import { useStudio } from '@/data/store';
+import { booking as findBooking, memberName, today, type Booking, type Deliverable, type Fn } from '@/data/sample';
+import { addShot, toggleShot, useStudio } from '@/data/store';
+import { useMe } from '@/data/session';
 import { useTheme } from '@/hooks/use-theme';
 import { call, directions, whatsapp } from '@/lib/contact';
 import { inr, time } from '@/lib/format';
@@ -46,7 +47,9 @@ function span(b: Booking) {
 export default function BookingScreen() {
   const { id, tab: initialTab, confirm } = useLocalSearchParams<{ id: string; tab?: Tab; confirm?: string }>();
   useStudio();
-  const b = findBooking(id);
+  const { owner, visible } = useMe();
+  // Crew get their scoped copy: their functions, no money (RLS does the same).
+  const b = owner ? findBooking(id) : visible.find((x) => x.id === id);
   const theme = useTheme();
   const router = useRouter();
   const [editing, setEditing] = useState(false);
@@ -63,7 +66,26 @@ export default function BookingScreen() {
 
   const phone = b.clientContact?.phone;
   const place = b.functions.find((f) => f.date >= today)?.venue ?? b.functions[0].venue;
-  const compact = tab !== 'overview';
+  const compact = !owner || tab !== 'overview';
+
+  if (!owner) {
+    return (
+      <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          <View style={styles.top}>
+            <IconButton icon={ChevronLeft} label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+          </View>
+          <Text variant="title" style={{ fontSize: 22, lineHeight: 26 }}>
+            {b.client}
+          </Text>
+          <Text variant="caption" tone="textSecondary" style={{ marginBottom: Space.md }}>
+            Shot list · {b.type} · {b.city}
+          </Text>
+          <ShotLists b={b} />
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
@@ -260,13 +282,14 @@ const STEP_LABEL = (d: Deliverable) =>
 
 function ShotLists({ b }: { b: Booking }) {
   const theme = useTheme();
+  const { member } = useMe();
   const withLists = b.functions.filter((f) => f.shots);
   const firstOpen = withLists.find((f) => f.shots!.some((s) => !s.doneBy)) ?? withLists[0];
   const [fnId, setFnId] = useState(firstOpen?.id);
-  const [lists, setLists] = useState<Record<string, Shot[]>>(() => Object.fromEntries(withLists.map((f) => [f.id, f.shots!])));
   const [draft, setDraft] = useState('');
+  const fn = withLists.find((f) => f.id === fnId);
 
-  if (!withLists.length || !fnId) {
+  if (!fn) {
     return (
       <Text tone="textSecondary" style={{ marginTop: Space.xl, textAlign: 'center' }}>
         No shot lists yet.
@@ -274,17 +297,16 @@ function ShotLists({ b }: { b: Booking }) {
     );
   }
 
-  const shots = lists[fnId];
+  const shots = fn.shots!;
   const done = shots.filter((s) => s.doneBy).length;
   const toggle = (id: string) => {
     const now = new Date();
-    const at = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    setLists((l) => ({ ...l, [fnId]: l[fnId].map((s) => (s.id === id ? (s.doneBy ? { id: s.id, title: s.title } : { ...s, doneBy: 'asha', doneAt: at }) : s)) }));
+    toggleShot(fn.id, id, member?.id ?? '', `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`);
   };
   const add = () => {
     const title = draft.trim();
     if (!title) return;
-    setLists((l) => ({ ...l, [fnId]: [...l[fnId], { id: `n${Date.now()}`, title }] }));
+    addShot(fn.id, title);
     setDraft('');
   };
   // Done shots sink to the top in the order they were ticked, as on the day.
@@ -294,7 +316,7 @@ function ShotLists({ b }: { b: Booking }) {
     <>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.chips}>
         {withLists.map((f) => {
-          const xs = lists[f.id];
+          const xs = f.shots!;
           return <Chip key={f.id} label={`${f.name} ${xs.filter((s) => s.doneBy).length}/${xs.length}`} on={f.id === fnId} onPress={() => setFnId(f.id)} />;
         })}
       </ScrollView>

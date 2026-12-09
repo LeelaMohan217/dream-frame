@@ -12,6 +12,7 @@ import { Text } from '@/components/ui/text';
 import { Space } from '@/constants/theme';
 import { activity as sampleActivity, bookings, joinRequests, memberName, today, type Activity } from '@/data/sample';
 import { useStudio } from '@/data/store';
+import { useMe } from '@/data/session';
 import { useTheme } from '@/hooks/use-theme';
 import { actionItems } from '@/lib/attention';
 import { relativeDay, time } from '@/lib/format';
@@ -19,7 +20,6 @@ import { relativeDay, time } from '@/lib/format';
 type Filter = 'all' | 'action' | 'activity';
 
 /** The signed-in member, until there is a session. */
-const ME = 'asha';
 
 /** Activity grouped under Today / Yesterday / a date, newest first. */
 function groupByDay(items: Activity[]) {
@@ -34,6 +34,7 @@ function groupByDay(items: Activity[]) {
 }
 
 export default function AlertsScreen() {
+  const ME = useMe().member?.id;
   useStudio();
   const theme = useTheme();
   const [filter, setFilter] = useState<Filter>('all');

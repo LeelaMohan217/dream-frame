@@ -1,5 +1,5 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { CalendarDays, Camera, House, Plus, UsersRound, type LucideIcon } from 'lucide-react-native';
+import { CalendarDays, Camera, CircleUserRound, House, Plus, UsersRound, type LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,10 +11,11 @@ const ICONS: Record<string, { icon: LucideIcon; label: string }> = {
   schedule: { icon: CalendarDays, label: 'Schedule' },
   bookings: { icon: Camera, label: 'Bookings' },
   team: { icon: UsersRound, label: 'Team' },
+  me: { icon: CircleUserRound, label: 'Profile' },
 };
 
 /** A floating pill of icons and a separate black + button, as in the reference. */
-export function TabBar({ state, navigation, onAdd }: BottomTabBarProps & { onAdd: () => void }) {
+export function TabBar({ state, navigation, onAdd }: BottomTabBarProps & { onAdd?: () => void }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -43,7 +44,7 @@ export function TabBar({ state, navigation, onAdd }: BottomTabBarProps & { onAdd
         })}
       </View>
 
-      <Pressable
+      {onAdd ? <Pressable
         accessibilityRole="button"
         accessibilityLabel="New booking"
         onPress={() => {
@@ -52,7 +53,7 @@ export function TabBar({ state, navigation, onAdd }: BottomTabBarProps & { onAdd
         }}
         style={({ pressed }) => [styles.fab, { backgroundColor: theme.ink, transform: [{ scale: pressed ? 0.94 : 1 }] }]}>
         <Plus size={22} strokeWidth={1.8} color={theme.onInk} />
-      </Pressable>
+      </Pressable> : null}
     </View>
   );
 }

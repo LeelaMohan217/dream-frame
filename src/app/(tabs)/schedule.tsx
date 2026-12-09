@@ -8,7 +8,8 @@ import { AvatarStack, IconButton } from '@/components/ui/primitives';
 import { Button, Flag, Label, LiveTag, Segmented, Tag } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
 import { Font, Radius, Space } from '@/constants/theme';
-import { bookings, memberName, today } from '@/data/sample';
+import { memberName, today, type Booking } from '@/data/sample';
+import { useMe } from '@/data/session';
 import { useStudio } from '@/data/store';
 import { useTheme } from '@/hooks/use-theme';
 import { inr, time } from '@/lib/format';
@@ -26,7 +27,7 @@ const dayTitle = (iso: string) =>
 const hours = (mins: number) => (mins % 60 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${mins / 60} hours`);
 
 /** Payments and deliveries that fall due on a day, as small chips. */
-function dueOn(iso: string) {
+function dueOn(bookings: Booking[], iso: string) {
   const out: { id: string; text: string; amount?: string; late: boolean }[] = [];
   for (const b of bookings) {
     for (const m of b.milestones ?? []) if (m.due === iso && !m.paidOn) out.push({ id: `${b.id}-${m.id}`, text: `${b.client} · ${m.label.toLowerCase()}`, amount: inr(m.amountPaise), late: iso < today });
@@ -37,17 +38,18 @@ function dueOn(iso: string) {
 
 export default function CalendarScreen() {
   useStudio();
+  const { owner, visible } = useMe();
   const theme = useTheme();
   const router = useRouter();
   const [mode, setMode] = useState<Mode>('week');
   const [selected, setSelected] = useState(today);
   const [month, setMonth] = useState(today);
 
-  const shoots = allShoots(bookings);
+  const shoots = allShoots(visible);
   const clashList = clashes(shoots);
   const dayShoots = shootsOn(shoots, selected);
   const week = weekOf(selected);
-  const due = dueOn(selected);
+  const due = dueOn(visible, selected);
 
   const now = new Date();
   const nowMins = now.getHours() * 60 + now.getMinutes();
@@ -140,7 +142,7 @@ export default function CalendarScreen() {
             onOpen={open}
           />
         ) : (
-          <FreeDay day={selected} onBook={() => router.push('/booking/new')} />
+          <FreeDay day={selected} onBook={owner ? () => router.push('/booking/new') : undefined} />
         )}
 
         {mode === 'week' && later.length ? (
@@ -342,15 +344,15 @@ function DayTimeline({
   );
 }
 
-function FreeDay({ day, onBook }: { day: string; onBook: () => void }) {
+function FreeDay({ day, onBook }: { day: string; onBook?: () => void }) {
   const theme = useTheme();
   return (
     <View style={[styles.free, { borderColor: theme.textTertiary }]}>
       <Text variant="title">{day < today ? 'Nothing was booked' : 'Free all day'}</Text>
       <Text variant="caption" tone="textSecondary" style={{ textAlign: 'center' }}>
-        {day < today ? 'No shoots on this day.' : 'No shoots and no one away. Good for a new booking.'}
+        {day < today ? 'No shoots on this day.' : onBook ? 'No shoots and no one away. Good for a new booking.' : 'You’re not on any shoot this day.'}
       </Text>
-      {day >= today ? <Button title="New booking" size="sm" onPress={onBook} style={{ marginTop: Space.sm }} /> : null}
+      {day >= today && onBook ? <Button title="New booking" size="sm" onPress={onBook} style={{ marginTop: Space.sm }} /> : null}
     </View>
   );
 }

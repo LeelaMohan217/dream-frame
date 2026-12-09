@@ -7,7 +7,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar, DateBlock, Label, List, ListRow, RowIcon } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
 import { Font, Space, Type } from '@/constants/theme';
-import { bookings, today } from '@/data/sample';
+import { today } from '@/data/sample';
+import { useMe } from '@/data/session';
 import { useStudio } from '@/data/store';
 import { useTheme } from '@/hooks/use-theme';
 import { time } from '@/lib/format';
@@ -22,6 +23,7 @@ const status = { inquiry: 'inquiry', booked: 'booked', shot: 'shot', editing: 'i
 /** Clients, venues, shoots and phone numbers, grouped by what they are. */
 export default function SearchScreen() {
   useStudio();
+  const { visible: bookings, owner } = useMe();
   const theme = useTheme();
   const router = useRouter();
   const [q, setQ] = useState('');
@@ -140,7 +142,7 @@ export default function SearchScreen() {
                   title={<Hl text={b.client} q={needle} />}
                   subtitle={`${b.type} · ${status[b.status]}${b.clientContact?.phone ? ` · ${b.clientContact.phone}` : ''}`}
                   chevron
-                  onPress={() => open(`/booking/${b.id}`)}
+                  onPress={() => open(owner ? `/booking/${b.id}` : `/shoot/${b.functions[0].id}`)}
                 />
               ))}
             </List>

@@ -11,6 +11,7 @@ import { Text } from '@/components/ui/text';
 import { Font, Space } from '@/constants/theme';
 import { bookings, joinRequests, team, today, type Member } from '@/data/sample';
 import { answerJoin, useStudio } from '@/data/store';
+import { useMe } from '@/data/session';
 import { useTheme } from '@/hooks/use-theme';
 import { allShoots, dayState, weekOf } from '@/lib/schedule';
 
@@ -18,9 +19,9 @@ const ROLE: Record<Member['role'], string> = { owner: 'Owner', shooter: 'Shooter
 const parse = (iso: string) => new Date(`${iso}T00:00:00`);
 const short = (iso: string) => parse(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 const wd = (iso: string) => parse(iso).toLocaleDateString('en-IN', { weekday: 'short' });
-const ME = 'asha';
 
 export default function TeamScreen() {
+  const ME = useMe().member?.id;
   useStudio();
   const theme = useTheme();
   const router = useRouter();

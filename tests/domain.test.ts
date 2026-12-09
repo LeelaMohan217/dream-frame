@@ -2,7 +2,8 @@ import { eq, report, suite } from './harness.ts';
 import { daysBetween, inrShort, shootCountdown, time } from '../src/lib/format.ts';
 import { reminderText, waNumber, whatsappUrl } from '../src/lib/whatsapp.ts';
 import { collected, dues, fyLabel, monthRange, sum } from '../src/lib/ledger.ts';
-import type { Booking } from '../src/data/sample.ts';
+import { bookings as sampleBookings, type Booking } from '../src/data/sample.ts';
+import { scoped, sameNumber } from '../src/lib/access.ts';
 import { addMonths, clashes, freeGaps, monthGrid, weekOf, weekStart } from '../src/lib/schedule.ts';
 
 suite('time');
@@ -70,5 +71,20 @@ eq('collected in December', collected(books, ...monthRange('2026-12-08')), { pai
 eq('month range in a leap February', monthRange('2028-02-10'), ['2028-02-01', '2028-02-29']);
 eq('FY from December', fyLabel('2026-12-08'), '26–27');
 eq('FY from March', fyLabel('2027-03-31'), '26–27');
+
+suite('access');
+const asShooter = scoped(sampleBookings, { id: 'kiran', role: 'shooter' });
+const asEditor = scoped(sampleBookings, { id: 'meera', role: 'editor' });
+const money = (bs: Booking[]) => bs.some((b) => b.pricePaise || b.paidPaise || b.milestones || b.extras || b.paymentDue);
+eq('owner sees everything', scoped(sampleBookings, { id: 'asha', role: 'owner' }).length, sampleBookings.length);
+eq('shooters never get money', money(asShooter), false);
+eq('editors never get money', money(asEditor), false);
+eq('shooters only get their own functions', asShooter.every((b) => b.functions.every((f) => f.crew.includes('kiran'))), true);
+eq('shooters get no deliverables', asShooter.some((b) => b.deliverables), false);
+eq('no inquiries for crew', [...asShooter, ...asEditor].some((b) => b.status === 'inquiry'), false);
+eq('editors see the editing queue', asEditor.some((b) => b.status === 'editing'), true);
+eq('the original keeps its money', sampleBookings.some((b) => b.pricePaise > 0), true);
+eq('numbers match without +91', sameNumber('+91 98450 00000', '9845000000'), true);
+eq('short numbers never match', sameNumber('12345', '12345'), false);
 
 process.exit(report() ? 1 : 0);

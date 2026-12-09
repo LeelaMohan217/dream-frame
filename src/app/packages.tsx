@@ -1,17 +1,23 @@
 import { Plus } from 'lucide-react-native';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Button, Chip, Label, List, ListRow, Sheet } from '@/components/ui/kit';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Text } from '@/components/ui/text';
-import { Font, Space } from '@/constants/theme';
+import { Font, Space, Type } from '@/constants/theme';
 import { packages } from '@/data/sample';
+import { addPackage, useStudio } from '@/data/store';
+import { toPaise } from '@/components/sheets/money';
 import { useTheme } from '@/hooks/use-theme';
 import { inr } from '@/lib/format';
 
 /** Owner only. Picking one on a new booking fills in the price, split and deliverables. */
 export default function PackagesScreen() {
+  useStudio();
   const theme = useTheme();
+  const [adding, setAdding] = useState(false);
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
       <ScreenHeader title="Packages" />
@@ -57,14 +63,70 @@ export default function PackagesScreen() {
             </View>
           </View>
         ))}
-        <View style={[styles.add, { borderColor: theme.textTertiary }]}>
+        {packages.length === 0 ? (
+          <Text tone="textSecondary" style={{ textAlign: 'center', marginVertical: Space.lg }}>
+            No packages yet.
+          </Text>
+        ) : null}
+        <Pressable accessibilityRole="button" onPress={() => setAdding(true)} style={[styles.add, { borderColor: theme.textTertiary }]}>
           <Plus size={15} strokeWidth={1.8} color={theme.textSecondary} />
           <Text tone="textSecondary" style={{ fontFamily: Font.medium, fontSize: 13.5 }}>
             New package
           </Text>
-        </View>
+        </Pressable>
       </ScrollView>
+      <NewPackageSheet visible={adding} onClose={() => setAdding(false)} />
     </SafeAreaView>
+  );
+}
+
+const SPLITS = [
+  { label: '50 / 50', split: [{ label: 'Advance', pct: 50 }, { label: 'Delivery', pct: 50 }] },
+  { label: '33 / 45 / 22', split: [{ label: 'Advance', pct: 33 }, { label: 'Event day', pct: 45 }, { label: 'Delivery', pct: 22 }] },
+  { label: 'Full upfront', split: [{ label: 'Full on booking', pct: 100 }] },
+];
+
+/** Name, price, how the money comes in, and what the client gets. */
+function NewPackageSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const theme = useTheme();
+  const [name, setName] = useState('');
+  const [price, setPrice] = useState('');
+  const [split, setSplit] = useState(0);
+  const [includes, setIncludes] = useState('');
+  const ok = name.trim().length > 1 && toPaise(price) > 0;
+  const input = (value: string, set: (v: string) => void, placeholder: string, numeric?: boolean) => (
+    <TextInput
+      value={value}
+      onChangeText={set}
+      placeholder={placeholder}
+      placeholderTextColor={theme.textTertiary}
+      keyboardType={numeric ? 'number-pad' : 'default'}
+      style={[Type.body, { color: theme.text, padding: 0, outlineStyle: 'none' } as object]}
+    />
+  );
+  const save = () => {
+    const items = includes.split(',').map((x) => x.trim()).filter(Boolean);
+    addPackage({ id: `p${Date.now()}`, name: name.trim(), pricePaise: toPaise(price), summary: items[0] ?? '', split: SPLITS[split].split, includes: items });
+    setName('');
+    setPrice('');
+    setIncludes('');
+    onClose();
+  };
+  return (
+    <Sheet visible={visible} onClose={onClose} title="New package">
+      <List style={{ marginTop: Space.md }}>
+        <ListRow title={input(name, setName, 'Name, e.g. Wedding · Full')} />
+        <ListRow title={input(price, (t) => setPrice(t.replace(/[^\d]/g, '')), 'Price in ₹', true)} />
+        <ListRow last title={input(includes, setIncludes, 'Includes, comma separated')} />
+      </List>
+      <Label>Payment split</Label>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        {SPLITS.map((x, i) => (
+          <Chip key={x.label} label={x.label} on={split === i} onPress={() => setSplit(i)} />
+        ))}
+      </View>
+      <Button title="Add package" disabled={!ok} onPress={save} style={{ marginTop: Space.lg }} />
+    </Sheet>
   );
 }
 
