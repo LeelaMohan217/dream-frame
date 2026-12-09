@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
-import { Plus, X } from 'lucide-react-native';
+import { CalendarDays, Plus, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { DatePicker } from '@/components/sheets/date-picker';
 import { toPaise } from '@/components/sheets/money';
 import { Chip, Label, List, ListRow, Segmented } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
@@ -36,9 +37,12 @@ export default function NewBookingScreen() {
   const [type, setType] = useState('Wedding');
   const [quote, setQuote] = useState('');
   const [notes, setNotes] = useState('');
-  const [fns, setFns] = useState<Draft[]>([{ key: 'f0', name: 'Wedding', date: addDays(today, 30) }]);
+  const [fns, setFns] = useState<Draft[]>([{ key: 'f0', name: 'Wedding', date: today }]);
 
   const shoots = allShoots(bookings);
+  // Which function's date the calendar is open for.
+  const [picking, setPicking] = useState<number | null>(null);
+  const booked = new Set(shoots.filter((s) => !s.tentative).map((s) => s.fn.date));
   /** Who else is shooting that day, and who on the team is still free. */
   const clash = (date: string) => {
     const taken = shoots.filter((s) => !s.tentative && s.fn.date === date);
@@ -128,6 +132,14 @@ export default function NewBookingScreen() {
                     <Pressable hitSlop={6} onPress={() => { tapped(); setFns((xs) => xs.map((x, j) => (j === i ? { ...x, date: addDays(x.date, 1) } : x))); }}>
                       <Text tone="textTertiary">›</Text>
                     </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Pick the date on a calendar"
+                      hitSlop={6}
+                      onPress={() => { tapped(); setPicking(i); }}
+                      style={styles.calBtn}>
+                      <CalendarDays size={16} strokeWidth={1.7} color={theme.text} />
+                    </Pressable>
                   </View>
                   <View style={{ flex: 1, gap: 2 }}>
                     <TextInput
@@ -177,6 +189,18 @@ export default function NewBookingScreen() {
           </Text>
         </ScrollView>
       </KeyboardAvoidingView>
+      <DatePicker
+        visible={picking !== null}
+        title="Pick the date"
+        value={picking !== null ? fns[picking]?.date ?? today : today}
+        busy={(d) => booked.has(d)}
+        onClose={() => setPicking(null)}
+        onPick={(date) => {
+          const i = picking;
+          setPicking(null);
+          if (i !== null) setFns((xs) => xs.map((x, j) => (j === i ? { ...x, date } : x)));
+        }}
+      />
     </SafeAreaView>
   );
 }
@@ -224,5 +248,6 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   fn: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth },
   dateStep: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  calBtn: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center', marginLeft: 2 },
   add: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 12 },
 });
