@@ -17,6 +17,9 @@ export function NextShootCard({
   timeLabel,
   venue,
   crew,
+  onCallSheet,
+  onCall,
+  onDirections,
 }: {
   when: string;
   /** In progress: the badge gets a dot. */
@@ -26,6 +29,9 @@ export function NextShootCard({
   timeLabel: string;
   venue: string;
   crew: string[];
+  onCallSheet?: () => void;
+  onCall?: () => void;
+  onDirections?: () => void;
 }) {
   const theme = useTheme();
   return (
@@ -61,9 +67,9 @@ export function NextShootCard({
           ))}
         </View>
         <View style={styles.actions}>
-          <Round icon={<Phone size={16} strokeWidth={1.7} color={theme.onInk} />} label="Call client" />
-          <Round icon={<Navigation size={16} strokeWidth={1.7} color={theme.onInk} />} label="Directions" />
-          <Pressable style={[styles.primary, { backgroundColor: theme.onInk }]}>
+          <Round icon={<Phone size={16} strokeWidth={1.7} color={theme.onInk} />} label="Call client" onPress={onCall} />
+          <Round icon={<Navigation size={16} strokeWidth={1.7} color={theme.onInk} />} label="Directions" onPress={onDirections} />
+          <Pressable accessibilityRole="button" onPress={onCallSheet} style={[styles.primary, { backgroundColor: theme.onInk }]}>
             <Text variant="micro" style={{ color: theme.ink, fontSize: 12 }}>
               Call sheet
             </Text>
@@ -74,9 +80,9 @@ export function NextShootCard({
   );
 }
 
-function Round({ icon, label }: { icon: React.ReactNode; label: string }) {
+function Round({ icon, label, onPress }: { icon: React.ReactNode; label: string; onPress?: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} style={styles.round}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.round}>
       {icon}
     </Pressable>
   );

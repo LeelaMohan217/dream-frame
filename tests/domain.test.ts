@@ -1,5 +1,7 @@
 import { eq, report, suite } from './harness.ts';
 import { daysBetween, inrShort, shootCountdown, time } from '../src/lib/format.ts';
+import { reminderText, waNumber, whatsappUrl } from '../src/lib/whatsapp.ts';
+import { addMonths, clashes, freeGaps, monthGrid, weekOf, weekStart } from '../src/lib/schedule.ts';
 
 suite('time');
 eq('morning', time('09:05'), '9:05 AM');
@@ -24,5 +26,27 @@ eq('later today, minutes', shootCountdown(T, '18:00', '23:00', T, 17 * 60 + 15),
 eq('tomorrow', shootCountdown('2026-12-09', '16:00', '23:00', T, 600), { label: 'Tomorrow', live: false });
 eq('this week', shootCountdown('2026-12-11', '16:00', '23:00', T, 600), { label: 'Fri · in 3 days', live: false });
 eq('further out', shootCountdown('2026-12-24', '16:00', '23:00', T, 600), { label: '24 Dec · in 16 days', live: false });
+
+
+suite('calendar');
+eq('week starts on Monday', weekStart('2026-12-09'), '2026-12-07');
+eq('Sunday belongs to the week before', weekStart('2026-12-13'), '2026-12-07');
+eq('a week has seven days', weekOf('2026-12-09').length, 7);
+eq('month grid starts on the Monday before the 1st', monthGrid('2026-12-15')[0], '2026-11-30');
+eq('month grid has six rows', monthGrid('2026-12-15').length, 42);
+eq('next month across a year end', addMonths('2026-12-20', 1), '2027-01-01');
+
+const shoot = (id: string, start: string, end: string, crew: string[], tentative = false) =>
+  ({ booking: { id } as never, fn: { id, name: id, date: T, start, end, venue: '', crew }, tentative });
+eq('free gaps around a shoot', freeGaps([shoot('a', '09:00', '12:00', [])]), [{ start: '12:00', end: '23:00', mins: 660 }]);
+eq('tentative shoots leave the day free', freeGaps([shoot('a', '09:00', '12:00', [], true)]).length, 1);
+eq('overlapping crew is a clash', clashes([shoot('a', '18:00', '22:00', ['kiran']), shoot('b', '21:00', '23:00', ['kiran'])]).length, 1);
+eq('back-to-back is not a clash', clashes([shoot('a', '09:00', '12:00', ['kiran']), shoot('b', '12:00', '14:00', ['kiran'])]).length, 0);
+
+suite('whatsapp');
+eq('adds 91 to a 10-digit number', waNumber('98860 24680'), '919886024680');
+eq('keeps a number that has it', waNumber('+91 98860 24680'), '919886024680');
+eq('overdue tone', reminderText({ name: 'Ananya', amount: '₹75,000', due: '3 Dec', tone: 'overdue', what: 'the gala', upi: 'x@upi', from: 'Asha' }).startsWith('Hi Ananya, the payment of ₹75,000 for the gala was due on 3 Dec'), true);
+eq('encodes the message', whatsappUrl('+91 98860 24680', 'Hi Riya, ₹2,00,000 due'), 'https://wa.me/919886024680?text=Hi%20Riya%2C%20%E2%82%B92%2C00%2C000%20due');
 
 process.exit(report() ? 1 : 0);

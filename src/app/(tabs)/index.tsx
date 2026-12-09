@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
-import { Bell, CalendarDays, Clock4, Search, SlidersHorizontal } from 'lucide-react-native';
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Bell, Clock4, Search } from 'lucide-react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ACTION_ICONS } from '@/components/alerts/icons';
@@ -10,11 +10,13 @@ import { NextShootCard } from '@/components/home/next-shoot-card';
 import { NoShootCard } from '@/components/home/no-shoot-card';
 import { ScheduleCard } from '@/components/home/schedule-card';
 import { IconButton, SectionHeader, Surface } from '@/components/ui/primitives';
+import { Avatar } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
-import { Font, Radius, Space, Type } from '@/constants/theme';
+import { Font, Radius, Space } from '@/constants/theme';
 import { activity, bookings, joinRequests, memberName, today } from '@/data/sample';
 import { actionItems } from '@/lib/attention';
 import { useTheme } from '@/hooks/use-theme';
+import { call, directions } from '@/lib/contact';
 import { longDate, shootCountdown, time } from '@/lib/format';
 
 export default function HomeScreen() {
@@ -60,19 +62,19 @@ export default function HomeScreen() {
             <Text variant="largeTitle">Welcome, Asha</Text>
           </View>
           <IconButton icon={Bell} label="Alerts" dot={hasUnread} onPress={() => router.push('/alerts')} />
-          <IconButton icon={CalendarDays} label="Calendar" />
+          <Pressable accessibilityRole="button" accessibilityLabel="Profile" onPress={() => router.push('/profile')}>
+            <Avatar name="Asha" size={40} />
+          </Pressable>
         </View>
 
-        {/* Search */}
-        <View style={[styles.search, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+        {/* Search opens its own screen, with recent searches and grouped results. */}
+        <Pressable
+          accessibilityRole="search"
+          onPress={() => router.push('/search')}
+          style={[styles.search, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <Search size={16} strokeWidth={1.6} color={theme.textTertiary} />
-          <TextInput
-            placeholder="Search bookings, clients, venues…"
-            placeholderTextColor={theme.textTertiary}
-            style={[Type.body, styles.searchInput, { color: theme.text }]}
-          />
-          <SlidersHorizontal size={16} strokeWidth={1.6} color={theme.textSecondary} />
-        </View>
+          <Text tone="textTertiary">Search bookings, clients, venues…</Text>
+        </Pressable>
 
         {next && countdown ? (
           <NextShootCard
@@ -83,9 +85,12 @@ export default function HomeScreen() {
             venue={next.fn.venue}
             timeLabel={`${time(next.fn.start)} – ${time(next.fn.end)}`}
             crew={next.fn.crew.map(memberName)}
+            onCallSheet={() => router.push(`/shoot/${next.fn.id}`)}
+            onCall={next.booking.clientContact ? () => call(next.booking.clientContact!.phone) : undefined}
+            onDirections={() => directions(`${next.fn.venue}, ${next.booking.city}`)}
           />
         ) : (
-          <NoShootCard inquiries={inquiries.length} />
+          <NoShootCard inquiries={inquiries.length} onAdd={() => router.push('/booking/new')} />
         )}
 
         {/* The rest of today. Hidden on a day with nothing else on it. */}
@@ -105,6 +110,7 @@ export default function HomeScreen() {
                     crew={fn.crew.map(memberName)}
                     timeLabel={`${time(fn.start)} – ${time(fn.end)}`}
                     done={done}
+                    onPress={() => router.push(`/shoot/${fn.id}`)}
                   />
                 );
               })}
@@ -113,14 +119,14 @@ export default function HomeScreen() {
         ) : null}
 
         {/* Upcoming bookings */}
-        <SectionHeader title="Upcoming" action="See all" />
+        <SectionHeader title="Upcoming" action="See all" onAction={() => router.push('/bookings')} />
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           style={styles.bleed}
           contentContainerStyle={styles.strip}>
           {upcoming.map((b) => (
-            <BookingCard key={b.id} booking={b} />
+            <BookingCard key={b.id} booking={b} onPress={() => router.push(`/booking/${b.id}`)} />
           ))}
         </ScrollView>
 
@@ -170,7 +176,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Space.lg,
     marginBottom: Space.md,
   },
-  searchInput: { flex: 1, minWidth: 0, paddingVertical: 0, outlineStyle: 'none' } as object,
   bleed: { marginHorizontal: -Space.xl },
   strip: { paddingHorizontal: Space.xl, gap: Space.sm },
   footerNote: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, marginTop: Space.xl },
