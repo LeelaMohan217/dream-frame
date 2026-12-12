@@ -50,8 +50,10 @@ export function TabBar({ state, navigation, onAdd }: BottomTabBarProps & { onAdd
           if (!focused) navigation.navigate(route.name);
         }}
         style={styles.tab}>
-        {/* The active tab: a solid icon on a soft pill, as WhatsApp does. */}
-        <View style={[styles.pill, focused && { backgroundColor: theme.pill }]}>
+        {/* The active tab: a solid icon on a soft pill, as WhatsApp does.
+            collapsable={false} keeps Android from flattening the inactive pill
+            away; rebuilt on focus, it came back square, without its radius. */}
+        <View collapsable={false} style={[styles.pill, { backgroundColor: focused ? theme.pill : 'transparent' }]}>
           {focused ? <Solid color={theme.text} cut={theme.pill} /> : <Icon size={22} strokeWidth={1.7} color={color} />}
         </View>
         <Text style={[styles.label, { color, fontFamily: focused ? Font.medium : Font.regular }]} numberOfLines={1}>
@@ -97,7 +99,7 @@ const styles = StyleSheet.create({
   },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, minHeight: 50 },
   label: { fontSize: 11, lineHeight: 14 },
-  pill: { width: 56, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  pill: { width: 56, height: 30, borderRadius: 15, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   add: {
     width: 50,
     height: 50,
