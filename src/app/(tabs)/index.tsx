@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Bell, Search } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { BackHandler, Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { BackHandler, Keyboard, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ACTION_ICONS } from '@/components/alerts/icons';
@@ -17,7 +17,7 @@ import { SearchResults } from '@/components/search/search-results';
 import { Font, Radius, Space, Type } from '@/constants/theme';
 import { activity, bookings, joinRequests, memberName, today } from '@/data/sample';
 import { actionItems } from '@/lib/attention';
-import { useStudio } from '@/data/store';
+import { refresh, useStudio } from '@/data/store';
 import { useMe } from '@/data/session';
 import { EditorHome } from '@/components/home/editor-home';
 import { SetupCard } from '@/components/home/setup-card';
@@ -60,6 +60,13 @@ function OwnerHome({ name }: { name: string }) {
     return () => sub.remove();
   }, [searching]);
 
+  // Pull the panel down to fetch the studio again.
+  const [pulling, setPulling] = useState(false);
+  const pull = () => {
+    setPulling(true);
+    void refresh().finally(() => setPulling(false));
+  };
+
   const now = new Date();
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
   const nowHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -91,7 +98,8 @@ function OwnerHome({ name }: { name: string }) {
 
   return (
     <SafeAreaView edges={['top']} style={[styles.safe, { backgroundColor: theme.background }]}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      {/* Greeting and search stay put; everything below scrolls in the panel under them. */}
+      <View style={styles.top}>
         {/* Header, tucked away while searching to give results the room. */}
         {searching ? null : (
           <View style={styles.header}>
@@ -137,7 +145,15 @@ function OwnerHome({ name }: { name: string }) {
             </Pressable>
           ) : null}
         </View>
+      </View>
 
+      <View style={[styles.panel, { backgroundColor: theme.raised, borderColor: theme.border }]}>
+        <View style={[styles.grabber, { backgroundColor: theme.track }]} />
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          refreshControl={<RefreshControl refreshing={pulling} onRefresh={pull} tintColor={theme.textSecondary} colors={[theme.ink]} progressBackgroundColor={theme.raised} />}>
         {searching ? (
           <SearchResults q={q} setQ={setQ} />
         ) : (
@@ -218,13 +234,24 @@ function OwnerHome({ name }: { name: string }) {
             ) : null}
           </>
         )}
-      </ScrollView>
+        </ScrollView>
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
+  top: { paddingHorizontal: Space.xl, paddingTop: Space.sm },
+  panel: {
+    flex: 1,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: 0,
+    overflow: 'hidden',
+  },
+  grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, marginTop: 8, marginBottom: 2 },
   content: {
     paddingHorizontal: Space.xl,
     paddingTop: Space.sm,
