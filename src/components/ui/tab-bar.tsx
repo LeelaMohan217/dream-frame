@@ -54,7 +54,7 @@ export function TabBar({ state, navigation, onAdd }: BottomTabBarProps & { onAdd
   };
 
   return (
-    <View style={[styles.bar, { backgroundColor: theme.raised, borderTopColor: theme.border, paddingBottom: Math.max(insets.bottom, 10) }]}>
+    <View style={[styles.bar, { backgroundColor: theme.background, borderTopColor: theme.border, paddingBottom: Math.max(insets.bottom, 10) }]}>
       {onAdd ? (
         <>
           {tabs.slice(0, half).map(tab)}

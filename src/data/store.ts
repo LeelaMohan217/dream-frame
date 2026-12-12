@@ -23,6 +23,8 @@ import {
 import { humanError } from '@/lib/errors';
 import { isUuid, newId } from '@/lib/id';
 import { splitAmounts } from '@/lib/ledger';
+import type { RealtimeChannel } from '@supabase/supabase-js';
+
 import { live, supabase } from '@/lib/supabase';
 
 /**
@@ -106,6 +108,28 @@ let fetcher: (() => Promise<() => void>) | null = null;
 export function setFetcher(f: typeof fetcher) {
   fetcher = f;
   clearTimeout(timer);
+  listen(!!f);
+}
+
+/**
+ * Teammates' changes, live. Supabase Realtime tells us when a row we may read
+ * changes (RLS decides, so a shooter hears only about their own shoots, and
+ * nobody but the owner about money); we then fetch the studio again, debounced,
+ * the same way our own saves do. Tables join the realtime publication in
+ * migration 0010; until it runs this simply hears nothing.
+ */
+let channel: RealtimeChannel | null = null;
+function listen(on: boolean) {
+  if (!live) return;
+  if (channel) {
+    void supabase.removeChannel(channel);
+    channel = null;
+  }
+  if (!on) return;
+  channel = supabase
+    .channel('studio')
+    .on('postgres_changes', { event: '*', schema: 'public' }, () => scheduleRefresh(600))
+    .subscribe();
 }
 
 let timer: ReturnType<typeof setTimeout> | undefined;

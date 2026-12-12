@@ -60,7 +60,7 @@ function OwnerHome({ name }: { name: string }) {
     return () => sub.remove();
   }, [searching]);
 
-  // Pull the panel down to fetch the studio again.
+  // Pulling down fetches again: a fallback, as teammates' changes arrive live.
   const [pulling, setPulling] = useState(false);
   const pull = () => {
     setPulling(true);
@@ -98,7 +98,7 @@ function OwnerHome({ name }: { name: string }) {
 
   return (
     <SafeAreaView edges={['top']} style={[styles.safe, { backgroundColor: theme.background }]}>
-      {/* Greeting and search stay put; everything below scrolls in the panel under them. */}
+      {/* Greeting and search stay put; everything below scrolls under them. */}
       <View style={styles.top}>
         {/* Header, tucked away while searching to give results the room. */}
         {searching ? null : (
@@ -147,8 +147,7 @@ function OwnerHome({ name }: { name: string }) {
         </View>
       </View>
 
-      <View style={[styles.panel, { backgroundColor: theme.raised, borderColor: theme.border }]}>
-        <View style={[styles.grabber, { backgroundColor: theme.track }]} />
+      <View style={styles.panel}>
         <ScrollView
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
@@ -243,15 +242,7 @@ function OwnerHome({ name }: { name: string }) {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   top: { paddingHorizontal: Space.xl, paddingTop: Space.sm },
-  panel: {
-    flex: 1,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderBottomWidth: 0,
-    overflow: 'hidden',
-  },
-  grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, marginTop: 8, marginBottom: 2 },
+  panel: { flex: 1 },
   content: {
     paddingHorizontal: Space.xl,
     paddingTop: Space.sm,
