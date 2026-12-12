@@ -1,11 +1,14 @@
-import { useState, type ReactNode } from 'react';
-import { ActivityIndicator, StyleSheet, View, type ScrollViewProps } from 'react-native';
+import type { ReactNode } from 'react';
+import { StyleSheet, View, type ScrollViewProps } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
+  cancelAnimation,
+  Easing,
   useAnimatedProps,
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
+  withRepeat,
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
@@ -34,21 +37,24 @@ export function PullScroll({
   ...scroll
 }: Omit<ScrollViewProps, 'refreshControl' | 'onScroll'> & { onRefresh: () => Promise<unknown>; children: ReactNode }) {
   const theme = useTheme();
-  const [refreshing, setRefreshing] = useState(false);
   const top = useSharedValue(0);
   const pull = useSharedValue(0);
   const base = useSharedValue(0);
   const busy = useSharedValue(false);
+  const spin = useSharedValue(0);
 
   const done = () => {
     busy.value = false;
+    cancelAnimation(spin);
+    spin.value = 0;
     pull.value = withTiming(0, { duration: 220 });
-    setRefreshing(false);
   };
   const start = () => {
     tapped();
-    setRefreshing(true);
-    void onRefresh().finally(done);
+    spin.value = withRepeat(withTiming(360, { duration: 800, easing: Easing.linear }), -1);
+    // Spin at least a moment, so a quick fetch still reads as a refresh.
+    const pause = new Promise((r) => setTimeout(r, 600));
+    void Promise.allSettled([onRefresh(), pause]).then(done);
   };
 
   const onScroll = useAnimatedScrollHandler((e) => {
@@ -87,15 +93,16 @@ export function PullScroll({
   const moved = useAnimatedStyle(() => ({ transform: [{ translateY: pull.value }] }));
   const gap = useAnimatedStyle(() => ({ height: pull.value, opacity: Math.min(1, pull.value / 32) }));
   const ring = useAnimatedProps(() => ({
-    strokeDashoffset: RING * (1 - Math.min(1, pull.value / TRIGGER) * 0.85),
+    // Full arc while refreshing, so the ring keeps the size and weight it had while pulling.
+    strokeDashoffset: RING * (1 - (busy.value ? 1 : Math.min(1, pull.value / TRIGGER)) * 0.8),
   }));
+  const turning = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value}deg` }] }));
 
   return (
     <View style={styles.fill}>
       <Animated.View style={[styles.gap, gap]} pointerEvents="none">
-        {refreshing ? (
-          <ActivityIndicator size="small" color={theme.text} />
-        ) : (
+        {/* One ring for both: drawn by the pull, then spun while refreshing. */}
+        <Animated.View style={turning}>
           <Svg width={28} height={28} viewBox="0 0 28 28">
             <AnimatedCircle
               cx={14}
@@ -110,7 +117,7 @@ export function PullScroll({
               transform="rotate(-90 14 14)"
             />
           </Svg>
-        )}
+        </Animated.View>
       </Animated.View>
       <GestureDetector gesture={pan}>
         <Animated.View style={[styles.fill, moved]}>
