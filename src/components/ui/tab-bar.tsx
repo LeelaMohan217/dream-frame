@@ -1,19 +1,23 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { CalendarDays, Camera, CircleUserRound, House, Plus, UsersRound, type LucideIcon } from 'lucide-react-native';
+import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CalendarFilled, CameraFilled, HomeFilled, ProfileFilled, TeamFilled } from '@/components/ui/tab-icons';
 import { Text } from '@/components/ui/text';
 import { Font } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { tapped } from '@/lib/haptics';
 
-const ICONS: Record<string, { icon: LucideIcon; label: string }> = {
-  index: { icon: House, label: 'Home' },
-  schedule: { icon: CalendarDays, label: 'Schedule' },
-  bookings: { icon: Camera, label: 'Bookings' },
-  team: { icon: UsersRound, label: 'Team' },
-  me: { icon: CircleUserRound, label: 'Profile' },
+type Filled = (p: { color: string; cut: string; size?: number }) => ReactElement;
+
+const ICONS: Record<string, { icon: LucideIcon; filled: Filled; label: string }> = {
+  index: { icon: House, filled: HomeFilled, label: 'Home' },
+  schedule: { icon: CalendarDays, filled: CalendarFilled, label: 'Schedule' },
+  bookings: { icon: Camera, filled: CameraFilled, label: 'Bookings' },
+  team: { icon: UsersRound, filled: TeamFilled, label: 'Team' },
+  me: { icon: CircleUserRound, filled: ProfileFilled, label: 'Profile' },
 };
 
 /**
@@ -33,6 +37,7 @@ export function TabBar({ state, navigation, onAdd }: BottomTabBarProps & { onAdd
   const tab = ({ route, i, meta }: (typeof tabs)[number]) => {
     const focused = state.index === i;
     const Icon = meta.icon;
+    const Solid = meta.filled;
     const color = focused ? theme.text : theme.textTertiary;
     return (
       <Pressable
@@ -45,7 +50,10 @@ export function TabBar({ state, navigation, onAdd }: BottomTabBarProps & { onAdd
           if (!focused) navigation.navigate(route.name);
         }}
         style={styles.tab}>
-        <Icon size={22} strokeWidth={focused ? 2 : 1.7} color={color} />
+        {/* The active tab: a solid icon on a soft pill, as WhatsApp does. */}
+        <View style={[styles.pill, focused && { backgroundColor: theme.pill }]}>
+          {focused ? <Solid color={theme.text} cut={theme.pill} /> : <Icon size={22} strokeWidth={1.7} color={color} />}
+        </View>
         <Text style={[styles.label, { color, fontFamily: focused ? Font.medium : Font.regular }]} numberOfLines={1}>
           {meta.label}
         </Text>
@@ -89,6 +97,7 @@ const styles = StyleSheet.create({
   },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, minHeight: 50 },
   label: { fontSize: 11, lineHeight: 14 },
+  pill: { width: 56, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   add: {
     width: 50,
     height: 50,

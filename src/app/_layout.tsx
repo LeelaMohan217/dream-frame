@@ -8,6 +8,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AuthLinks } from '@/components/auth-links';
 import { Toaster } from '@/components/ui/toast';
@@ -41,6 +42,7 @@ export default function RootLayout() {
 
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <ThemeProvider value={{ ...base, colors: { ...base.colors, background: theme.background } }}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       {/*
@@ -85,5 +87,6 @@ export default function RootLayout() {
       <AuthLinks />
       <Toaster />
     </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }

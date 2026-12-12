@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Bell, Search } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { BackHandler, Keyboard, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { BackHandler, Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ACTION_ICONS } from '@/components/alerts/icons';
@@ -11,6 +11,7 @@ import { NextShootCard } from '@/components/home/next-shoot-card';
 import { NoShootCard } from '@/components/home/no-shoot-card';
 import { ScheduleCard } from '@/components/home/schedule-card';
 import { IconButton, SectionHeader, Surface } from '@/components/ui/primitives';
+import { PullScroll } from '@/components/ui/pull-scroll';
 import { Avatar } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
 import { SearchResults } from '@/components/search/search-results';
@@ -59,13 +60,6 @@ function OwnerHome({ name }: { name: string }) {
     });
     return () => sub.remove();
   }, [searching]);
-
-  // Pulling down fetches again: a fallback, as teammates' changes arrive live.
-  const [pulling, setPulling] = useState(false);
-  const pull = () => {
-    setPulling(true);
-    void refresh().finally(() => setPulling(false));
-  };
 
   const now = new Date();
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
@@ -119,11 +113,12 @@ function OwnerHome({ name }: { name: string }) {
       </View>
 
       <View style={styles.panel}>
-        <ScrollView
+        {/* Pulling down fetches again: a fallback, as teammates' changes arrive live. */}
+        <PullScroll
+          onRefresh={refresh}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          refreshControl={<RefreshControl refreshing={pulling} onRefresh={pull} tintColor={theme.textSecondary} colors={[theme.ink]} progressBackgroundColor={theme.raised} />}>
+          showsVerticalScrollIndicator={false}>
         <View style={styles.searchRow}>
           <View
             style={[
@@ -233,7 +228,7 @@ function OwnerHome({ name }: { name: string }) {
             ) : null}
           </>
         )}
-        </ScrollView>
+        </PullScroll>
       </View>
     </SafeAreaView>
   );

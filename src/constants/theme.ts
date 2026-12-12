@@ -20,6 +20,8 @@ export const Colors = {
     ink: '#141414',
     onInk: '#FFFFFF',
     track: '#DAD9D4',
+    /** Behind the active tab's icon. */
+    pill: '#EEEDEA',
     alert: '#D2402C',
     alertSoft: '#F6DED9',
     /** Done, delivered, saved. */
@@ -43,6 +45,7 @@ export const Colors = {
     ink: '#F2F2F0',
     onInk: '#0E0E0E',
     track: '#2A2A2A',
+    pill: '#262626',
     alert: '#FF6B5A',
     alertSoft: '#331714',
     success: '#4CC98A',
