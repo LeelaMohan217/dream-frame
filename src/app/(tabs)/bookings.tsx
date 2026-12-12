@@ -279,7 +279,7 @@ function EditingPipeline({ list, onOpen }: { list: Booking[]; onOpen: (b: Bookin
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: Space.xl, paddingTop: Space.sm, paddingBottom: 140 },
+  content: { paddingHorizontal: Space.xl, paddingTop: Space.sm, paddingBottom: Space.xxl },
   search: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, height: 44, borderRadius: Radius.pill, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: Space.lg, marginBottom: Space.md },
   searchInput: { flex: 1, minWidth: 0, paddingVertical: 0, outlineStyle: 'none' } as object,
   bleed: { marginHorizontal: -Space.xl, flexGrow: 0 },

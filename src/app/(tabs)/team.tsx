@@ -173,7 +173,7 @@ function Key({ fill, border, label }: { fill: string; border?: string; label: st
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: Space.xl, paddingTop: Space.sm, paddingBottom: 140 },
+  content: { paddingHorizontal: Space.xl, paddingTop: Space.sm, paddingBottom: Space.xxl },
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: Space.lg },
   reqAv: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(127,127,127,0.3)', alignItems: 'center', justifyContent: 'center' },
   reqBtn: { flex: 1, height: 40 },

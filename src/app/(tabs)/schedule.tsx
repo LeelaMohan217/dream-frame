@@ -390,7 +390,7 @@ function FreeDay({ day, onBook }: { day: string; onBook?: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: Space.xl, paddingTop: Space.sm, paddingBottom: 140 },
+  content: { paddingHorizontal: Space.xl, paddingTop: Space.sm, paddingBottom: Space.xxl },
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: Space.lg },
   week: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: Space.xs },
   day: { flex: 1, alignItems: 'center', gap: 4, paddingTop: 8, paddingBottom: 7, borderRadius: Radius.md },

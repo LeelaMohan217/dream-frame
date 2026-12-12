@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: Space.xl,
     paddingTop: Space.sm,
-    paddingBottom: 130,
+    paddingBottom: Space.xxl,
   },
   header: {
     flexDirection: 'row',

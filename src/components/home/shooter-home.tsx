@@ -170,7 +170,7 @@ export function ShooterHome({ me, visible }: { me: Member; visible: Booking[] })
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: Space.xl, paddingTop: Space.sm, paddingBottom: 130 },
+  content: { paddingHorizontal: Space.xl, paddingTop: Space.sm, paddingBottom: Space.xxl },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   when: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, height: 24, borderRadius: 12 },
   liveDot: { width: 6, height: 6, borderRadius: 3 },
