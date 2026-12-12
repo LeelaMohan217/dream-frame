@@ -1,3 +1,5 @@
+import type { Href } from 'expo-router';
+
 import type { Booking, JoinRequest } from '@/data/sample';
 
 /**
@@ -20,6 +22,8 @@ export type ActionItem = {
   urgent: boolean;
   /** The verb on the button. */
   action: string;
+  /** The screen that deals with it. */
+  href: Href;
 };
 
 const parse = (iso: string) => new Date(`${iso}T00:00:00`);
@@ -59,6 +63,7 @@ export function actionItems(
         when: dueLabel(today, b.paymentDue),
         urgent: late,
         action: 'Remind',
+        href: { pathname: '/booking/[id]', params: { id: b.id, tab: 'payments' } },
         rank: late ? 0 : 50,
       });
     }
@@ -73,6 +78,7 @@ export function actionItems(
         when: dueLabel(today, b.deliveryDue),
         urgent: late,
         action: 'Open',
+        href: { pathname: '/booking/[id]', params: { id: b.id } },
         rank: late ? 10 : 60,
       });
     }
@@ -89,6 +95,7 @@ export function actionItems(
             when: days(today, f.date) === 0 ? 'Today' : days(today, f.date) === 1 ? 'Tomorrow' : weekday(f.date),
             urgent: soon,
             action: 'Assign',
+            href: { pathname: '/function/[id]', params: { id: f.id, booking: b.id } },
             rank: soon ? 20 : 40,
           });
         }
@@ -104,6 +111,7 @@ export function actionItems(
         when: 'Not replied',
         urgent: false,
         action: 'Reply',
+        href: { pathname: '/booking/[id]', params: { id: b.id } },
         rank: 35,
       });
     }
@@ -118,6 +126,7 @@ export function actionItems(
       when: r.requestedOn === today ? 'Today' : weekday(r.requestedOn),
       urgent: false,
       action: 'Review',
+      href: '/(tabs)/team',
       rank: 30,
     });
   }

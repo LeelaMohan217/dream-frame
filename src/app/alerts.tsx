@@ -1,4 +1,5 @@
 import { CheckCheck } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -37,6 +38,7 @@ export default function AlertsScreen() {
   const ME = useMe().member?.id;
   useStudio();
   const theme = useTheme();
+  const router = useRouter();
   const [filter, setFilter] = useState<Filter>('all');
 
   const actions = actionItems(bookings, joinRequests, today);
@@ -80,7 +82,7 @@ export default function AlertsScreen() {
             {actions.length ? (
               <Surface style={styles.list}>
                 {actions.map((item, i) => (
-                  <ActionRow key={item.id} item={item} last={i === actions.length - 1} />
+                  <ActionRow key={item.id} item={item} last={i === actions.length - 1} onAction={() => router.push(item.href)} />
                 ))}
               </Surface>
             ) : (

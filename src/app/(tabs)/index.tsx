@@ -225,7 +225,7 @@ function OwnerHome({ name }: { name: string }) {
                       meta={item.when}
                       urgent={item.urgent}
                       last={i === xs.length - 1}
-                      onPress={() => router.push('/alerts')}
+                      onPress={() => router.push(item.href)}
                     />
                   ))}
                 </Surface>
