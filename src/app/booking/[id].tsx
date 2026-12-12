@@ -1,19 +1,19 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { BookOpen, ChevronLeft, Receipt, Trash2, Users, Clapperboard, Image as ImageIcon, MessageCircle, Navigation, PenLine, Phone, Plus, UserRound } from 'lucide-react-native';
+import { BookOpen, ChevronLeft, Receipt, Trash2, Users, Clapperboard, Image as ImageIcon, MessageCircle, Navigation, PenLine, Phone, Plus, UserRound, Check as CheckIcon } from 'lucide-react-native';
 import { useState } from 'react';
 
 import { ConfirmSheet, DeliverSheet } from '@/components/sheets/booking';
-import { BookingDetailsSheet, ExpenseSheet, FeeSheet, PayCrewSheet } from '@/components/sheets/ledger';
+import { BookingDetailsSheet, ContactSheet, ExpenseSheet, FeeSheet, PayCrewSheet } from '@/components/sheets/ledger';
 import { RecordPaymentSheet, ReminderSheet } from '@/components/sheets/money';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AvatarStack, IconButton } from '@/components/ui/primitives';
-import { Bar, Button, Check, Chip, DateBlock, Flag, Label, List, ListRow, LiveTag, RowIcon, Segmented, Sheet, Tag } from '@/components/ui/kit';
+import { Avatar, Bar, Button, Check, Chip, DateBlock, Flag, Label, List, ListRow, LiveTag, RoundIcon, RowIcon, Segmented, Sheet } from '@/components/ui/kit';
 import { ConfirmDelete } from '@/components/ui/confirm';
 import { Text } from '@/components/ui/text';
 import { Font, Radius, Space, Type } from '@/constants/theme';
-import { booking as findBooking, crewPayments, memberName, team, today, type Booking, type Deliverable, type Expense, type Fn } from '@/data/sample';
+import { booking as findBooking, crewPayments, memberName, team, today, type Booking, type BookingContact, type Deliverable, type Expense, type Fn } from '@/data/sample';
 import { addShot, deleteBooking, removeExpense, toggleShot, useStudio } from '@/data/store';
 import { useMe } from '@/data/session';
 import { useTheme } from '@/hooks/use-theme';
@@ -110,19 +110,13 @@ export default function BookingScreen() {
           </>
         ) : (
           <>
-            <View style={{ flexDirection: 'row', gap: 6, marginBottom: 6 }}>
-              <Tag
-                label={STATUS_LABEL[b.status]}
-                tone={b.status === 'delivered' ? 'success' : b.status === 'cancelled' ? 'alert' : undefined}
-                ink={b.status !== 'inquiry'}
-                dashed={b.status === 'inquiry'}
-              />
-              <Tag label={b.type} />
+            {/* The name, with its status beside it; a long name pushes the badge to the next line. */}
+            <View style={styles.nameRow}>
+              <Text style={styles.name}>{b.client}</Text>
+              <StatusBadge status={b.status} />
             </View>
-            <Text style={styles.name}>{b.client}</Text>
-            <Text variant="caption" tone="textSecondary" style={{ marginTop: 2, fontSize: 13 }}>
-              {b.functions.length > 1 ? `${b.functions.length} functions · ` : ''}
-              {span(b)} · {b.city}
+            <Text tone="textSecondary" style={{ marginTop: 4, fontSize: 14 }}>
+              {[b.type, b.functions.length > 1 ? `${b.functions.length} functions` : '', span(b), b.city].filter(Boolean).join(' · ')}
             </Text>
             <View style={styles.acts}>
               <Action icon={Phone} label="Call" onPress={phone ? () => call(phone) : undefined} />
@@ -158,7 +152,7 @@ export default function BookingScreen() {
             chevron
             left={<UserRound size={16} strokeWidth={1.8} color={theme.textSecondary} />}
             title={b.client}
-            subtitle={[b.clientContact?.phone, b.city].filter(Boolean).join(' · ') || 'Client name, phone and city'}
+            subtitle={b.city || 'Booking name and city'}
             onPress={() => {
               setEditing(false);
               // iOS shows one sheet at a time: open the next once this one has gone.
@@ -232,6 +226,87 @@ function Action({ icon: Icon, label, onPress }: { icon: typeof Phone; label: str
   );
 }
 
+const BADGE: Record<Booking['status'], { tone?: 'success' | 'warning' | 'alert'; ink?: boolean; dashed?: boolean }> = {
+  inquiry: { dashed: true },
+  booked: { tone: 'success' },
+  shot: { tone: 'warning' },
+  editing: { tone: 'warning' },
+  delivered: { ink: true },
+  cancelled: { tone: 'alert' },
+};
+
+/** The booking's status as a small badge beside its name. */
+function StatusBadge({ status }: { status: Booking['status'] }) {
+  const theme = useTheme();
+  const look = BADGE[status];
+  const color = look.tone ? theme[look.tone] : look.ink ? theme.onInk : theme.textSecondary;
+  return (
+    <View
+      style={[
+        styles.badge,
+        look.tone
+          ? { backgroundColor: theme[`${look.tone}Soft`] }
+          : look.ink
+            ? { backgroundColor: theme.ink }
+            : { borderWidth: 1, borderStyle: 'dashed', borderColor: theme.textTertiary },
+      ]}>
+      {status === 'booked' || status === 'delivered' ? <CheckIcon size={13} strokeWidth={2.4} color={color} /> : null}
+      <Text style={{ fontFamily: Font.medium, fontSize: 12, color }}>{STATUS_LABEL[status]}</Text>
+    </View>
+  );
+}
+
+/** Everyone to reach about the booking. The main one is who Call and WhatsApp at the top reach. */
+function Contacts({ b }: { b: Booking }) {
+  const theme = useTheme();
+  const [editing, setEditing] = useState<BookingContact | 'new' | null>(null);
+  const list = b.contacts ?? [];
+  return (
+    <>
+      <View style={styles.labelRow}>
+        <Label style={{ flex: 1 }}>Contacts</Label>
+        <Pressable accessibilityRole="button" accessibilityLabel="Add a contact" hitSlop={8} onPress={() => setEditing('new')}>
+          <Text style={{ fontFamily: Font.medium, fontSize: 14 }}>+ Add</Text>
+        </Pressable>
+      </View>
+      <List>
+        {list.length ? (
+          list.map((c, i) => (
+            <ListRow
+              key={c.id}
+              last={i === list.length - 1}
+              onPress={() => setEditing(c)}
+              left={<Avatar name={c.name} size={38} shade={c.main ? 0 : 3} />}
+              title={
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Text numberOfLines={1} style={{ flexShrink: 1 }}>
+                    {c.name}
+                  </Text>
+                  {c.main ? (
+                    <View style={[styles.mainTag, { backgroundColor: theme.ink }]}>
+                      <Text style={{ fontFamily: Font.medium, fontSize: 11, color: theme.onInk }}>Main</Text>
+                    </View>
+                  ) : null}
+                </View>
+              }
+              subtitle={[c.relation, c.phone].filter(Boolean).join(' · ')}
+              right={
+                <View style={{ flexDirection: 'row', gap: 6 }}>
+                  <RoundIcon icon={Phone} label={`Call ${c.name}`} onPress={() => call(c.phone)} />
+                  <RoundIcon icon={MessageCircle} label={`WhatsApp ${c.name}`} onPress={() => whatsapp(c.phone)} />
+                </View>
+              }
+            />
+          ))
+        ) : (
+          <ListRow last title={<Text tone="textSecondary">No contacts yet</Text>} subtitle="Add the couple, parents or a planner" onPress={() => setEditing('new')} />
+        )}
+      </List>
+      <ContactSheet booking={b} contact={editing && editing !== 'new' ? editing : undefined} visible={!!editing} onClose={() => setEditing(null)} />
+    </>
+  );
+}
+
 function Overview({ b }: { b: Booking }) {
   const theme = useTheme();
   const router = useRouter();
@@ -298,19 +373,7 @@ function Overview({ b }: { b: Booking }) {
         </>
       ) : null}
 
-      {b.clientContact ? (
-        <>
-          <Label>Client</Label>
-          <List>
-            <ListRow
-              last
-              title={b.clientContact.name}
-              subtitle={`${b.clientContact.role} · ${b.clientContact.phone}`}
-              right={<Button title="Call" size="sm" variant="outline" icon={Phone} onPress={() => call(b.clientContact!.phone)} />}
-            />
-          </List>
-        </>
-      ) : null}
+      <Contacts b={b} />
 
       {b.notes ? (
         <>
@@ -599,7 +662,11 @@ function Amount({ paise, strong }: { paise: number; strong?: boolean }) {
 const styles = StyleSheet.create({
   content: { paddingHorizontal: Space.xl, paddingTop: Space.sm, paddingBottom: 80 },
   top: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: Space.lg },
-  name: { fontFamily: Font.medium, fontSize: 28, lineHeight: 32, letterSpacing: -0.9 },
+  name: { fontFamily: Font.medium, fontSize: 28, lineHeight: 32, letterSpacing: -0.9, flexShrink: 1 },
+  nameRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, rowGap: 6 },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 26, paddingHorizontal: 10, borderRadius: 13 },
+  labelRow: { flexDirection: 'row', alignItems: 'center' },
+  mainTag: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: 999 },
   acts: { flexDirection: 'row', gap: Space.sm, marginTop: Space.lg, marginBottom: 18 },
   act: { flex: 1, height: 58, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', gap: 4 },
   note: { borderRadius: Radius.md, paddingHorizontal: 14, paddingVertical: 12 },

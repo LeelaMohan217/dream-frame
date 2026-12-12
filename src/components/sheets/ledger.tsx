@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
 import { grouped } from '@/components/sheets/money';
-import { Button, Chip, Label, Segmented, Sheet } from '@/components/ui/kit';
+import { Button, Chip, Label, ListRow, Segmented, Sheet, Toggle } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
 import { Font, Radius, Space, Type } from '@/constants/theme';
-import { bookings, crewPayments, memberName, team, today, type Booking, type ExpenseCategory } from '@/data/sample';
-import { addExpense, addMember, payCrew, setCrewFee, updateBookingDetails, updateMember } from '@/data/store';
+import { bookings, crewPayments, memberName, team, today, type Booking, type BookingContact, type ExpenseCategory } from '@/data/sample';
+import { addExpense, addMember, deleteContact, payCrew, saveContact, setCrewFee, updateBookingDetails, updateMember } from '@/data/store';
 import { useTheme } from '@/hooks/use-theme';
 import { inr } from '@/lib/format';
 import { newId } from '@/lib/id';
@@ -310,26 +310,118 @@ export function MemberSheet({ memberId, visible, onClose }: { memberId?: string;
 /** The client's name and phone, and the city: who the booking is for. */
 export function BookingDetailsSheet({ booking, visible, onClose }: { booking: Booking; visible: boolean; onClose: () => void }) {
   const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
   const [city, setCity] = useState('');
   useOnOpen(visible, () => {
     setName(booking.client);
-    setPhone(booking.clientContact?.phone ?? '');
     setCity(booking.city);
   });
 
   const valid = name.trim().length > 0;
   const save = () => {
     if (!valid) return;
-    updateBookingDetails(booking.id, { client: name, phone, city });
+    updateBookingDetails(booking.id, { client: name, city });
     onClose();
   };
 
   return (
-    <Sheet visible={visible} onClose={onClose} title="Client details" footer={<Button title="Save" disabled={!valid} onPress={save} />}>
-      <Field label="Client name" value={name} onChange={setName} placeholder="Ananya & Rohan" />
-      <Field label="Phone" value={phone} onChange={setPhone} placeholder="98860 12345" phone />
+    <Sheet
+      visible={visible}
+      onClose={onClose}
+      title="Booking name and city"
+      subtitle="Phone numbers are under Contacts on the booking."
+      footer={<Button title="Save" disabled={!valid} onPress={save} />}>
+      <Field label="Name" value={name} onChange={setName} placeholder="Ananya & Rohan" />
       <Field label="City" value={city} onChange={setCity} placeholder="Bengaluru" />
+    </Sheet>
+  );
+}
+
+/** Who someone is to the booking. Anything else is typed under Other. */
+const RELATIONS = ['Bride', 'Groom', 'Bride’s father', 'Bride’s mother', 'Groom’s father', 'Groom’s mother', 'Brother', 'Sister', 'Planner'];
+
+/** Add or edit one of a booking's contacts, or make them the main one. */
+export function ContactSheet({ booking, contact, visible, onClose }: { booking: Booking; contact?: BookingContact; visible: boolean; onClose: () => void }) {
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [relation, setRelation] = useState('');
+  const [other, setOther] = useState(false);
+  const [main, setMain] = useState(false);
+  const first = !booking.contacts?.length;
+  useOnOpen(visible, () => {
+    setName(contact?.name ?? '');
+    setPhone(contact?.phone ?? '');
+    setRelation(contact?.relation ?? '');
+    setOther(!!contact?.relation && !RELATIONS.includes(contact.relation));
+    setMain(contact?.main ?? first);
+  });
+
+  const current = booking.contacts?.find((c) => c.main);
+  const valid = name.trim().length > 0 && phone.replace(/\D/g, '').length >= 6;
+  const save = () => {
+    if (!valid) return;
+    saveContact(booking.id, { id: contact?.id ?? newId(), name, phone, relation, main });
+    onClose();
+  };
+
+  return (
+    <Sheet
+      visible={visible}
+      onClose={onClose}
+      title={contact ? 'Edit contact' : 'Add a contact'}
+      subtitle={`Someone you may need to reach for ${booking.client}`}
+      footer={
+        <View style={{ gap: Space.sm }}>
+          <Button title={contact ? 'Save' : 'Add contact'} disabled={!valid} onPress={save} />
+          {contact ? (
+            <Button
+              title="Remove contact"
+              variant="outline"
+              onPress={() => {
+                deleteContact(booking.id, contact.id);
+                onClose();
+              }}
+            />
+          ) : null}
+        </View>
+      }>
+      <Field label="Name" value={name} onChange={setName} placeholder="Ramesh" />
+      <Field label="Phone" value={phone} onChange={setPhone} placeholder="98860 12345" phone />
+      <Label>Who are they</Label>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Space.sm }}>
+        {RELATIONS.map((r) => (
+          <Chip
+            key={r}
+            label={r}
+            on={!other && relation === r}
+            onPress={() => {
+              setOther(false);
+              setRelation(relation === r ? '' : r);
+            }}
+          />
+        ))}
+        <Chip
+          label="Other"
+          on={other}
+          onPress={() => {
+            setOther(true);
+            if (RELATIONS.includes(relation)) setRelation('');
+          }}
+        />
+      </View>
+      {other ? <Field label="Relation" value={relation} onChange={setRelation} placeholder="Uncle, photographer’s contact…" /> : null}
+      <View style={{ height: Space.md }} />
+      <ListRow
+        last
+        title={<Text>Main contact</Text>}
+        subtitle={
+          contact?.main
+            ? 'Call and WhatsApp at the top of the booking reach them.'
+            : current
+              ? `Call and WhatsApp at the top reach them instead of ${current.name}.`
+              : 'Call and WhatsApp at the top of the booking reach them.'
+        }
+        right={<Toggle value={main} onChange={contact?.main || first ? () => {} : setMain} />}
+      />
     </Sheet>
   );
 }

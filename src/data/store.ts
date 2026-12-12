@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { Alert } from 'react-native';
 
-import { typeValue } from '@/data/remote';
+import { mainContact, typeValue } from '@/data/remote';
 import {
   activity,
   bookings,
@@ -13,6 +13,7 @@ import {
   team,
   today,
   type Booking,
+  type BookingContact,
   type CrewPayment,
   type Expense,
   type Fn,
@@ -260,35 +261,88 @@ export function addPackage(p: Package) {
 // ------------------------------------------------------------ bookings & functions
 
 /** A new booking: its client, the booking with its quote, and its functions. `b.id` must be from newId(). */
-/** Change who the booking is for: the client's name and phone, and the city. */
-export function updateBookingDetails(bookingId: string, o: { client: string; phone: string; city: string }) {
+/** Change who the booking is for: the client's name, and the city. Phones live in its contacts. */
+export function updateBookingDetails(bookingId: string, o: { client: string; city: string }) {
   const b = find(bookingId);
   if (!b) return;
   const name = o.client.trim();
-  const phone = o.phone.trim();
   const city = o.city.trim();
   if (!name) return;
-  const oldName = b.client;
   b.client = name;
   b.city = city;
-  // The contact is usually the client themself; keep a separately named one (a parent, a planner).
-  const contactName = !b.clientContact || b.clientContact.name === oldName ? name : b.clientContact.name;
-  b.clientContact = phone ? { name: contactName, role: b.clientContact?.role ?? 'Client', phone } : undefined;
   bump();
   void send('save the booking', async () => {
     const event = await must<{ client_id: string | null }>(supabase.from('events').select('client_id').eq('id', bookingId).single());
     let clientId = event.client_id;
     if (clientId) {
-      await must(supabase.from('clients').update({ name, phone: phone || null, contact_name: contactName }).eq('id', clientId));
+      await must(supabase.from('clients').update({ name }).eq('id', clientId));
     } else {
       clientId = newId();
-      await must(supabase.from('clients').insert({ id: clientId, studio_id: STUDIO.id, name, phone: phone || null, contact_name: contactName }));
+      await must(supabase.from('clients').insert({ id: clientId, studio_id: STUDIO.id, name }));
     }
     await must(supabase.from('events').update({ client_id: clientId, title: `${name} · ${b.type}`, city: city || null }).eq('id', bookingId));
   });
 }
 
+/** Call and WhatsApp at the top of a booking follow its main contact. */
+function syncMain(b: Booking) {
+  const list = (b.contacts ?? []).sort((x, y) => Number(y.main) - Number(x.main));
+  b.contacts = list.length ? list : undefined;
+  b.clientContact = mainContact(b.contacts);
+}
+
+/**
+ * Add or edit someone to reach about a booking. The first contact is the main
+ * one; making another main takes it from whoever had it.
+ */
+export function saveContact(bookingId: string, c: BookingContact) {
+  const b = find(bookingId);
+  if (!b) return;
+  const list = (b.contacts ?? []).filter((x) => x.id !== c.id);
+  const next = { ...c, name: c.name.trim(), phone: c.phone.trim(), relation: c.relation.trim(), main: c.main || !list.some((x) => x.main) };
+  if (next.main) for (const x of list) x.main = false;
+  b.contacts = [...list, next];
+  syncMain(b);
+  bump();
+  void send('save the contact', async () => {
+    // One main per booking (a unique index): clear the old one first.
+    if (next.main) await must(supabase.from('event_contacts').update({ is_main: false }).eq('event_id', bookingId).eq('is_main', true).neq('id', next.id));
+    await must(
+      supabase.from('event_contacts').upsert({
+        id: next.id,
+        studio_id: STUDIO.id,
+        event_id: bookingId,
+        name: next.name,
+        phone: next.phone,
+        relation: next.relation || null,
+        is_main: next.main,
+      }),
+    );
+  });
+}
+
+export function deleteContact(bookingId: string, contactId: string) {
+  const b = find(bookingId);
+  if (!b) return;
+  const gone = b.contacts?.find((x) => x.id === contactId);
+  const list = (b.contacts ?? []).filter((x) => x.id !== contactId);
+  // Removing the main contact hands it to the next person on the list.
+  const heir = gone?.main ? list[0] : undefined;
+  if (heir) heir.main = true;
+  b.contacts = list;
+  syncMain(b);
+  bump();
+  void send('delete the contact', async () => {
+    await must(supabase.from('event_contacts').delete().eq('id', contactId));
+    if (heir) await must(supabase.from('event_contacts').update({ is_main: true }).eq('id', heir.id));
+  });
+}
+
 export function addBooking(b: Booking) {
+  // The phone typed for a new booking becomes its first, main contact.
+  if (b.clientContact?.phone && !b.contacts) {
+    b.contacts = [{ id: newId(), name: b.clientContact.name || b.client, phone: b.clientContact.phone, relation: b.clientContact.role || 'Client', main: true }];
+  }
   bookings.push(b);
   bump();
   void send('save the booking', async () => {
@@ -319,6 +373,12 @@ export function addBooking(b: Booking) {
       p_price_paise: b.pricePaise,
     });
     for (const fn of b.functions) await rpc('save_function', functionArgs(b.id, fn));
+    for (const c of b.contacts ?? []) {
+      // Before migration 0011 there is no contacts table; the client row above keeps the phone.
+      await must(
+        supabase.from('event_contacts').insert({ id: c.id, studio_id: STUDIO.id, event_id: b.id, name: c.name, phone: c.phone, relation: c.relation || null, is_main: c.main }),
+      ).catch(() => {});
+    }
   });
 }
 

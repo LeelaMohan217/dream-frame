@@ -9,31 +9,7 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import {
-  activity,
-  bookings,
-  collectedByMonth,
-  crewPayments,
-  former,
-  joinRequests,
-  packages,
-  STUDIO,
-  team,
-  type Activity,
-  type ActivityKind,
-  type Booking,
-  type CrewPayment,
-  type Expense,
-  type ExpenseCategory,
-  type Deliverable,
-  type Fn,
-  type JoinRequest,
-  type Member,
-  type Milestone,
-  type Package,
-  type Role,
-  type Status,
-} from '@/data/sample';
+import { activity, bookings, collectedByMonth, crewPayments, former, joinRequests, packages, STUDIO, team, type Activity, type ActivityKind, type Booking, type CrewPayment, type Expense, type ExpenseCategory, type Deliverable, type Fn, type JoinRequest, type Member, type Milestone, type Package, type Role, type Status, type BookingContact, type Contact } from '@/data/sample';
 import { supabase } from '@/lib/supabase';
 
 // ------------------------------------------------------------ labels
@@ -77,6 +53,12 @@ async function rows(table: string, build?: (q: any) => any): Promise<Row[]> {
 
 const none = Promise.resolve([] as Row[]);
 
+/** The main contact as the old single client contact, for Call and WhatsApp at the top. */
+export function mainContact(list?: BookingContact[]): Contact | undefined {
+  const m = list?.find((c) => c.main) ?? list?.[0];
+  return m ? { name: m.name, role: m.relation || 'Client', phone: m.phone } : undefined;
+}
+
 export type Me = { memberId: string; role: Role; alertsReadAt: string };
 
 /**
@@ -88,7 +70,7 @@ export async function fetchStudio(me: Me): Promise<() => void> {
   const owner = me.role === 'owner';
   const [
     studios, members, away, requests, clients, events, functions, crew, shots, deliverables, log,
-    finances, milestones, payments, extras, pkgs, expenses, fees, crewPays,
+    finances, milestones, payments, extras, pkgs, expenses, fees, crewPays, contactRows,
   ] = await Promise.all([
     rows('studios'),
     rows('members'),
@@ -109,6 +91,8 @@ export async function fetchStudio(me: Me): Promise<() => void> {
     owner ? rows('event_expenses', (q) => q.order('spent_on')) : none,
     owner ? rows('crew_fees') : none,
     owner ? rows('crew_payments', (q) => q.order('paid_on')) : none,
+    // Until migration 0011 runs the table is missing: no contacts beyond the client's phone.
+    rows('event_contacts', (q) => q.order('created_at')).catch(() => [] as Row[]),
   ]);
 
   // ---- studio and team
@@ -201,6 +185,13 @@ export async function fetchStudio(me: Me): Promise<() => void> {
   for (const f of functions) functionsOf.set(f.event_id, [...(functionsOf.get(f.event_id) ?? []), toFn(f)]);
 
   const clientOf = new Map(clients.map((c) => [c.id, c]));
+  const contactsOf = new Map<string, BookingContact[]>();
+  for (const c of contactRows) {
+    const list = contactsOf.get(c.event_id) ?? [];
+    list.push({ id: c.id, name: c.name, phone: c.phone, relation: c.relation ?? '', main: !!c.is_main });
+    contactsOf.set(c.event_id, list);
+  }
+  for (const list of contactsOf.values()) list.sort((a, b) => Number(b.main) - Number(a.main));
 
   // ---- bookings
   const nextBookings: Booking[] = events.map((e): Booking => {
@@ -242,9 +233,9 @@ export async function fetchStudio(me: Me): Promise<() => void> {
       deliveryDue: e.delivery_due ?? open[0]?.due,
       deliverable: open[0] ? [open[0].title, open[0].detail].filter(Boolean).join(' · ') : undefined,
       deliveredOn: e.delivered_on ?? undefined,
-      clientContact: client?.phone
-        ? { name: client.contact_name ?? client.name, role: client.contact_role ?? 'Client', phone: client.phone }
-        : undefined,
+      contacts: contactsOf.get(e.id),
+      clientContact: mainContact(contactsOf.get(e.id)) ??
+        (client?.phone ? { name: client.contact_name ?? client.name, role: client.contact_role ?? 'Client', phone: client.phone } : undefined),
       milestones: ms?.length ? ms : undefined,
       extras: extra.length ? extra : undefined,
       deliverables: dels.length ? dels : undefined,

@@ -15,6 +15,8 @@ export type Member = { id: string; name: string; role: Role; phone: string; join
 export type Shot = { id: string; title: string; doneBy?: string; doneAt?: string /* HH:MM */ };
 export type Moment = { time: string; title: string };
 export type Contact = { name: string; role: string; phone: string };
+/** Someone to reach about a booking. The main one is who Call and WhatsApp at the top reach. */
+export type BookingContact = { id: string; name: string; phone: string; relation: string; main: boolean };
 export type Note = { text: string; important?: boolean };
 
 export type Fn = {
@@ -85,6 +87,8 @@ export type Booking = {
   deliverable?: string; // what is being delivered next
   deliveredOn?: string;
   clientContact?: Contact;
+  /** Main contact first. */
+  contacts?: BookingContact[];
   milestones?: Milestone[];
   extras?: { label: string; amountPaise: number; added: string }[];
   deliverables?: Deliverable[];

@@ -16,7 +16,7 @@ A new project, separate from Roomly's. In the creation form:
 
 ## 2. Apply the migrations, in order
 
-`supabase/migrations/0001` to `0010`. Either paste each file into the SQL
+`supabase/migrations/0001` to `0011`. Either paste each file into the SQL
 Editor and run it, or with the Supabase CLI:
 
 ```
