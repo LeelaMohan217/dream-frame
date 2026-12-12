@@ -71,7 +71,7 @@ export default function BookingScreen() {
 
   const phone = b.clientContact?.phone;
   const place = b.functions.find((f) => f.date >= today)?.venue ?? b.functions[0].venue;
-  const compact = !owner || tab !== 'overview';
+  const compact = !owner;
 
   if (!owner) {
     return (
