@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { DeliverSheet } from '@/components/sheets/booking';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ScrollView as GHScrollView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AvatarStack } from '@/components/ui/primitives';
@@ -87,7 +88,7 @@ export default function BookingsScreen() {
           />
         </View>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.pills}>
+        <GHScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.pills}>
           {(
             [
               ['all', 'All'],
@@ -111,7 +112,7 @@ export default function BookingsScreen() {
               </Pressable>
             );
           })}
-        </ScrollView>
+        </GHScrollView>
 
         {filter === 'editing' ? (
           <EditingPipeline list={editing} onOpen={open} />

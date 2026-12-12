@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { Bell, Search } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { BackHandler, Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { BackHandler, Keyboard, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { ScrollView as GHScrollView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ACTION_ICONS } from '@/components/alerts/icons';
@@ -199,11 +200,11 @@ function OwnerHome({ name }: { name: string }) {
             {/* Upcoming bookings */}
             {upcoming.length ? <SectionHeader title="Upcoming" action="See all" onAction={() => router.push('/bookings')} /> : null}
             {upcoming.length ? (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.strip}>
+              <GHScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.strip}>
                 {upcoming.map((b) => (
                   <BookingCard key={b.id} booking={b} onPress={() => router.push(`/booking/${b.id}`)} />
                 ))}
-              </ScrollView>
+              </GHScrollView>
             ) : null}
 
             {/* Needs attention: the first few of what Alerts lists in full. */}
