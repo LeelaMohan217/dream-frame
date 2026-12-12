@@ -98,7 +98,8 @@ function OwnerHome({ name }: { name: string }) {
 
   return (
     <SafeAreaView edges={['top']} style={[styles.safe, { backgroundColor: theme.background }]}>
-      {/* Greeting and search stay put; everything below scrolls under them. */}
+      {/* The greeting stays put; search and everything below scroll, so a pull
+          shows the refresh spinner above the search bar. */}
       <View style={styles.top}>
         {/* Header, tucked away while searching to give results the room. */}
         {searching ? null : (
@@ -115,7 +116,14 @@ function OwnerHome({ name }: { name: string }) {
             </Pressable>
           </View>
         )}
+      </View>
 
+      <View style={styles.panel}>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          refreshControl={<RefreshControl refreshing={pulling} onRefresh={pull} tintColor={theme.textSecondary} colors={[theme.ink]} progressBackgroundColor={theme.raised} />}>
         <View style={styles.searchRow}>
           <View
             style={[
@@ -145,14 +153,6 @@ function OwnerHome({ name }: { name: string }) {
             </Pressable>
           ) : null}
         </View>
-      </View>
-
-      <View style={styles.panel}>
-        <ScrollView
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          refreshControl={<RefreshControl refreshing={pulling} onRefresh={pull} tintColor={theme.textSecondary} colors={[theme.ink]} progressBackgroundColor={theme.raised} />}>
         {searching ? (
           <SearchResults q={q} setQ={setQ} />
         ) : (
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Space.sm,
-    marginBottom: Space.lg,
+    marginBottom: Space.sm,
   },
   searchRow: {
     flexDirection: 'row',

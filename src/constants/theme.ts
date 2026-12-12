@@ -7,7 +7,7 @@ import type { TextStyle } from 'react-native';
  */
 export const Colors = {
   light: {
-    background: '#ECEBE8',
+    background: '#FFFFFF',
     surface: '#F6F5F3',
     raised: '#FFFFFF',
     sunken: '#E3E2DE',
