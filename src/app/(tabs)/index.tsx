@@ -11,7 +11,7 @@ import { BookingCard } from '@/components/home/booking-card';
 import { NextShootCard } from '@/components/home/next-shoot-card';
 import { NoShootCard } from '@/components/home/no-shoot-card';
 import { ScheduleCard } from '@/components/home/schedule-card';
-import { IconButton, SectionHeader, Surface } from '@/components/ui/primitives';
+import { IconButton, SectionHeader } from '@/components/ui/primitives';
 import { PullScroll } from '@/components/ui/pull-scroll';
 import { Avatar } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
@@ -211,7 +211,8 @@ function OwnerHome({ name }: { name: string }) {
             {attention.length ? (
               <>
                 <SectionHeader title="Needs attention" action="See all" onAction={() => router.push('/alerts')} />
-                <Surface style={{ paddingVertical: Space.xs }}>
+                {/* A plain list on the page, no card behind it, like the Upcoming row above. */}
+                <View>
                   {attention.slice(0, 4).map((item, i, xs) => (
                     <AttentionRow
                       key={item.id}
@@ -224,7 +225,7 @@ function OwnerHome({ name }: { name: string }) {
                       onPress={() => router.push(item.href)}
                     />
                   ))}
-                </Surface>
+                </View>
               </>
             ) : null}
           </>

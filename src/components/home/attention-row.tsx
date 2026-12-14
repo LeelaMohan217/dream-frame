@@ -26,7 +26,7 @@ export function AttentionRow({
   const theme = useTheme();
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}>
-      <View style={[styles.icon, { backgroundColor: theme.raised }]}>
+      <View style={[styles.icon, { backgroundColor: theme.surface }]}>
         <Icon size={16} strokeWidth={1.6} color={theme.text} />
       </View>
       <View
