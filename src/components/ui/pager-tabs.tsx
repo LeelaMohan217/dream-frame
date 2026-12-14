@@ -20,6 +20,10 @@ import { scheduleOnRN } from 'react-native-worklets';
  * a tab slides across too. Built in JS on gesture-handler and Reanimated, so
  * it needs no native pager.
  *
+ * Past the first or last tab the page does not slide away and leave a gap:
+ * like Android (and WhatsApp), it stays put and stretches a little from the
+ * edge you pull, then springs back when you let go.
+ *
  * Rows that scroll sideways keep their swipes: they use gesture-handler's
  * ScrollView, which wins over the pager.
  */
@@ -45,6 +49,12 @@ type PagerProps = {
 };
 
 const SETTLE = { duration: 260, easing: Easing.out(Easing.cubic) };
+
+/** How much a page widens for an overscroll of `d` pt: grows slowly, never past 4%. */
+function stretchFor(d: number, width: number) {
+  'worklet';
+  return Math.min(0.04, (0.12 * d) / (d + width));
+}
 
 function PagerNavigator({
   id,
@@ -85,6 +95,8 @@ function PagerNavigator({
 
   const x = useSharedValue(-index * width);
   const at = useSharedValue(index);
+  // Overscroll past an end, in pt: above 0 past the first tab, below 0 past the last.
+  const over = useSharedValue(0);
 
   // A tap on the tab bar (or any navigate) slides the row to that tab.
   useEffect(() => {
@@ -101,12 +113,14 @@ function PagerNavigator({
     .activeOffsetX([-14, 14])
     .failOffsetY([-12, 12])
     .onUpdate((e) => {
-      let dx = e.translationX;
-      // Past the first or last tab the page only gives a little.
-      if ((at.get() === 0 && dx > 0) || (at.get() === count - 1 && dx < 0)) dx *= 0.25;
-      x.set(-at.get() * width + dx);
+      const dx = e.translationX;
+      // Past the first or last tab the page holds still and stretches instead.
+      const past = (at.get() === 0 && dx > 0) || (at.get() === count - 1 && dx < 0);
+      over.set(past ? dx : 0);
+      x.set(-at.get() * width + (past ? 0 : dx));
     })
     .onEnd((e) => {
+      over.set(withTiming(0, SETTLE));
       let next = at.get();
       const far = Math.abs(e.translationX) > width / 3;
       const flick = Math.abs(e.velocityX) > 500;
@@ -121,16 +135,31 @@ function PagerNavigator({
 
   const row = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
 
+  // Widen the page from the edge you pull: scale, then shift so that edge stays put.
+  // The first tab stretches rightward from its left edge, the last leftward from its right edge.
+  const first = useAnimatedStyle(() => {
+    const d = over.get();
+    const s = d > 0 ? 1 + stretchFor(d, width) : 1;
+    return { transform: [{ translateX: ((s - 1) * width) / 2 }, { scaleX: s }] };
+  });
+  const last = useAnimatedStyle(() => {
+    const d = -over.get();
+    const s = d > 0 ? 1 + stretchFor(d, width) : 1;
+    return { transform: [{ translateX: (-(s - 1) * width) / 2 }, { scaleX: s }] };
+  });
+
   return (
     <NavigationContent>
       <View style={styles.fill}>
         <GestureDetector gesture={pan}>
           <View style={[styles.fill, styles.clip]} collapsable={false}>
             <Animated.View style={[styles.row, { width: width * count }, row]}>
-              {state.routes.map((route) => (
-                <View key={route.key} style={{ width }}>
+              {state.routes.map((route, i) => (
+                <Animated.View
+                  key={route.key}
+                  style={[{ width }, i === 0 ? first : i === count - 1 ? last : null]}>
                   {seen.has(route.key) || near.includes(route.key) ? descriptors[route.key].render() : null}
-                </View>
+                </Animated.View>
               ))}
             </Animated.View>
           </View>
