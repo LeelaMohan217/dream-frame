@@ -88,7 +88,7 @@ export default function TeamScreen() {
         ))}
 
         <Label right={`${short(week[0])} – ${short(week[6])}`}>This week</Label>
-        <View style={[styles.grid, { backgroundColor: theme.surface }]}>
+        <View style={styles.grid}>
           <View style={styles.gridRow}>
             <View style={styles.who} />
             {week.map((d) => (
@@ -177,7 +177,8 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: Space.lg },
   reqAv: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(127,127,127,0.3)', alignItems: 'center', justifyContent: 'center' },
   reqBtn: { flex: 1, height: 40 },
-  grid: { borderRadius: 20, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 12, gap: 10 },
+  // Right on the page, no card behind it.
+  grid: { paddingTop: 4, paddingBottom: 4, gap: 10 },
   gridRow: { flexDirection: 'row', alignItems: 'center' },
   who: { width: 64 },
   head: { flex: 1, textAlign: 'center', fontSize: 10.5 },

@@ -36,7 +36,7 @@ export default function ProfileScreen() {
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
       <ScreenHeader title="Profile" />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={[styles.me, { backgroundColor: theme.surface }]}>
+        <View style={styles.me}>
           <Avatar name={me?.name ?? ''} size={54} />
           <View style={{ flex: 1 }}>
             <Text style={styles.name}>{me?.name ?? ''}</Text>
@@ -108,6 +108,6 @@ function Value({ children }: { children: string }) {
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: Space.xl, paddingBottom: 80 },
-  me: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 22, padding: 14 },
+  me: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: Space.sm },
   name: { fontFamily: Font.medium, fontSize: 18, lineHeight: 23, letterSpacing: -0.4 },
 });

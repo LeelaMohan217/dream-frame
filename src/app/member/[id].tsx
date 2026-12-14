@@ -74,7 +74,7 @@ export default function MemberScreen() {
         </View>
 
         {!m.usesApp && m.role !== 'owner' ? (
-          <View style={[styles.noApp, { backgroundColor: theme.surface }]}>
+          <View style={styles.noApp}>
             <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
               <Smartphone size={16} strokeWidth={1.7} color={theme.textSecondary} />
               <Text variant="caption" tone="textSecondary" style={{ flex: 1 }}>
@@ -256,5 +256,5 @@ const styles = StyleSheet.create({
   name: { fontFamily: Font.medium, fontSize: 23, lineHeight: 28, letterSpacing: -0.6, marginTop: 10 },
   acts: { flexDirection: 'row', gap: Space.sm, marginTop: Space.lg },
   stats: { flexDirection: 'row', gap: Space.sm, marginTop: 14 },
-  noApp: { borderRadius: 18, padding: 14, marginTop: 14 },
+  noApp: { marginTop: 14 },
 });

@@ -35,7 +35,7 @@ export function FilterPills<T extends string>({
               styles.pill,
               on
                 ? { backgroundColor: theme.ink }
-                : { backgroundColor: theme.surface, borderColor: theme.border, borderWidth: StyleSheet.hairlineWidth },
+                : { backgroundColor: theme.surface },
             ]}>
             <Text style={{ fontFamily: Font.medium, fontSize: 13, color: on ? theme.onInk : theme.text }}>{o.label}</Text>
             {o.count ? (

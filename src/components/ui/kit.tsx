@@ -31,10 +31,9 @@ export function Label({ children, right, style }: { children: string; right?: st
   );
 }
 
-/** A rounded group of rows separated by hairlines. */
+/** A group of rows separated by hairlines, sitting right on the page: no card behind it. */
 export function List({ children, style }: { children: ReactNode; style?: ViewStyle }) {
-  const theme = useTheme();
-  return <View style={[styles.list, { backgroundColor: theme.surface }, style]}>{children}</View>;
+  return <View style={style}>{children}</View>;
 }
 
 export function ListRow({
@@ -102,10 +101,17 @@ export function ListRow({
         tapped();
         onPress();
       }}
-      style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
+      // A soft grey highlight while pressed, a little wider than the row.
+      style={({ pressed }) => [styles.pressRow, { backgroundColor: pressed ? theme.surface : 'transparent' }]}>
       {body}
     </Pressable>
   );
+}
+
+/** The hairline between plain rows, inside the page margins. */
+export function Divider() {
+  const theme = useTheme();
+  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: theme.border }} />;
 }
 
 export function Chevron() {
@@ -165,7 +171,7 @@ export function Chip({ label, on, onPress, dashed, small }: { label: string; on?
         small && styles.chipSmall,
         on
           ? { backgroundColor: theme.ink, borderColor: theme.ink }
-          : { backgroundColor: dashed ? 'transparent' : theme.surface, borderColor: dashed ? theme.textTertiary : theme.border, borderStyle: dashed ? 'dashed' : 'solid' },
+          : { backgroundColor: dashed ? 'transparent' : theme.surface, borderColor: dashed ? theme.textTertiary : 'transparent', borderStyle: dashed ? 'dashed' : 'solid' },
       ]}>
       <Text style={{ fontFamily: Font.medium, fontSize: small ? 11.5 : 12.5, color: on ? theme.onInk : dashed ? theme.textSecondary : theme.text }}>
         {label}
@@ -210,8 +216,9 @@ export function Button({
       }}
       style={({ pressed }) => [
         size === 'lg' ? styles.btn : styles.btnSm,
-        ink ? { backgroundColor: theme.ink } : danger ? { backgroundColor: theme.alert } : { backgroundColor: size === 'sm' ? theme.raised : theme.surface, borderColor: theme.border, borderWidth: StyleSheet.hairlineWidth },
-        { opacity: disabled ? 0.35 : pressed ? 0.8 : 1 },
+        // Grey fill, no outline; it turns a shade darker while pressed.
+        ink ? { backgroundColor: theme.ink } : danger ? { backgroundColor: theme.alert } : { backgroundColor: pressed ? theme.pill : theme.surface },
+        { opacity: disabled ? 0.35 : pressed && (ink || danger) ? 0.8 : 1 },
         style,
       ]}>
       {Icon ? <Icon size={size === 'lg' ? 16 : 13} strokeWidth={1.8} color={fg} /> : null}
@@ -276,7 +283,7 @@ export function DateBlock({ top, bottom, dark, dashed, plain }: { top: string; b
       style={[
         styles.dateBlock,
         plain ? { width: 40, height: undefined } : null,
-        !plain && { backgroundColor: dark ? theme.ink : dashed ? 'transparent' : theme.raised },
+        !plain && { backgroundColor: dark ? theme.ink : dashed ? 'transparent' : theme.surface },
         dashed && { borderWidth: 1, borderStyle: 'dashed', borderColor: theme.textTertiary },
       ]}>
       <Text style={{ fontFamily: Font.medium, fontSize: plain ? 17 : 18, lineHeight: 20, letterSpacing: -0.5, color: dark ? theme.onInk : theme.text }}>{top}</Text>
@@ -479,8 +486,7 @@ export function RoundIcon({ icon: Icon, onPress, ink, label }: { icon: LucideIco
       }}
       style={({ pressed }) => [
         styles.round,
-        ink ? { backgroundColor: theme.ink } : { backgroundColor: theme.raised, borderColor: theme.border, borderWidth: StyleSheet.hairlineWidth },
-        { opacity: pressed ? 0.6 : 1 },
+        ink ? { backgroundColor: theme.ink, opacity: pressed ? 0.8 : 1 } : { backgroundColor: pressed ? theme.pill : theme.surface },
       ]}>
       <Icon size={15} strokeWidth={1.7} color={ink ? theme.onInk : theme.text} />
     </Pressable>
@@ -491,7 +497,7 @@ export function RoundIcon({ icon: Icon, onPress, ink, label }: { icon: LucideIco
 export function RowIcon({ icon: Icon, ink }: { icon: LucideIcon; ink?: boolean }) {
   const theme = useTheme();
   return (
-    <View style={[styles.round, ink ? { backgroundColor: theme.ink } : { backgroundColor: theme.raised }]}>
+    <View style={[styles.round, ink ? { backgroundColor: theme.ink } : { backgroundColor: theme.surface }]}>
       <Icon size={15} strokeWidth={1.6} color={ink ? theme.onInk : theme.text} />
     </View>
   );
@@ -501,7 +507,7 @@ const styles = StyleSheet.create({
   label: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: Space.lg, marginBottom: Space.sm, marginHorizontal: 4 },
   // paddingRight: Android measures letter-spaced text a little short and clips the last letter ("TODA").
   labelText: { fontSize: 11, letterSpacing: 0.6, fontFamily: Font.regular, paddingRight: 6, flexShrink: 1 },
-  list: { borderRadius: 20, paddingHorizontal: 14 },
+  pressRow: { marginHorizontal: -Space.sm, paddingHorizontal: Space.sm, borderRadius: 14 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   seg: { flexDirection: 'row', borderRadius: Radius.pill, padding: 3, gap: 2 },
   segItem: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: Radius.pill, alignItems: 'center' },

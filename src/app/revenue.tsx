@@ -103,7 +103,7 @@ export default function RevenueScreen() {
           <Tile label="Overdue" value={inrShort(sum(overdue))} alert={overdue.length > 0} onPress={() => router.push('/due')} />
         </View>
 
-        <View style={[styles.chart, { backgroundColor: theme.surface }]}>
+        <View style={styles.chart}>
           <View style={styles.chartHead}>
             <Text variant="caption" tone="textSecondary">
               Collected per month
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
   stats: { flexDirection: 'row', gap: 8, marginVertical: 14 },
   tile: { flex: 1, borderRadius: 16, paddingVertical: 11, paddingHorizontal: 12 },
   tileVal: { fontFamily: Font.medium, fontSize: 16, letterSpacing: -0.3, marginTop: 3 },
-  chart: { borderRadius: 20, paddingTop: 14, paddingHorizontal: 14, paddingBottom: 10 },
+  chart: { paddingTop: Space.md, paddingBottom: 10 },
   chartHead: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
   plot: { height: 130, flexDirection: 'row', alignItems: 'flex-end', gap: 2, borderBottomWidth: 1 },
   avg: { position: 'absolute', left: 0, right: 0, borderTopWidth: 1, borderStyle: 'dashed' },

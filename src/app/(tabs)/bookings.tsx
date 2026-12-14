@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { Search } from 'lucide-react-native';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 
 import { DeliverSheet } from '@/components/sheets/booking';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -8,7 +8,7 @@ import { ScrollView as GHScrollView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AvatarStack } from '@/components/ui/primitives';
-import { Bar, Button, DateBlock, Flag, Label, Steps, Tag } from '@/components/ui/kit';
+import { Bar, Button, DateBlock, Divider, Flag, Label, Steps, Tag } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
 import { Font, Radius, Space, Type } from '@/constants/theme';
 import { bookings, memberName, today, type Booking, type Deliverable, type DeliverableStep } from '@/data/sample';
@@ -77,7 +77,7 @@ export default function BookingsScreen() {
           Bookings
         </Text>
 
-        <View style={[styles.search, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+        <View style={[styles.search, { backgroundColor: theme.surface }]}>
           <Search size={16} strokeWidth={1.6} color={theme.textTertiary} />
           <TextInput
             value={query}
@@ -106,7 +106,7 @@ export default function BookingsScreen() {
                   tapped();
                   setFilter(value);
                 }}
-                style={[styles.pill, on ? { backgroundColor: theme.ink } : { backgroundColor: theme.surface, borderColor: theme.border, borderWidth: StyleSheet.hairlineWidth }]}>
+                style={[styles.pill, on ? { backgroundColor: theme.ink } : { backgroundColor: theme.surface }]}>
                 <Text style={{ fontFamily: Font.medium, fontSize: 12.5, color: on ? theme.onInk : theme.text }}>{label}</Text>
                 <Text style={{ fontFamily: Font.medium, fontSize: 12.5, color: on ? theme.onInk : theme.textTertiary, opacity: on ? 0.55 : 1 }}>{counts[value]}</Text>
               </Pressable>
@@ -145,9 +145,13 @@ function Group({ title, list, onOpen }: { title: string; list: Booking[]; onOpen
   return (
     <>
       <Label>{title}</Label>
-      <View style={{ gap: Space.sm }}>
-        {list.map((b) => (
-          <BookingRow key={b.id} b={b} onPress={() => onOpen(b)} />
+      {/* Plain rows on the page, hairlines between them. */}
+      <View>
+        {list.map((b, i) => (
+          <Fragment key={b.id}>
+            {i > 0 ? <Divider /> : null}
+            <BookingRow b={b} onPress={() => onOpen(b)} />
+          </Fragment>
         ))}
       </View>
     </>
@@ -169,7 +173,7 @@ function BookingRow({ b, onPress }: { b: Booking; onPress: () => void }) {
       : [b.type, fnCount > 1 ? `${fnCount} functions` : b.functions[0].venue === 'TBD' ? 'venue TBD' : b.functions[0].venue].join(' · ');
 
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.row, { backgroundColor: theme.surface, opacity: pressed ? 0.7 : delivered ? 0.6 : 1 }]}>
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.row, { backgroundColor: pressed ? theme.surface : 'transparent', opacity: delivered ? 0.6 : 1 }]}>
       <DateBlock top={dd(date)} bottom={due ? 'DUE' : date === today ? mon(date) : daysBetween(today, date) < 7 && date > today ? wk(date) : mon(date)} dark={date === today && !due} dashed={inquiry} />
       <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
         <Text variant="headline" numberOfLines={1}>
@@ -216,12 +220,14 @@ function EditingPipeline({ list, onOpen }: { list: Booking[]; onOpen: (b: Bookin
   return (
     <>
       <Label>Due first</Label>
-      <View style={{ gap: Space.sm }}>
-        {cards.map(({ b, d }) => {
+      <View>
+        {cards.map(({ b, d }, i) => {
           const late = d.due <= today;
           const at = STEP_AT[d.step];
           return (
-            <Pressable key={`${b.id}${d.id}`} onPress={() => onOpen(b)} style={[styles.edCard, { backgroundColor: theme.surface }]}>
+            <Fragment key={`${b.id}${d.id}`}>
+            {i > 0 ? <Divider /> : null}
+            <Pressable onPress={() => onOpen(b)} style={({ pressed }) => [styles.edCard, { backgroundColor: pressed ? theme.surface : 'transparent' }]}>
               <View style={styles.edTop}>
                 <View style={{ flex: 1 }}>
                   <Text variant="headline">{b.client}</Text>
@@ -242,6 +248,7 @@ function EditingPipeline({ list, onOpen }: { list: Booking[]; onOpen: (b: Bookin
                 <Button title={d.step === 'review' ? 'Mark delivered' : d.editor ? 'Open' : 'Assign editor'} size="sm" variant={d.step === 'review' ? 'ink' : 'outline'} onPress={() => (d.step === 'review' ? setDelivering({ b, d }) : onOpen(b))} />
               </View>
             </Pressable>
+            </Fragment>
           );
         })}
       </View>
@@ -249,9 +256,11 @@ function EditingPipeline({ list, onOpen }: { list: Booking[]; onOpen: (b: Bookin
       {waiting.length ? (
         <>
           <Label right="shot, no editor">Waiting to start</Label>
-          <View style={{ gap: Space.sm }}>
-            {waiting.map(({ b, f }) => (
-              <Pressable key={f.id} onPress={() => onOpen(b)} style={[styles.edCard, { backgroundColor: theme.surface }]}>
+          <View>
+            {waiting.map(({ b, f }, i) => (
+              <Fragment key={f.id}>
+              {i > 0 ? <Divider /> : null}
+              <Pressable onPress={() => onOpen(b)} style={({ pressed }) => [styles.edCard, { backgroundColor: pressed ? theme.surface : 'transparent' }]}>
                 <View style={styles.edTop}>
                   <View style={{ flex: 1 }}>
                     <Text variant="headline">
@@ -270,6 +279,7 @@ function EditingPipeline({ list, onOpen }: { list: Booking[]; onOpen: (b: Bookin
                   <Button title="Assign editor" size="sm" variant="outline" onPress={() => onOpen(b)} />
                 </View>
               </Pressable>
+              </Fragment>
             ))}
           </View>
         </>
@@ -281,13 +291,14 @@ function EditingPipeline({ list, onOpen }: { list: Booking[]; onOpen: (b: Bookin
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: Space.xl, paddingTop: Space.sm, paddingBottom: Space.xxl },
-  search: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, height: 44, borderRadius: Radius.pill, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: Space.lg, marginBottom: Space.md },
+  search: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, height: 44, borderRadius: Radius.pill, paddingHorizontal: Space.lg, marginBottom: Space.md },
   searchInput: { flex: 1, minWidth: 0, paddingVertical: 0, outlineStyle: 'none' } as object,
   bleed: { marginHorizontal: -Space.xl, flexGrow: 0 },
   pills: { paddingHorizontal: Space.xl, gap: 6 },
   pill: { flexDirection: 'row', gap: 5, alignItems: 'center', height: 34, paddingHorizontal: 12, borderRadius: Radius.pill },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Space.md, borderRadius: 18, padding: Space.md },
-  edCard: { borderRadius: 18, padding: 14 },
+  // Plain rows: the grey shows only while pressed, a little wider than the row.
+  row: { flexDirection: 'row', alignItems: 'center', gap: Space.md, borderRadius: 14, paddingVertical: Space.md, paddingHorizontal: Space.sm, marginHorizontal: -Space.sm },
+  edCard: { borderRadius: 14, paddingVertical: 14, paddingHorizontal: Space.sm, marginHorizontal: -Space.sm },
   edTop: { flexDirection: 'row', alignItems: 'flex-start', gap: Space.sm },
   edFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: Space.md },
 });

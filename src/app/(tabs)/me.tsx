@@ -41,7 +41,7 @@ export default function MeScreen() {
         <Text variant="largeTitle" style={{ marginBottom: Space.lg }}>
           Profile
         </Text>
-        <View style={[styles.me, { backgroundColor: theme.surface }]}>
+        <View style={styles.me}>
           <Avatar name={me.name} shade={team.indexOf(me)} size={54} />
           <View style={{ flex: 1 }}>
             <Text style={styles.name}>{me.name}</Text>
@@ -111,6 +111,6 @@ export default function MeScreen() {
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: Space.xl, paddingTop: Space.sm, paddingBottom: Space.xxl },
-  me: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 22, padding: 14 },
+  me: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: Space.sm },
   name: { fontFamily: Font.medium, fontSize: 18, lineHeight: 23, letterSpacing: -0.4 },
 });

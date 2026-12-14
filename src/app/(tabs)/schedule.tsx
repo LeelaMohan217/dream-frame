@@ -1,11 +1,11 @@
 import { useRouter } from 'expo-router';
 import { ChevronLeft, ChevronRight, Clock4, MapPin } from 'lucide-react-native';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AvatarStack, IconButton } from '@/components/ui/primitives';
-import { Button, Flag, Label, LiveTag, Segmented, Tag } from '@/components/ui/kit';
+import { Button, Divider, Flag, Label, LiveTag, Segmented, Tag } from '@/components/ui/kit';
 import { Text } from '@/components/ui/text';
 import { Font, Radius, Space } from '@/constants/theme';
 import { memberName, today, type Booking } from '@/data/sample';
@@ -150,9 +150,11 @@ export default function CalendarScreen() {
         {mode === 'week' && later.length ? (
           <>
             <Label>Later this week</Label>
-            <View style={{ gap: Space.sm }}>
-              {later.map((s) => (
-                <Pressable key={s.fn.id} onPress={() => open(s)} style={[styles.laterRow, { backgroundColor: theme.surface }]}>
+            <View>
+              {later.map((s, i) => (
+                <Fragment key={s.fn.id}>
+                {i > 0 ? <Divider /> : null}
+                <Pressable onPress={() => open(s)} style={({ pressed }) => [styles.laterRow, { backgroundColor: pressed ? theme.surface : 'transparent' }]}>
                   <View style={{ width: 52 }}>
                     <Text variant="headline" style={{ fontSize: 14 }}>
                       {weekdayLetter(s.fn.date)} {dayNum(s.fn.date)}
@@ -180,6 +182,7 @@ export default function CalendarScreen() {
                   </View>
                   {s.fn.crew.length ? <AvatarStack names={s.fn.crew.map(memberName)} size={22} /> : null}
                 </Pressable>
+                </Fragment>
               ))}
             </View>
           </>
@@ -189,9 +192,11 @@ export default function CalendarScreen() {
         {mode === 'week' && afterWeek.length ? (
           <>
             <Label>Coming up</Label>
-            <View style={{ gap: Space.sm }}>
-              {afterWeek.map((s) => (
-                <Pressable key={s.fn.id} onPress={() => select(s.fn.date)} style={[styles.laterRow, { backgroundColor: theme.surface }]}>
+            <View>
+              {afterWeek.map((s, i) => (
+                <Fragment key={s.fn.id}>
+                {i > 0 ? <Divider /> : null}
+                <Pressable onPress={() => select(s.fn.date)} style={({ pressed }) => [styles.laterRow, { backgroundColor: pressed ? theme.surface : 'transparent' }]}>
                   <View style={{ width: 52 }}>
                     <Text variant="headline" style={{ fontSize: 14 }}>
                       {dayNum(s.fn.date)} {monthShort(s.fn.date)}
@@ -210,6 +215,7 @@ export default function CalendarScreen() {
                     </Text>
                   </View>
                 </Pressable>
+                </Fragment>
               ))}
             </View>
           </>
@@ -340,7 +346,8 @@ function DayTimeline({
               onPress={() => onOpen(s)}
               style={({ pressed }) => [
                 styles.card,
-                { backgroundColor: s.tentative ? 'transparent' : theme.surface, opacity: pressed ? 0.7 : done ? 0.55 : 1 },
+                // No card: the bar on the left carries it. A soft grey highlight while pressed.
+                { backgroundColor: pressed && !s.tentative ? theme.surface : 'transparent', opacity: done ? 0.55 : 1 },
                 s.tentative && { borderWidth: 1, borderStyle: 'dashed', borderColor: theme.textTertiary },
               ]}>
               <View style={[styles.cardBar, { backgroundColor: done || s.tentative ? theme.textTertiary : theme.ink }]} />
@@ -412,6 +419,7 @@ const styles = StyleSheet.create({
   dash: { flex: 1, borderTopWidth: 1, borderStyle: 'dashed' },
   nowRow: { flexDirection: 'row', alignItems: 'center', marginLeft: 44, marginBottom: Space.sm },
   nowDot: { width: 8, height: 8, borderRadius: 4 },
-  laterRow: { flexDirection: 'row', alignItems: 'center', gap: Space.md, borderRadius: Radius.md, padding: Space.md },
+  // A plain row on the page; the grey shows only while pressed, a little wider than the row.
+  laterRow: { flexDirection: 'row', alignItems: 'center', gap: Space.md, borderRadius: 14, paddingVertical: Space.md, paddingHorizontal: Space.sm, marginHorizontal: -Space.sm },
   free: { borderWidth: 1.5, borderStyle: 'dashed', borderRadius: Radius.lg, padding: Space.xl, alignItems: 'center', gap: 4 },
 });

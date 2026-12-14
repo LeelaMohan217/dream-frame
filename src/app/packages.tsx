@@ -27,7 +27,7 @@ export default function PackagesScreen() {
           Pick a package on a new booking and the price, payment split and deliverables fill in. You can still change them per booking.
         </Text>
         {packages.map((p) => (
-          <View key={p.id} style={[styles.card, { backgroundColor: theme.surface }]}>
+          <View key={p.id} style={[styles.card, { borderBottomColor: theme.border }]}>
             <View style={styles.head}>
               <Text style={styles.strong}>{p.name}</Text>
               <Text style={styles.strong}>{inr(p.pricePaise)}</Text>
@@ -132,7 +132,8 @@ function NewPackageSheet({ visible, onClose }: { visible: boolean; onClose: () =
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: Space.xl, paddingBottom: 80 },
-  card: { borderRadius: 20, padding: 14, marginBottom: 8 },
+  // Plain on the page, a hairline between packages.
+  card: { paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   strong: { fontFamily: Font.medium, fontSize: 15 },
   split: { flexDirection: 'row', gap: 2, marginTop: 12, marginBottom: 6 },

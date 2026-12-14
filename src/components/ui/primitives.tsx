@@ -8,15 +8,15 @@ import { useTheme } from '@/hooks/use-theme';
 import { tapped } from '@/lib/haptics';
 
 /**
- * Round, outlined, 40pt. The header's only kind of control.
- * `plain` drops the circle: just the icon, with a soft circle while pressed.
+ * The header's only kind of control: a plain icon in a 40pt target, with a
+ * soft grey circle while pressed. `plain` is kept for older call sites.
  */
 export function IconButton({
   icon: Icon,
   label,
   onPress,
   dot,
-  plain,
+  plain = true,
 }: {
   icon: LucideIcon;
   label: string;
@@ -72,9 +72,9 @@ export function PillButton({ title, onPress, style }: { title: string; onPress?:
   );
 }
 
+/** A group on the page. No card behind it: the clean look. */
 export function Surface({ style, ...rest }: ViewProps) {
-  const theme = useTheme();
-  return <View style={[styles.surface, { backgroundColor: theme.surface }, style]} {...rest} />;
+  return <View style={style} {...rest} />;
 }
 
 export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
@@ -149,7 +149,6 @@ const styles = StyleSheet.create({
   dot: { position: 'absolute', top: 9, right: 10, width: 8, height: 8, borderRadius: 4, borderWidth: 1.5 },
   dotPlain: { top: 7, right: 8, width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
   pill: { borderRadius: Radius.pill, paddingHorizontal: Space.lg, height: 34, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start' },
-  surface: { borderRadius: Radius.lg, padding: Space.lg },
   section: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: Space.xxl, marginBottom: Space.md },
   action: { flexDirection: 'row', alignItems: 'center', gap: 1 },
   stack: { flexDirection: 'row' },
