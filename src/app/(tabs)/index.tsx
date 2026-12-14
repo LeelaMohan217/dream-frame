@@ -10,7 +10,7 @@ import { AttentionRow } from '@/components/home/attention-row';
 import { BookingCard } from '@/components/home/booking-card';
 import { NextShootCard } from '@/components/home/next-shoot-card';
 import { NoShootCard } from '@/components/home/no-shoot-card';
-import { ScheduleCard } from '@/components/home/schedule-card';
+import { TodayRow } from '@/components/home/today-row';
 import { IconButton, SectionHeader } from '@/components/ui/primitives';
 import { PullScroll } from '@/components/ui/pull-scroll';
 import { Avatar } from '@/components/ui/kit';
@@ -174,24 +174,23 @@ function OwnerHome({ name }: { name: string }) {
             {/* The rest of today. Hidden on a day with nothing else on it. */}
             {restOfToday.length ? (
               <>
-                <SectionHeader title={next?.fn.date === today ? 'Also today' : 'Earlier today'} />
-                <View style={{ gap: Space.sm }}>
-                  {restOfToday.map(({ booking, fn }) => {
-                    const done = isOver(fn);
-                    return (
-                      <ScheduleCard
-                        key={fn.id}
-                        title={booking.client}
-                        subtitle={fn.name}
-                        state={done ? 'Done' : 'Upcoming'}
-                        venue={fn.venue}
-                        crew={fn.crew.map(memberName)}
-                        timeLabel={`${time(fn.start)} – ${time(fn.end)}`}
-                        done={done}
-                        onPress={() => router.push(`/shoot/${fn.id}`)}
-                      />
-                    );
-                  })}
+                {/* A plain list, time on the left; finished and upcoming shoots together. */}
+                <SectionHeader title="Today" />
+                <View>
+                  {restOfToday.map(({ booking, fn }, i, xs) => (
+                    <TodayRow
+                      key={fn.id}
+                      start={time(fn.start)}
+                      end={time(fn.end)}
+                      title={booking.client}
+                      subtitle={fn.name}
+                      venue={fn.venue}
+                      crew={fn.crew.map(memberName)}
+                      done={isOver(fn)}
+                      last={i === xs.length - 1}
+                      onPress={() => router.push(`/shoot/${fn.id}`)}
+                    />
+                  ))}
                 </View>
               </>
             ) : null}
