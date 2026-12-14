@@ -13,8 +13,8 @@ export const Colors = {
     sunken: '#E5E5EA',
 
     text: '#141414',
-    textSecondary: '#6F6E6A',
-    textTertiary: '#A3A29E',
+    textSecondary: '#8A8A8E',
+    textTertiary: '#AEAEB2',
 
     border: '#E5E5EA',
     ink: '#141414',

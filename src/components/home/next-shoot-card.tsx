@@ -7,7 +7,9 @@ import { useTheme } from '@/hooks/use-theme';
 
 /**
  * The one thing that matters most right now: the next shoot (or the one in
- * progress), with the actions you need on the way there.
+ * progress), with the actions you need on the way there. A light card like
+ * the rest of Home; the black Call sheet button and, while shooting, a red
+ * dot are what make it stand out.
  */
 export function NextShootCard({
   when,
@@ -35,21 +37,21 @@ export function NextShootCard({
 }) {
   const theme = useTheme();
   return (
-    <View style={[styles.card, { backgroundColor: theme.ink }]}>
+    <View style={[styles.card, { backgroundColor: theme.surface }]}>
       <View style={styles.top}>
-        <View style={[styles.live, { backgroundColor: 'rgba(127,127,127,0.22)' }]}>
-          {live ? <View style={[styles.liveDot, { backgroundColor: theme.onInk }]} /> : null}
-          <Text variant="micro" style={{ color: theme.onInk }}>
+        <View style={[styles.live, { backgroundColor: theme.raised }]}>
+          {live ? <View style={[styles.liveDot, { backgroundColor: theme.alert }]} /> : null}
+          <Text variant="micro" style={{ color: theme.text }}>
             {when}
           </Text>
         </View>
-        <Text variant="caption" style={{ color: theme.onInk, opacity: 0.6 }}>
+        <Text variant="caption" tone="textSecondary">
           {timeLabel}
         </Text>
       </View>
 
-      <Text style={[styles.title, { color: theme.onInk }]}>{title}</Text>
-      <Text variant="body" style={{ color: theme.onInk, opacity: 0.6 }}>
+      <Text style={[styles.title, { color: theme.text }]}>{title}</Text>
+      <Text variant="body" tone="textSecondary">
         {fn} · {venue}
       </Text>
 
@@ -60,17 +62,17 @@ export function NextShootCard({
               key={c}
               style={[
                 styles.avatar,
-                { backgroundColor: theme.onInk, borderColor: theme.ink, marginLeft: i ? -7 : 0, opacity: 1 - i * 0.18 },
+                { backgroundColor: theme.ink, borderColor: theme.surface, marginLeft: i ? -7 : 0, opacity: 1 - i * 0.18 },
               ]}>
-              <Text style={{ fontFamily: Font.medium, fontSize: 10, color: theme.ink }}>{c[0]}</Text>
+              <Text style={{ fontFamily: Font.medium, fontSize: 10, color: theme.onInk }}>{c[0]}</Text>
             </View>
           ))}
         </View>
         <View style={styles.actions}>
-          <Round icon={<Phone size={16} strokeWidth={1.7} color={theme.onInk} />} label="Call client" onPress={onCall} />
-          <Round icon={<Navigation size={16} strokeWidth={1.7} color={theme.onInk} />} label="Directions" onPress={onDirections} />
-          <Pressable accessibilityRole="button" onPress={onCallSheet} style={[styles.primary, { backgroundColor: theme.onInk }]}>
-            <Text variant="micro" style={{ color: theme.ink, fontSize: 12 }}>
+          <Round icon={<Phone size={16} strokeWidth={1.7} color={theme.text} />} label="Call client" onPress={onCall} />
+          <Round icon={<Navigation size={16} strokeWidth={1.7} color={theme.text} />} label="Directions" onPress={onDirections} />
+          <Pressable accessibilityRole="button" onPress={onCallSheet} style={[styles.primary, { backgroundColor: theme.ink }]}>
+            <Text variant="micro" style={{ color: theme.onInk, fontSize: 12 }}>
               Call sheet
             </Text>
           </Pressable>
@@ -81,8 +83,13 @@ export function NextShootCard({
 }
 
 function Round({ icon, label, onPress }: { icon: React.ReactNode; label: string; onPress?: () => void }) {
+  const theme = useTheme();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.round}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={[styles.round, { backgroundColor: theme.raised, borderColor: theme.track }]}>
       {icon}
     </Pressable>
   );
@@ -104,8 +111,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(127,127,127,0.45)',
+    borderWidth: StyleSheet.hairlineWidth,
   },
   primary: { height: 36, borderRadius: 18, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },
 });
