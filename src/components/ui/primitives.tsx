@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react-native';
+import { ChevronRight, type LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type ViewProps, type ViewStyle } from 'react-native';
 
@@ -63,14 +63,17 @@ export function Surface({ style, ...rest }: ViewProps) {
 }
 
 export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+  const theme = useTheme();
   return (
     <View style={styles.section}>
       <Text variant="title">{title}</Text>
       {action ? (
-        <Pressable hitSlop={8} onPress={onAction}>
-          <Text variant="caption" style={{ fontFamily: Font.medium }}>
+        // Semi-bold with a chevron, so it reads as something to tap.
+        <Pressable accessibilityRole="button" hitSlop={8} onPress={onAction} style={styles.action}>
+          <Text variant="caption" style={{ fontFamily: Font.semibold }}>
             {action}
           </Text>
+          <ChevronRight size={15} strokeWidth={2.2} color={theme.text} />
         </Pressable>
       ) : null}
     </View>
@@ -132,6 +135,7 @@ const styles = StyleSheet.create({
   pill: { borderRadius: Radius.pill, paddingHorizontal: Space.lg, height: 34, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start' },
   surface: { borderRadius: Radius.lg, padding: Space.lg },
   section: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: Space.xxl, marginBottom: Space.md },
+  action: { flexDirection: 'row', alignItems: 'center', gap: 1 },
   stack: { flexDirection: 'row' },
   avatar: { alignItems: 'center', justifyContent: 'center', borderWidth: 1.5 },
   track: { height: 3, borderRadius: 2, overflow: 'hidden', flex: 1 },
