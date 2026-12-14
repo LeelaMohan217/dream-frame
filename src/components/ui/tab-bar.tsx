@@ -64,7 +64,7 @@ export function TabBar({ state, navigation, onAdd }: BottomTabBarProps & { onAdd
   };
 
   return (
-    <View style={[styles.bar, { backgroundColor: theme.background, borderTopColor: theme.border, paddingBottom: Math.max(insets.bottom, 10) }]}>
+    <View style={[styles.bar, { backgroundColor: theme.background, paddingBottom: Math.max(insets.bottom, 10) }]}>
       {onAdd ? (
         <>
           {tabs.slice(0, half).map(tab)}
@@ -94,8 +94,8 @@ const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
+    // No line on top: the bar blends into the white page.
     paddingTop: 8,
-    borderTopWidth: StyleSheet.hairlineWidth,
   },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, minHeight: 50 },
   label: { fontSize: 11, lineHeight: 14 },

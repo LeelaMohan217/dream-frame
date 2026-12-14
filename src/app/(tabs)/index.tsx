@@ -105,7 +105,7 @@ function OwnerHome({ name }: { name: string }) {
               </Text>
               <Text variant="largeTitle">Welcome, {name.split(' ')[0]}</Text>
             </View>
-            <IconButton icon={Bell} label="Alerts" dot={hasUnread} onPress={() => router.push('/alerts')} />
+            <IconButton plain icon={Bell} label="Alerts" dot={hasUnread} onPress={() => router.push('/alerts')} />
             <Pressable accessibilityRole="button" accessibilityLabel="Profile" onPress={() => router.push('/profile')}>
               <Avatar name={name} size={40} />
             </Pressable>
@@ -126,7 +126,8 @@ function OwnerHome({ name }: { name: string }) {
               styles.search,
               {
                 backgroundColor: theme.surface,
-                borderColor: searching ? theme.ink : theme.border,
+                // No outline at rest; a thin black one while you type.
+                borderColor: searching ? theme.ink : 'transparent',
               },
             ]}>
             <Search size={16} strokeWidth={1.6} color={searching ? theme.textSecondary : theme.textTertiary} />

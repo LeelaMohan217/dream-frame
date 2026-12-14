@@ -71,7 +71,10 @@ export function NextShootCard({
         <View style={styles.actions}>
           <Round icon={<Phone size={16} strokeWidth={1.7} color={theme.text} />} label="Call client" onPress={onCall} />
           <Round icon={<Navigation size={16} strokeWidth={1.7} color={theme.text} />} label="Directions" onPress={onDirections} />
-          <Pressable accessibilityRole="button" onPress={onCallSheet} style={[styles.primary, { backgroundColor: theme.ink }]}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={onCallSheet}
+            style={({ pressed }) => [styles.primary, { backgroundColor: theme.ink, opacity: pressed ? 0.8 : 1 }]}>
             <Text variant="micro" style={{ color: theme.onInk, fontSize: 12 }}>
               Call sheet
             </Text>
@@ -89,7 +92,8 @@ function Round({ icon, label, onPress }: { icon: React.ReactNode; label: string;
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={[styles.round, { backgroundColor: theme.raised, borderColor: theme.track }]}>
+      // A plain white circle; it turns grey while pressed.
+      style={({ pressed }) => [styles.round, { backgroundColor: pressed ? theme.pill : theme.raised }]}>
       {icon}
     </Pressable>
   );
@@ -111,7 +115,6 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: StyleSheet.hairlineWidth,
   },
   primary: { height: 36, borderRadius: 18, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },
 });

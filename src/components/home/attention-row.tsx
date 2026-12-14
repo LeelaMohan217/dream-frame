@@ -25,7 +25,10 @@ export function AttentionRow({
 }) {
   const theme = useTheme();
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}>
+    <Pressable
+      onPress={onPress}
+      // A soft grey highlight while pressed, a little wider than the row.
+      style={({ pressed }) => [styles.row, { backgroundColor: pressed ? theme.surface : 'transparent' }]}>
       <View style={[styles.icon, { backgroundColor: theme.surface }]}>
         <Icon size={16} strokeWidth={1.6} color={theme.text} />
       </View>
@@ -52,7 +55,14 @@ export function AttentionRow({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: Space.md },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Space.md,
+    marginHorizontal: -Space.sm,
+    paddingHorizontal: Space.sm,
+    borderRadius: 14,
+  },
   icon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Space.sm, paddingVertical: Space.md },
 });

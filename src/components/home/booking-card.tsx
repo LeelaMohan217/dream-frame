@@ -16,10 +16,11 @@ export function BookingCard({ booking, onPress }: { booking: Booking; onPress?: 
   const crew = new Set(booking.functions.flatMap((f) => f.crew)).size;
 
   return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [styles.card, { opacity: pressed ? 0.7 : 1 }]}>
-      <View style={[styles.visual, { backgroundColor: theme.sunken }]}>
+    <Pressable onPress={onPress} style={styles.card}>
+      {({ pressed }) => (
+        <>
+      {/* The date block is the tile: same grey as the shoot card, a shade darker while pressed. */}
+      <View style={[styles.visual, { backgroundColor: pressed ? theme.pill : theme.surface }]}>
         <View>
           <Text style={[styles.day, { color: theme.text }]}>{d.getDate()}</Text>
           <Text variant="micro" tone="textSecondary">
@@ -45,6 +46,8 @@ export function BookingCard({ booking, onPress }: { booking: Booking; onPress?: 
       <Text variant="micro" tone="textSecondary" style={styles.meta}>
         {time(first.start)} · {crew ? `${crew} crew` : 'No crew yet'}
       </Text>
+        </>
+      )}
     </Pressable>
   );
 }

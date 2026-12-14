@@ -7,17 +7,22 @@ import { Font, Radius, Space } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { tapped } from '@/lib/haptics';
 
-/** Round, outlined, 40pt. The header's only kind of control. */
+/**
+ * Round, outlined, 40pt. The header's only kind of control.
+ * `plain` drops the circle: just the icon, with a soft circle while pressed.
+ */
 export function IconButton({
   icon: Icon,
   label,
   onPress,
   dot,
+  plain,
 }: {
   icon: LucideIcon;
   label: string;
   onPress?: () => void;
   dot?: boolean;
+  plain?: boolean;
 }) {
   const theme = useTheme();
   return (
@@ -31,10 +36,20 @@ export function IconButton({
       }}
       style={({ pressed }) => [
         styles.iconButton,
-        { borderColor: theme.border, backgroundColor: theme.surface, opacity: pressed ? 0.6 : 1 },
+        plain
+          ? { borderColor: 'transparent', backgroundColor: pressed ? theme.surface : 'transparent' }
+          : { borderColor: theme.border, backgroundColor: theme.surface, opacity: pressed ? 0.6 : 1 },
       ]}>
-      <Icon size={18} strokeWidth={1.6} color={theme.text} />
-      {dot ? <View style={[styles.dot, { backgroundColor: theme.alert, borderColor: theme.surface }]} /> : null}
+      <Icon size={plain ? 22 : 18} strokeWidth={1.6} color={theme.text} />
+      {dot ? (
+        <View
+          style={[
+            styles.dot,
+            plain && styles.dotPlain,
+            { backgroundColor: theme.alert, borderColor: plain ? theme.background : theme.surface },
+          ]}
+        />
+      ) : null}
     </Pressable>
   );
 }
@@ -132,6 +147,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dot: { position: 'absolute', top: 9, right: 10, width: 8, height: 8, borderRadius: 4, borderWidth: 1.5 },
+  dotPlain: { top: 7, right: 8, width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
   pill: { borderRadius: Radius.pill, paddingHorizontal: Space.lg, height: 34, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start' },
   surface: { borderRadius: Radius.lg, padding: Space.lg },
   section: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: Space.xxl, marginBottom: Space.md },
