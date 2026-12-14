@@ -8,20 +8,20 @@ import type { TextStyle } from 'react-native';
 export const Colors = {
   light: {
     background: '#FFFFFF',
-    surface: '#F6F5F3',
+    surface: '#F2F2F7',
     raised: '#FFFFFF',
-    sunken: '#E3E2DE',
+    sunken: '#E5E5EA',
 
     text: '#141414',
     textSecondary: '#6F6E6A',
     textTertiary: '#A3A29E',
 
-    border: '#DFDED9',
+    border: '#E5E5EA',
     ink: '#141414',
     onInk: '#FFFFFF',
-    track: '#DAD9D4',
+    track: '#D1D1D6',
     /** Behind the active tab's icon. */
-    pill: '#EEEDEA',
+    pill: '#E5E5EA',
     alert: '#D2402C',
     alertSoft: '#F6DED9',
     /** Done, delivered, saved. */
