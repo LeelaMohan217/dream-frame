@@ -268,5 +268,5 @@ const styles = StyleSheet.create({
   },
   searchInput: { flex: 1, fontSize: 15, padding: 0 },
   bleed: { marginHorizontal: -Space.xl },
-  strip: { paddingHorizontal: Space.xl, gap: Space.sm },
+  strip: { paddingHorizontal: Space.xl, gap: Space.md },
 });

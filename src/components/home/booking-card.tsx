@@ -18,7 +18,7 @@ export function BookingCard({ booking, onPress }: { booking: Booking; onPress?: 
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => [styles.card, { backgroundColor: theme.surface, opacity: pressed ? 0.85 : 1 }]}>
+      style={({ pressed }) => [styles.card, { opacity: pressed ? 0.7 : 1 }]}>
       <View style={[styles.visual, { backgroundColor: theme.sunken }]}>
         <View>
           <Text style={[styles.day, { color: theme.text }]}>{d.getDate()}</Text>
@@ -50,7 +50,8 @@ export function BookingCard({ booking, onPress }: { booking: Booking; onPress?: 
 }
 
 const styles = StyleSheet.create({
-  card: { width: 210, borderRadius: Radius.lg, padding: Space.sm, paddingBottom: Space.md },
+  // No card behind it: the grey date block is the tile, the text sits under it, edge to edge.
+  card: { width: 210, paddingBottom: Space.xs },
   visual: {
     height: 104,
     borderRadius: Radius.md,
@@ -61,5 +62,5 @@ const styles = StyleSheet.create({
   day: { fontFamily: Font.medium, fontSize: 34, lineHeight: 38, letterSpacing: -1.4 },
   chips: { gap: 4, alignItems: 'flex-end' },
   chip: { borderRadius: Radius.pill, paddingHorizontal: 8, paddingVertical: 3 },
-  meta: { marginTop: Space.md, paddingHorizontal: 2 },
+  meta: { marginTop: Space.sm },
 });
